@@ -445,7 +445,7 @@ def _seed_years(session_worker, chart, years):
         _seed_song_in_year(session_worker, chart, year, f"Song {year}", position=pos)
 
 
-def test_tab_builds_decade_submenus_from_populated_years(qapp, session_worker, controller):
+def test_tab_builds_decade_submenus_from_populated_years(qapp, session_worker, controller, sync_worker):
     # AC5
     chart = _make_chart_worker(session_worker)
     _seed_years(session_worker, chart, [1958, 1959, 1990, 1991, 1994, 2024])
@@ -532,7 +532,7 @@ def test_tab_year_selection_survives_set_charts(qapp, session_worker, controller
     assert tab.popular_table.topLevelItemCount() == 1
 
 
-def test_tab_skips_year_scan_until_shown(qapp, session_worker, controller, monkeypatch):
+def test_tab_skips_year_scan_until_shown(qapp, session_worker, controller, sync_worker, monkeypatch):
     chart = _make_chart_worker(session_worker)
     _seed_years(session_worker, chart, [1994])
     calls = []

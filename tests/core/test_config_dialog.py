@@ -2,8 +2,10 @@
 revert, audio tab, and apply/cancel behavior.
 """
 
+import gc
 import subprocess
 import time
+import weakref
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFontDatabase
@@ -88,6 +90,22 @@ def test_closing_dialog_before_worker_finishes_does_not_leave_thread_running(qap
     qapp.processEvents()
 
     assert worker.isRunning() is False
+    ConfigDialog._canonical_font_families_cache = None
+
+
+def test_closed_dialog_is_garbage_collected(qapp):
+    # Lambda slots that captured self kept every closed dialog alive, and PySide
+    # crashed deleting the leftovers at interpreter exit.
+    ConfigDialog._canonical_font_families_cache = {"Test Sans"}
+    dialog = ConfigDialog(Config())
+    ref = weakref.ref(dialog)
+
+    dialog.reject()
+    qapp.processEvents()
+    del dialog
+    gc.collect()
+
+    assert ref() is None
     ConfigDialog._canonical_font_families_cache = None
 
 

@@ -144,7 +144,7 @@ class ConfigDialog(QDialog):
         self.volume_slider = QSlider(Qt.Horizontal)
         self.volume_slider.setRange(0, 100)
         self.volume_label = QLabel()
-        self.volume_slider.valueChanged.connect(lambda v: self.volume_label.setText(f"{v}%"))
+        self.volume_slider.valueChanged.connect(self._show_volume)
         volume_layout.addWidget(self.volume_slider)
         volume_layout.addWidget(self.volume_label)
         layout.addRow("Default Volume:", volume_layout)
@@ -184,7 +184,7 @@ class ConfigDialog(QDialog):
         self.font_script_combo.addItem("Any", QFontDatabase.WritingSystem.Any)
         for ws in QFontDatabase.writingSystems():
             self.font_script_combo.addItem(QFontDatabase.writingSystemName(ws), ws)
-        self.font_script_combo.currentIndexChanged.connect(lambda _: self._populate_font_combo())
+        self.font_script_combo.currentIndexChanged.connect(self._on_font_script_changed)
 
         self.font_combo = QComboBox()
         if ConfigDialog._canonical_font_families_cache is not None:
@@ -388,6 +388,15 @@ class ConfigDialog(QDialog):
         if worker is not None and worker.isRunning():
             worker.request_cancel()
             worker.wait()
+
+    # Bound-method slots, not lambdas: a lambda that captures self keeps the dialog alive after close.
+    def _show_volume(self, value: int) -> None:
+        """Show the slider's volume as a percentage."""
+        self.volume_label.setText(f"{value}%")
+
+    def _on_font_script_changed(self, _index: int) -> None:
+        """Refill the font list for the new Script filter."""
+        self._populate_font_combo()
 
     def _populate_font_combo(self):
         """Refill font_combo for the current Script filter, keeping the selection or falling back to the first entry."""
