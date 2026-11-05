@@ -1638,7 +1638,6 @@ QFrame#albumChip[selected="true"] QLabel#albumChipSub {
 /* ── SPECIAL: Album grid item (AlbumWidget) ──────────────────────────────────── */
 AlbumWidget QLabel#AlbumTitleLabel {
     font-weight: bold;
-    font-size: 11px;
 }
 
 AlbumWidget QLabel#AlbumArtistLabel {
