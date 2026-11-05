@@ -23,6 +23,7 @@ class PlaylistCreateDialog(QDialog):
         # Create and Cancel buttons
         self.buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         self.buttons.button(QDialogButtonBox.Ok).setText("Create")
+        self.buttons.button(QDialogButtonBox.Ok).setObjectName("PrimaryButton")
         self.buttons.accepted.connect(self._validate_and_accept)
         self.buttons.rejected.connect(self.reject)
         layout.addRow(self.buttons)
