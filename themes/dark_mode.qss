@@ -1642,7 +1642,7 @@ AlbumWidget QLabel#AlbumTitleLabel {
 }
 
 AlbumWidget QLabel#AlbumArtistLabel {
-    color: #555e7a;
+    color: #9aa2c8;
 }
 
 AlbumWidget[selected="true"] {
