@@ -136,8 +136,19 @@
     tooltipEl.style.display = "none";
   }
 
+  // Color `node`'s out edges gold and in edges blue and fade the rest; no node = the found node, if any.
+  function highlight(node) {
+    cy.elements(".faded, .in, .out").removeClass("faded in out");
+    node = node || cy.nodes(".found");
+    if (!node.length) return;
+    cy.edges().not(node.connectedEdges()).addClass("faded");
+    node.outgoers("edge").addClass("out");
+    node.incomers("edge").addClass("in");
+  }
+
   function clearFound() {
-    cy.elements(".found, .faded, .in, .out").removeClass("found faded in out");
+    cy.nodes(".found").removeClass("found");
+    highlight();
   }
 
   function attachInteractionHandlers() {
@@ -145,6 +156,7 @@
     cy.on("mouseover", "node[parent]", (evt) => {
       const node = evt.target;
       node.addClass("hovered");
+      highlight(node);
       // Always show the full name: the label can be an alias.
       tooltipEl.textContent = node.data("fullLabel");
       tooltipEl.style.display = "block";
@@ -155,6 +167,7 @@
     });
     cy.on("mouseout", "node[parent]", (evt) => {
       evt.target.removeClass("hovered");
+      highlight();
       hideTooltip();
     });
     cy.on("pan zoom", hideTooltip);
@@ -216,11 +229,9 @@
     const zoom = Math.min(0.6, (cy.width() - 160) / bb.w, (cy.height() - 160) / bb.h);
     cy.animate({ zoom: zoom, center: { eles: ele } }, { duration: 450, easing: "ease-out-cubic" });
     // The "found" glow and its in/out edge colors stay until the next search or a click on the background.
-    clearFound();
+    cy.nodes(".found").removeClass("found");
     ele.addClass("found");
-    cy.edges().not(ele.connectedEdges()).addClass("faded");
-    ele.outgoers("edge").addClass("out");
-    ele.incomers("edge").addClass("in");
+    highlight();
   };
 
   // Renames a community compound, or refits an artist node's label.
