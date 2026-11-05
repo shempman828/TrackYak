@@ -13,8 +13,8 @@ class InfluenceGraphRenderMixin:
 
     # Edge styling range, interpolated by the source's influence score.
     _EDGE_OPACITY = (0.18, 0.82)
-    _EDGE_WIDTH = (0.8, 2.6)
-    _EDGE_ARROW = (0.75, 1.15)
+    _EDGE_WIDTH = (2.0, 5.0)
+    _EDGE_ARROW = (1.6, 2.0)
 
     _THEME_BACKGROUND: ClassVar[dict[str, str]] = {"dark_mode": "#0b0c10", "light_mode": "#f5f6fa", "colorful_mode": "#ffffff", "accessibility_mode": "#ffffff"}
 
@@ -210,7 +210,7 @@ class InfluenceGraphRenderMixin:
                     "line-fill": "linear-gradient",
                     "line-gradient-stop-colors": "data(edgeGradientColors)",
                     "target-arrow-color": "data(arrowColor)",
-                    "target-arrow-shape": "triangle-backcurve",
+                    "target-arrow-shape": "triangle",
                     "arrow-scale": "data(arrowScale)",
                     "opacity": "data(opacity)",
                 },
