@@ -248,14 +248,13 @@ class AlbumView(AlbumContextMenuMixin, AlbumFilteringMixin, AlbumSortingMixin, Q
         # Stats label
         self.stats_label = QLabel()
         self.stats_label.setProperty("textRole", "muted")
-        add(self.stats_label)
 
         # Clear filters
         clear_btn = QPushButton("Clear Filters")
         clear_btn.setFlat(True)
         clear_btn.setToolTip("Reset all filters")
         clear_btn.clicked.connect(self._clear_filters)
-        add(clear_btn)
+        add(self.stats_label, clear_btn)
 
         return row
 
