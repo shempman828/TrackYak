@@ -311,6 +311,7 @@ class EqualizerDialog(QDialog):
         # Update enable toggle
         self.enable_button.blockSignals(True)
         self.enable_button.setChecked(settings["enabled"])
+        self.enable_button.setText("EQ On" if settings["enabled"] else "EQ Off")
         self.enable_button.blockSignals(False)
 
         # Update sliders and tooltips
