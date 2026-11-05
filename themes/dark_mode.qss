@@ -2685,9 +2685,9 @@ QPushButton[class="filterChip"] {
 }
 QPushButton[class="filterChip"]:checked,
 QPushButton[class="dirToggle"]:checked {
-    background: palette(highlight);
-    color: palette(highlighted-text);
-    border-color: palette(highlight);
+    background: rgba(133, 153, 234, 0.18);
+    color: #b8c0f0;
+    border-color: #8599ea;
 }
 QPushButton[class="filterChip"]:hover:!checked {
     background: palette(alternate-base);
