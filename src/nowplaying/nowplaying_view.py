@@ -517,6 +517,7 @@ class NowPlayingView(NowPlayingLyricsMixin, NowPlayingArtMixin, QWidget):
             self._artist_marquee.set_text(censor_text(artist_str) or "—")
 
             self._album_lbl.setText(self._album_line(getattr(track, "album", None)))
+            self._album_lbl.setVisible(True)
 
             self._update_chips(track)
             # Always switches to LYRICS or CREDITS, which runs that tab's
@@ -546,8 +547,9 @@ class NowPlayingView(NowPlayingLyricsMixin, NowPlayingArtMixin, QWidget):
         self._cancel_art_worker()
         self.track = None
         self._title_lbl.set_text("No Track Playing")
-        self._artist_marquee.set_text("—")
+        self._artist_marquee.set_text("Play a track from your library to see it here")
         self._album_lbl.setText("—")
+        self._album_lbl.setVisible(False)
         self._progress.reset()
         self._tab_lyrics.setEnabled(True)
         self._set_lyrics_mode_none()  # switches to CREDITS, which clears it via on_show
