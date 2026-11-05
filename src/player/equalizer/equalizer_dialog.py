@@ -45,9 +45,9 @@ class FrequencyResponseCurve(QWidget):
             painter.setPen(pen)
             painter.drawLine(QPointF(plot_rect.left(), y), QPointF(plot_rect.right(), y))
             if db in (12, 0, -12):
-                painter.setPen(QColor("#555e7a"))
+                painter.setPen(QColor("#7a82a8"))
                 font = painter.font()
-                font.setPointSizeF(7.5)
+                font.setPointSizeF(9)
                 painter.setFont(font)
                 painter.drawText(QRectF(0, y - 7, _AXIS_MARGIN_LEFT - 6, 14), Qt.AlignRight | Qt.AlignVCenter, f"{db:+d}" if db else "0")
 
@@ -264,7 +264,7 @@ class EqualizerDialog(QDialog):
 
             freq_label = QLabel(self._format_freq(band["freq"]))
             freq_label.setAlignment(Qt.AlignCenter)
-            apply_scaled_style(freq_label, "font-size: 10px; color: #7a82a8;")
+            apply_scaled_style(freq_label, "font-size: 12px; color: #7a82a8;")
             freq_layout.addWidget(freq_label, stretch=1)
 
     @staticmethod
