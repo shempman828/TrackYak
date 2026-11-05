@@ -428,7 +428,7 @@ class NowPlayingView(NowPlayingLyricsMixin, NowPlayingArtMixin, QWidget):
         tb.addSpacing(8)
 
         # Opens the manual tap-to-sync dialog (disabled until lyrics load).
-        self._manual_sync_btn = self._make_toggle("SYNC…", "Manually sync lyrics line by line", self._on_open_sync_dialog)
+        self._manual_sync_btn = self._make_toggle("SYNC LYRICS", "Manually sync lyrics line by line", self._on_open_sync_dialog)
         self._manual_sync_btn.setEnabled(False)
         tb.addWidget(self._manual_sync_btn)
 
