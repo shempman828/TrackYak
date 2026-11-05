@@ -43,6 +43,9 @@ class DiscEditDialog(QDialog):
             self.title_input.setText(self.disc.disc_title)
         form_layout.addRow("Title:", self.title_input)
 
+        for row in range(2):  # center each label on its taller field
+            label = form_layout.itemAt(row, QFormLayout.LabelRole).widget()
+            label.setMinimumHeight(form_layout.itemAt(row, QFormLayout.FieldRole).widget().sizeHint().height())
         form_group.setLayout(form_layout)
         layout.addWidget(form_group)
 
