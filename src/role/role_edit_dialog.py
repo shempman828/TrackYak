@@ -32,7 +32,10 @@ class RoleEditDialog(QDialog):
         layout.addRow("Description:", self.desc_input)
 
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        buttons.button(QDialogButtonBox.Ok).setObjectName("PrimaryButton")
+        ok_btn = buttons.button(QDialogButtonBox.Ok)
+        ok_btn.setObjectName("PrimaryButton")
+        ok_btn.setEnabled(False)  # enabled once a name is typed (load_data fills it when editing)
+        self.name_input.textChanged.connect(lambda text: ok_btn.setEnabled(bool(text.strip())))
         buttons.accepted.connect(self.validate)
         buttons.rejected.connect(self.reject)
         layout.addRow(buttons)
