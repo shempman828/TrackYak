@@ -2303,7 +2303,7 @@ QLabel#PublisherLogoLabel {
 
 /* ── SPECIAL: Sync view (src/sync) ───────────────────────────────────────────── */
 #SyncSectionLabel {
-    color: #555e7a;
+    color: #7a82a8;
     font-size: 10px;
     letter-spacing: 0.1em;
     font-weight: bold;
@@ -2357,7 +2357,7 @@ QLabel#CardTitle {
 
 QLabel#CardSub,
 QLabel#CardSelection {
-    color: #555e7a;
+    color: #7a82a8;
     font-size: 11px;
 }
 
@@ -2376,7 +2376,7 @@ QLabel#CardBadge[state="connected"] {
 
 QLabel#CardBadge[state="disconnected"] {
     background: #2a2c3e;
-    color: #555e7a;
+    color: #7a82a8;
 }
 
 QLabel#CardBadge[state="folder"] {
@@ -2466,7 +2466,7 @@ QLabel#SyncHint {
 
 /* Options page */
 QLabel#SyncOptionCaption {
-    color: #555e7a;
+    color: #7a82a8;
 }
 
 QLabel#SyncOptionCaption[tone="warn"] {
@@ -2525,7 +2525,7 @@ QFrame#SyncStatTile[tone="error"] QLabel#SyncStatValue {
 }
 
 QLabel#SyncStatCaption {
-    color: #555e7a;
+    color: #7a82a8;
     font-size: 9px;
     letter-spacing: 0.08em;
     font-weight: bold;

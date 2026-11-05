@@ -11,7 +11,7 @@ from src.common.widgets.item_foreground_delegate import ItemForegroundDelegate
 
 # Theme colours (see the palette header in themes/dark_mode.qss). Per-column
 # item colours can't be reached from QSS, so they are set on the items.
-_MUTED = QColor("#555e7a")
+_MUTED = QColor("#7a82a8")
 _ACCENT = QColor("#8599ea")
 
 NAME_COLUMN = 0
