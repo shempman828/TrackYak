@@ -747,13 +747,13 @@ QCheckBox::indicator:hover {
 }
 
 QCheckBox::indicator:checked {
-    background-color: #8599ea;
+    background-color: #1e1f2b;
     border-color: #8599ea;
     image: url(ASSETS_DIR_PLACEHOLDER/checkmark.svg);
 }
 
 QCheckBox::indicator:checked:hover {
-    background-color: #9385ea;
+    background-color: #2a2c3e;
     border-color: #9385ea;
 }
 
