@@ -62,6 +62,9 @@ class GenreEditDialog(QDialog):
 
         self.parent_combo = HierarchyPickerButton(self.controller, "Genre", "genre_id", "genre_name")
         layout.addRow("Parent Genre:", self.parent_combo)
+        for row in range(3):  # center each label on its taller field
+            label = layout.itemAt(row, QFormLayout.LabelRole).widget()
+            label.setMinimumHeight(layout.itemAt(row, QFormLayout.FieldRole).widget().sizeHint().height())
 
         # Aliases only make sense once the genre exists (they need a
         # genre_id to point at), so this section is edit-only.
