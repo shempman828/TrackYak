@@ -56,6 +56,7 @@ class DiscEditDialog(QDialog):
         layout.addWidget(self.error_label)
 
         button_box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        button_box.button(QDialogButtonBox.Ok).setObjectName("PrimaryButton")
         button_box.accepted.connect(self.accept)
         button_box.rejected.connect(self.reject)
         layout.addWidget(button_box)
