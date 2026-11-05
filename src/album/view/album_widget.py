@@ -87,6 +87,7 @@ class AlbumWidget(QWidget):
         self.artist_label.setAlignment(Qt.AlignCenter)
         self.artist_label.setWordWrap(True)
         layout.addWidget(self.artist_label)
+        layout.addStretch()  # keep the labels together under the art
 
         # Fixed size so the tile does not stretch to fill a grid cell.
         self.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
