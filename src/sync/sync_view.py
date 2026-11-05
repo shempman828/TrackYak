@@ -249,6 +249,7 @@ class SyncView(SyncSelectionMixin, SyncOptionsMixin, SyncDeviceMixin, SyncExecut
         body.setProperty("textRole", "muted")
         body.setAlignment(Qt.AlignCenter)
         body.setWordWrap(True)
+        body.setMinimumHeight(body.heightForWidth(460 - 56))  # the fixed-width card does not ask for wrapped height
         layout.addWidget(body)
         layout.addSpacing(8)
 
