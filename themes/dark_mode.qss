@@ -833,7 +833,6 @@ QTabBar::tab {
     border-top-right-radius: 6px;
     border: 1px solid #1e1f2b;
     border-bottom: none;
-    font-size: 9px;
     letter-spacing: 0.02em;
 }
 
