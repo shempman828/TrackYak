@@ -1376,7 +1376,7 @@ QLabel[textRole="error"] {
 }
 
 QLabel[textRole="placeholder"] {
-    color: #555e7a;
+    color: #7a82a8;
     font-style: italic;
     padding: 20px;
 }
