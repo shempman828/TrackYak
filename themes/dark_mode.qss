@@ -598,7 +598,7 @@ QLabel {
 /* Section/title labels — use objectName or property in code if desired */
 QLabel[title="true"] {
     color: #EAD685;
-    font-size: 11px;
+    padding-top: 6px;
     font-weight: bold;
     letter-spacing: 0.04em;
 }
