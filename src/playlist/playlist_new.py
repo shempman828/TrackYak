@@ -23,7 +23,10 @@ class PlaylistCreateDialog(QDialog):
         # Create and Cancel buttons
         self.buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         self.buttons.button(QDialogButtonBox.Ok).setText("Create")
-        self.buttons.button(QDialogButtonBox.Ok).setObjectName("PrimaryButton")
+        create_btn = self.buttons.button(QDialogButtonBox.Ok)
+        create_btn.setObjectName("PrimaryButton")
+        create_btn.setEnabled(False)  # enabled once a name is typed
+        self.name_input.textChanged.connect(lambda text: create_btn.setEnabled(bool(text.strip())))
         self.buttons.accepted.connect(self._validate_and_accept)
         self.buttons.rejected.connect(self.reject)
         layout.addRow(self.buttons)
