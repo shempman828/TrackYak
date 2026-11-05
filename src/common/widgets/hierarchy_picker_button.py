@@ -2,7 +2,7 @@
 
 from PySide6.QtCore import Signal
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import QMenu, QToolButton, QWidgetAction
+from PySide6.QtWidgets import QMenu, QSizePolicy, QToolButton, QWidgetAction
 
 from src.common.widgets.entity_completer_edit import EntityCompleterEdit
 from src.common.widgets.entity_submenu import populate_entity_submenu
@@ -24,6 +24,7 @@ class HierarchyPickerButton(QToolButton):
         self._selected_id = None
 
         self.setPopupMode(QToolButton.InstantPopup)
+        self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)  # fill the form row like a combo box
         self._menu = QMenu(self)
         self.setMenu(self._menu)
         self._menu.aboutToShow.connect(self._on_about_to_show)
