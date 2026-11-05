@@ -182,74 +182,68 @@ class AlbumView(AlbumContextMenuMixin, AlbumFilteringMixin, AlbumSortingMixin, Q
         # that GNOME shows as a busy cursor until it times out.
         row = FlowLayout(container, margin=0, h_spacing=12, v_spacing=6)
 
-        def add(widget):
-            row.addWidget(widget)
-            # A freshly created widget's "show" is deferred to the next
-            # event-loop turn, so isVisible() is still False if a layout
-            # pass (e.g. the forced repaint() on first view switch) runs
-            # synchronously right after -- FlowLayout skips positioning
-            # invisible widgets. Force it visible now, same fix as
-            # _add_album_widget's grid_layout.addWidget below.
-            widget.show()
-            return widget
+        def add(*widgets):
+            # Label and field share one box so a wrap never splits them and
+            # the label is centered on the field. show(): a fresh widget's
+            # show is deferred, and FlowLayout skips invisible widgets.
+            box = QWidget()
+            box_layout = QHBoxLayout(box)
+            box_layout.setContentsMargins(0, 0, 0, 0)
+            box_layout.setSpacing(6)
+            for widget in widgets:
+                box_layout.addWidget(widget)
+            row.addWidget(box)
+            box.show()
+            return widgets[-1]
 
         # Year range
         year_label = QLabel("Year:")
-        add(year_label)
         self.year_from = _AnySpinBox()
         year_label.setBuddy(self.year_from)
         self.year_from.valueChanged.connect(self._apply_filters)
-        add(self.year_from)
-        add(QLabel("–"))  # noqa: RUF001 (en-dash range separator)
         self.year_to = _AnySpinBox()
         self.year_to.valueChanged.connect(self._apply_filters)
-        add(self.year_to)
+        add(year_label, self.year_from, QLabel("–"), self.year_to)  # noqa: RUF001 (en-dash range separator)
 
         # Min track count
         min_tracks_label = QLabel("Min tracks:")
-        add(min_tracks_label)
         self.min_tracks = _AnySpinBox()
         min_tracks_label.setBuddy(self.min_tracks)
         self.min_tracks.valueChanged.connect(self._apply_filters)
-        add(self.min_tracks)
+        add(min_tracks_label, self.min_tracks)
 
         # Possibly Incomplete filter
-        add(QLabel("Completeness:"))
         self.incomplete_combo = QComboBox()
         self.incomplete_combo.addItems(["Any", "Possibly Incomplete", "Likely Complete"])
         self.incomplete_combo.currentIndexChanged.connect(self._apply_filters)
-        add(_shrink_combo_to_content(self.incomplete_combo))
+        add(QLabel("Completeness:"), _shrink_combo_to_content(self.incomplete_combo))
 
         # Metadata review-tier filter
-        add(QLabel("Metadata:"))
         self.fixed_combo = QComboBox()
         self.fixed_combo.addItems(["Any", "Not Started", "First Pass", "Second Pass"])
         self.fixed_combo.currentIndexChanged.connect(self._apply_filters)
-        add(_shrink_combo_to_content(self.fixed_combo))
+        add(QLabel("Metadata:"), _shrink_combo_to_content(self.fixed_combo))
 
         # Album Art filter
-        add(QLabel("Art:"))
         self.art_combo = QComboBox()
         self.art_combo.addItems(["Any", "No Art", "Has Art"])
         self.art_combo.currentIndexChanged.connect(self._apply_filters)
-        add(_shrink_combo_to_content(self.art_combo))
+        add(QLabel("Art:"), _shrink_combo_to_content(self.art_combo))
 
         # Album (release) type filter -- options populated from the library in
         # _populate_dynamic_filter_combos() once albums are loaded.
-        add(QLabel("Type:"))
         self.type_combo = QComboBox()
         self.type_combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
         self.type_combo.addItem("Any")
         self.type_combo.currentIndexChanged.connect(self._apply_filters)
-        add(_shrink_combo_to_content(self.type_combo))
+        add(QLabel("Type:"), _shrink_combo_to_content(self.type_combo))
 
         # Media format filter -- options populated from the library too.
-        add(QLabel("Media:"))
         self.media_combo = QComboBox()
         self.media_combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
         self.media_combo.addItem("Any")
         self.media_combo.currentIndexChanged.connect(self._apply_filters)
-        add(_shrink_combo_to_content(self.media_combo))
+        add(QLabel("Media:"), _shrink_combo_to_content(self.media_combo))
 
         # Stats label
         self.stats_label = QLabel()
