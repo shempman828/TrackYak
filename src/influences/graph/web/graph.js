@@ -136,6 +136,10 @@
     tooltipEl.style.display = "none";
   }
 
+  function clearFound() {
+    cy.elements(".found, .faded, .in, .out").removeClass("found faded in out");
+  }
+
   function attachInteractionHandlers() {
     // node[parent] = artist nodes only, not the community compounds.
     cy.on("mouseover", "node[parent]", (evt) => {
@@ -154,7 +158,7 @@
       hideTooltip();
     });
     cy.on("pan zoom", hideTooltip);
-    cy.on("tap", (evt) => evt.target === cy && cy.nodes(".found").removeClass("found"));
+    cy.on("tap", (evt) => evt.target === cy && clearFound());
   }
 
   window.loadGraph = function (elements, style, layoutOptions, bgColor) {
@@ -211,9 +215,12 @@
     const bb = ele.closedNeighborhood("node").boundingBox();
     const zoom = Math.min(0.6, (cy.width() - 160) / bb.w, (cy.height() - 160) / bb.h);
     cy.animate({ zoom: zoom, center: { eles: ele } }, { duration: 450, easing: "ease-out-cubic" });
-    // The "found" glow stays until the next search or a click on the background.
-    cy.nodes(".found").removeClass("found");
+    // The "found" glow and its in/out edge colors stay until the next search or a click on the background.
+    clearFound();
     ele.addClass("found");
+    cy.edges().not(ele.connectedEdges()).addClass("faded");
+    ele.outgoers("edge").addClass("out");
+    ele.incomers("edge").addClass("in");
   };
 
   // Renames a community compound, or refits an artist node's label.
