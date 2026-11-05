@@ -45,6 +45,9 @@ class NewAlbumDialog(QDialog):
         self.compilation_check = QCheckBox("This is a compilation")
         form.addRow("", self.compilation_check)
 
+        for row in range(2):  # center each label on its taller field
+            label = form.itemAt(row, QFormLayout.LabelRole).widget()
+            label.setMinimumHeight(form.itemAt(row, QFormLayout.FieldRole).widget().sizeHint().height())
         layout.addLayout(form)
 
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
