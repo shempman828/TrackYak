@@ -1,5 +1,6 @@
 """Clipboard copy, drag support, queue helpers, and playback actions for TrackView."""
 
+from datetime import datetime
 from pathlib import Path
 import random
 
@@ -61,6 +62,8 @@ def format_track_value(value, field_name: str) -> str:
         return f"{m}:{s:02d}"
     if field_name == "file_size" and isinstance(value, (int, float)):
         return f"{value / (1024 * 1024):.1f} MB"
+    if isinstance(value, datetime):
+        return value.strftime("%Y-%m-%d")
     if field_name in ("track_name", "album_name", "lyrics"):
         return censor_text(str(value))
     return str(value)
