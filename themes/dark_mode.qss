@@ -2247,7 +2247,12 @@ LegendPanel QPushButton {
     background: transparent;
     border: none;
     font-size: 11px;
-    padding: 0;
+    padding: 0 6px;
+    border-radius: 4px;
+}
+LegendPanel QPushButton:checked {
+    color: #b8c0f0;
+    background: rgba(133, 153, 234, 0.18);
 }
 LegendPanel QPushButton:hover {
     color: #b8c0f0;
