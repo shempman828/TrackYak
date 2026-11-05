@@ -203,6 +203,7 @@ class AlbumEditor(AlbumCoverArtMixin, AlbumMusicBrainzMixin, QDialog):
 
         self.tabs = QTabWidget()
         self.tabs.setTabPosition(QTabWidget.North)
+        self.tabs.setObjectName("AlbumEditorTabs")
         for title, builder in self._tab_builders().items():
             self.tabs.addTab(builder(), title)
         self.tabs.currentChanged.connect(self._on_tab_changed)
