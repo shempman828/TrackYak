@@ -1370,6 +1370,11 @@ QLabel[textRole="note"] {
     font-style: italic;
 }
 
+QLineEdit[invalid="true"],
+QAbstractSpinBox[invalid="true"] {
+    border-color: #EA8599;
+}
+
 QLabel[textRole="error"] {
     color: #EA8599;
     font-size: 12px;

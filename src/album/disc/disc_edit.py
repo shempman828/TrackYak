@@ -2,6 +2,7 @@
 
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QFormLayout, QGroupBox, QLabel, QLineEdit, QSpinBox, QVBoxLayout
 
+from src.common.widgets.style_utils import set_style_property
 from src.foundation.logger_config import logger
 
 MAX_DISC_NUMBER = 999
@@ -34,6 +35,7 @@ class DiscEditDialog(QDialog):
         self.number_input.setRange(1, MAX_DISC_NUMBER)
         self.number_input.setValue(self.disc.disc_number if self.disc is not None and self.disc.disc_number else self.next_number)
         self.number_input.setAccessibleName("Disc number")
+        self.number_input.valueChanged.connect(lambda: set_style_property(self.number_input, "invalid", False))
         form_layout.addRow("Number:", self.number_input)
 
         self.title_input = QLineEdit()
@@ -67,6 +69,7 @@ class DiscEditDialog(QDialog):
         if number in self.taken_numbers:
             self.error_label.setText(f"Disc {number} already exists on this album. Choose another number.")
             self.error_label.show()
+            set_style_property(self.number_input, "invalid", True)
             self.number_input.setFocus()
             return
         super().accept()
