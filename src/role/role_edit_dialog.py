@@ -32,6 +32,7 @@ class RoleEditDialog(QDialog):
         layout.addRow("Description:", self.desc_input)
 
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        buttons.button(QDialogButtonBox.Ok).setObjectName("PrimaryButton")
         buttons.accepted.connect(self.validate)
         buttons.rejected.connect(self.reject)
         layout.addRow(buttons)
