@@ -352,7 +352,7 @@ class AlbumMergeList(QDialog):
         self._table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
         self._table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeToContents)
         self._table.horizontalHeader().setSectionResizeMode(3, QHeaderView.Stretch)
-        self._table.horizontalHeader().setSectionResizeMode(4, QHeaderView.ResizeToContents)
+        self._table.horizontalHeader().setSectionResizeMode(4, QHeaderView.Fixed)
         self._table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self._table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self._table.verticalHeader().setVisible(False)
@@ -500,6 +500,8 @@ class AlbumMergeList(QDialog):
         # The themed Dismiss button (padding + border) is taller than the
         # default row height, so grow rows to fit their cell widgets.
         self._table.resizeRowsToContents()
+        # The QSS ::item padding (8px each side + gridline) shrinks cell widgets; ResizeToContents ignores it.
+        self._table.setColumnWidth(self._COL_DISMISS, self._table.sizeHintForColumn(self._COL_DISMISS) + 17)
 
     def _find_row_for_widget(self, widget: QWidget, column: int) -> int | None:
         for row in range(self._table.rowCount()):
