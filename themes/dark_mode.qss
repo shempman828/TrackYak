@@ -971,7 +971,6 @@ QGroupBox::title {
     subcontrol-position: top left;
     left: 12px;
     padding: 0 6px;
-    background-color: #0b0c10;
     color: #8599ea;
     font-size: 9px;
     letter-spacing: 0.05em;
