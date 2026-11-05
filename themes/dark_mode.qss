@@ -336,6 +336,11 @@ QTableWidget {
     selection-color: #b8c0f0;
 }
 
+/* Container that centers a checkbox in a table cell: let the row color show through. */
+QWidget#CellCheckBox {
+    background: transparent;
+}
+
 QTableView::item,
 QTableWidget::item {
     padding: 4px 8px;

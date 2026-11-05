@@ -464,6 +464,7 @@ class AlbumMergeList(QDialog):
             # Checkbox column
             chk = QCheckBox()
             chk_widget = QWidget()
+            chk_widget.setObjectName("CellCheckBox")
             chk_layout = QHBoxLayout(chk_widget)
             chk_layout.addWidget(chk)
             chk_layout.setAlignment(Qt.AlignCenter)
