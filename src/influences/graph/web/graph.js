@@ -78,7 +78,7 @@
     const nodes = cy.nodes("[parent]");
     const n = nodes.length;
     if (n < 2) return;
-    const padding = 4;
+    const padding = 16;
     const maxIterations = 80;
 
     function shift(box, axis, delta) {
