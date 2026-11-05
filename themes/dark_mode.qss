@@ -2840,7 +2840,7 @@ TrackTable {
 }
 
 QLabel#TrackListSummary {
-    color: #555e7a;
+    color: #7a82a8;
     font-size: 12px;
 }
 
