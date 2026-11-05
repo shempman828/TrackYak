@@ -1374,7 +1374,7 @@ QWidget[bgTransparent="true"] {
 
 /* ── TEXT ROLES: secondary/dim labels (notes, hints, status, placeholders) ──── */
 QLabel[textRole="muted"] {
-    color: #555e7a;
+    color: #7a82a8;
 }
 
 QLabel[textRole="note"] {
@@ -1614,7 +1614,7 @@ QLabel[npRole="aboutPlaceholder"] {
 
 /* ── SPECIAL: Album edit header byline ("by Artist Name") ────────────────────── */
 QLabel#albumByline {
-    color: #555e7a;
+    color: #7a82a8;
     font-size: 14px;
 }
 
@@ -1623,7 +1623,7 @@ QLabel[coverPlaceholder="true"] {
     border: 1px solid #2a2c3e;
     border-radius: 10px;
     background: #1a1b26;
-    color: #555e7a;
+    color: #7a82a8;
 }
 
 /* ── SPECIAL: Album/AlbumChip selection ──────────────────────────────────────── */
