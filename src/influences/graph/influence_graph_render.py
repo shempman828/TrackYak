@@ -211,14 +211,17 @@ class InfluenceGraphRenderMixin:
                     "line-gradient-stop-colors": "data(edgeGradientColors)",
                     "target-arrow-color": "data(arrowColor)",
                     "target-arrow-shape": "triangle",
+                    # A mid-edge arrow shows direction where the target end is buried in a crowd.
+                    "mid-target-arrow-shape": "triangle",
+                    "mid-target-arrow-color": "data(arrowColor)",
                     "arrow-scale": "data(arrowScale)",
                     "opacity": "data(opacity)",
                 },
             },
             # Find artist: gold = artists it influenced, blue = its influences, the rest fades.
             {"selector": "edge.faded", "style": {"opacity": 0.06}},
-            {"selector": "edge.out", "style": {"line-fill": "solid", "line-color": "#EAD685", "target-arrow-color": "#EAD685", "opacity": 1, "z-index": 998}},
-            {"selector": "edge.in", "style": {"line-fill": "solid", "line-color": "#8599ea", "target-arrow-color": "#8599ea", "opacity": 1, "z-index": 998}},
+            {"selector": "edge.out", "style": {"line-fill": "solid", "line-color": "#EAD685", "target-arrow-color": "#EAD685", "mid-target-arrow-color": "#EAD685", "opacity": 1, "z-index": 998}},
+            {"selector": "edge.in", "style": {"line-fill": "solid", "line-color": "#8599ea", "target-arrow-color": "#8599ea", "mid-target-arrow-color": "#8599ea", "opacity": 1, "z-index": 998}},
         ]
 
     def _build_layout_options(self):
