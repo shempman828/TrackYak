@@ -455,8 +455,8 @@ QLineEdit:disabled {
     background-color: #0d0e13;
 }
 
-QLineEdit::placeholder {
-    color: #333a52;
+QLineEdit {
+    placeholder-text-color: #7a82a8;
 }
 
 /* ── SEARCH BAR + COLUMN-SCOPE PICKER (fused into one control) ───────────────── */
