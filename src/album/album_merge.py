@@ -371,6 +371,7 @@ class AlbumMergeList(QDialog):
         footer.addWidget(self._select_all_btn)
 
         self._next_btn = QPushButton("Merge Selected →")
+        self._next_btn.setObjectName("PrimaryButton")
         self._next_btn.setEnabled(False)
         self._next_btn.clicked.connect(self._start_merge_queue)
         footer.addWidget(self._next_btn)
