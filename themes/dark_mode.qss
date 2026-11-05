@@ -1196,17 +1196,17 @@ QDockWidget#PlayerDock > QWidget {
 QLabel#PlayerTrackLabel {
     color: #b8c0f0;
     font-style: italic;
-    font-size: 13px;
+    font-size: 15px;
 }
 
 QLabel#PlayerArtistLabel {
     color: #8599ea;
-    font-size: 10px;
+    font-size: 12px;
 }
 
 QLabel#PlayerAlbumLabel {
     color: #EAD685;
-    font-size: 10px;
+    font-size: 12px;
 }
 
 QLabel#PlayerPositionLabel {
