@@ -200,6 +200,7 @@ class InfluenceGraphRenderMixin:
                 },
             },
             {"selector": "node[parent].hovered", "style": {"underlay-opacity": 0.35, "underlay-padding": 8, "border-width": 1.6, "border-opacity": 0.9, "z-index": 10}},
+            {"selector": "node[parent].found", "style": {"underlay-opacity": 0.55, "underlay-padding": 14, "border-width": 3, "border-color": "#ffffff", "border-opacity": 0.9, "z-index": 999}},
             {
                 "selector": "edge",
                 "style": {

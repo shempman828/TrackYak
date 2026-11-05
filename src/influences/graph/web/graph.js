@@ -154,6 +154,7 @@
       hideTooltip();
     });
     cy.on("pan zoom", hideTooltip);
+    cy.on("tap", (evt) => evt.target === cy && cy.nodes(".found").removeClass("found"));
   }
 
   window.loadGraph = function (elements, style, layoutOptions, bgColor) {
@@ -206,17 +207,13 @@
     const ele = cy.getElementById(id);
     if (!ele || !ele.length) return;
     cy.stop();
-    cy.animate({ fit: { eles: ele, padding: 180 } }, { duration: 450, easing: "ease-out-cubic" });
-    ele.stop(true);
-    ele
-      .animate(
-        { style: { "underlay-opacity": 0.55, "underlay-padding": 14, "z-index": 999 } },
-        { duration: 280, easing: "ease-out-cubic" }
-      )
-      .animate(
-        { style: { "underlay-opacity": 0, "underlay-padding": 0, "z-index": 0 } },
-        { duration: 900, easing: "ease-in-cubic" }
-      );
+    // Show the artist's neighbors, but never zoom past a readable level of context.
+    const bb = ele.closedNeighborhood("node").boundingBox();
+    const zoom = Math.min(0.6, (cy.width() - 160) / bb.w, (cy.height() - 160) / bb.h);
+    cy.animate({ zoom: zoom, center: { eles: ele } }, { duration: 450, easing: "ease-out-cubic" });
+    // The "found" glow stays until the next search or a click on the background.
+    cy.nodes(".found").removeClass("found");
+    ele.addClass("found");
   };
 
   // Renames a community compound, or refits an artist node's label.
