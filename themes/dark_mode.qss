@@ -2683,10 +2683,11 @@ QPushButton[class="roleChipClose"]:hover {
 }
 
 QPushButton[class="filterChip"] {
-    border: 1px solid palette(mid);
+    border: 1px solid #2a2c3e;
     border-radius: 11px;
     padding: 3px 12px;
-    background: palette(base);
+    background: #11121a;
+    color: #9aa2c8;
 }
 QPushButton[class="filterChip"]:checked,
 QPushButton[class="dirToggle"]:checked {
@@ -2695,13 +2696,14 @@ QPushButton[class="dirToggle"]:checked {
     border-color: #8599ea;
 }
 QPushButton[class="filterChip"]:hover:!checked {
-    background: palette(alternate-base);
+    background: #1a1b26;
 }
 
 QPushButton[class="dirToggle"] {
-    border: 1px solid palette(mid);
+    border: 1px solid #2a2c3e;
     padding: 4px 10px;
-    background: palette(base);
+    background: #11121a;
+    color: #9aa2c8;
 }
 QPushButton#dirLeft { border-top-left-radius: 6px; border-bottom-left-radius: 6px; }
 QPushButton#dirRight { border-top-right-radius: 6px; border-bottom-right-radius: 6px; }
