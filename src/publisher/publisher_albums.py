@@ -1,4 +1,4 @@
-from PySide6.QtCore import Signal
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QDialog, QLabel, QVBoxLayout
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -34,7 +34,12 @@ class PublisherAlbumsWindow(QDialog):
         # ScrollableAlbumFlow handles the scroll area + grid layout correctly
         self.flow = ScrollableAlbumFlow(albums=[], album_size=160)
         self.flow.albumDoubleClicked.connect(self._open_album_editor)
-        layout.addWidget(self.flow)
+        layout.addWidget(self.flow, 1)
+        self.empty_label = QLabel("This publisher and its sub-publishers have no albums.")
+        self.empty_label.setProperty("textRole", "placeholder")
+        self.empty_label.setAlignment(Qt.AlignCenter)
+        self.empty_label.hide()
+        layout.addWidget(self.empty_label, 1)
 
     def _open_album_editor(self, album):
         """Open the album editor for a double-clicked album, then reload the grid."""
@@ -58,6 +63,8 @@ class PublisherAlbumsWindow(QDialog):
 
             self.flow.set_albums(albums)
             count = len(albums)
+            self.empty_label.setVisible(count == 0)
+            self.flow.setVisible(count > 0)
             self.status_label.setText(f"{count} album{'s' if count != 1 else ''} — {self.publisher.publisher_name}")
         except SQLAlchemyError as e:
             logger.error(f"Error loading albums window: {e!s}")
