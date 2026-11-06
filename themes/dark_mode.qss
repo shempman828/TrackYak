@@ -268,8 +268,8 @@ QListWidget::item:selected:!active {
 
 QTreeView::item:selected:active,
 QTreeWidget::item:selected:active {
-    background-color: rgba(133, 153, 234, 0.22);
-    color: #b8c0f0;
+    background-color: rgba(133, 153, 234, 0.30);
+    color: #eef0ff;
     border: none;
 }
 
