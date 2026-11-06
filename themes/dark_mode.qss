@@ -1446,7 +1446,7 @@ QLabel[textRole="error"] {
 }
 
 QLabel[textRole="placeholder"] {
-    color: #7a82a8;
+    color: #9aa2cc;
     font-style: italic;
     padding: 20px;
 }
@@ -2898,7 +2898,7 @@ TrackTable {
 }
 
 QLabel#TrackListSummary {
-    color: #7a82a8;
+    color: #9aa2cc;
     font-size: 12px;
 }
 
