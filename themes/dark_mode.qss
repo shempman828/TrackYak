@@ -1231,7 +1231,6 @@ QLabel#PlayerPositionLabel {
 
 /* ── SPECIAL: Mini Player ─────────────────────────────────────────────────────── */
 QPushButton#miniButton,
-QPushButton#closeButton,
 QPushButton#titleCloseButton {
     border: none;
     background: transparent;

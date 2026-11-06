@@ -102,31 +102,11 @@ class MiniPlayerWindow(QWidget):
         content_layout.setSpacing(8)
         content_layout.setContentsMargins(12, 12, 12, 12)
 
-        # Top row: Close button and track info
-        top_row = QHBoxLayout()
-
-        # Close button
-        self.close_button = QPushButton("×")
-        self.close_button.setFixedSize(24, 24)
-        self.close_button.setObjectName("closeButton")
-        self.close_button.clicked.connect(self.hide)
-
         # Track info label (truncated)
         self.track_label = QLabel("No track playing")
         self.track_label.setObjectName("trackLabel")
         self.track_label.setAlignment(Qt.AlignCenter)
         self.track_label.setWordWrap(True)
-
-        # Placeholder matching close_button's size so the two stretches
-        # compress symmetrically and track_label ends up centered.
-        placeholder = QWidget()
-        placeholder.setFixedSize(24, 24)
-
-        top_row.addWidget(self.close_button)
-        top_row.addStretch()
-        top_row.addWidget(self.track_label, 1)
-        top_row.addStretch()
-        top_row.addWidget(placeholder)
 
         # Middle row: Position slider
         self.position_slider = QSlider(Qt.Horizontal)
@@ -175,7 +155,7 @@ class MiniPlayerWindow(QWidget):
         bottom_row.addWidget(self.volume_slider)
 
         # Assemble content layout
-        content_layout.addLayout(top_row)
+        content_layout.addWidget(self.track_label)
         content_layout.addWidget(self.position_slider)
         content_layout.addWidget(self.position_label, 0, Qt.AlignCenter)
         content_layout.addLayout(bottom_row)
@@ -211,9 +191,6 @@ class MiniPlayerWindow(QWidget):
         self.player.duration_changed.connect(self.update_duration)
         self.player.volume_changed.connect(self.update_volume_slider)
         self.player.track_changed.connect(self._on_track_changed)
-
-        # Connect close button
-        self.close_button.clicked.connect(self.hide)
 
     def _on_player_state_changed(self, state: str):
         """Update play/pause buttons based on player state."""
