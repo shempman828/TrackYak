@@ -103,9 +103,11 @@ class _ParsePreviewDialog(QDialog):
 
         new_title = parse.cleaned_title.strip()
         if new_title and new_title != old_title:
-            title_lbl = QLabel(f"{old_title}\n→  {new_title}")
-            title_lbl.setWordWrap(True)
-            form.addRow("New title:", title_lbl)
+            old_lbl = QLabel(old_title)
+            old_lbl.setWordWrap(True)
+            old_lbl.setProperty("textRole", "muted")
+            form.addRow("Old title:", old_lbl)
+            form.addRow("New title:", QLabel(new_title))
         root.addLayout(form)
 
         row = QHBoxLayout()
