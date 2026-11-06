@@ -11,7 +11,6 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QMessageBox,
     QPushButton,
-    QSpinBox,
     QTabWidget,
     QVBoxLayout,
     QWidget,
@@ -19,6 +18,7 @@ from PySide6.QtWidgets import (
 from sqlalchemy.exc import SQLAlchemyError
 
 from src.artist.artist_sort import artist_sort_key
+from src.common.widgets.optional_int_edit import OptionalIntEdit
 from src.foundation.logger_config import logger
 
 
@@ -68,20 +68,17 @@ class AddMemberDialog(QDialog):
         # Role
         layout.addWidget(QLabel("Role (optional):"))
         self.role_edit = QLineEdit()
+        self.role_edit.setPlaceholderText("e.g. Guitarist")
         layout.addWidget(self.role_edit)
 
         # Active period
         period_layout = QGridLayout()
         period_layout.addWidget(QLabel("Start Year:"), 0, 0)
-        self.start_year = QSpinBox()
-        self.start_year.setRange(0, 2999)
-        self.start_year.setSpecialValueText("")
+        self.start_year = OptionalIntEdit("YYYY", width=70)
         period_layout.addWidget(self.start_year, 0, 1)
 
         period_layout.addWidget(QLabel("End Year:"), 0, 2)
-        self.end_year = QSpinBox()
-        self.end_year.setRange(0, 2999)
-        self.end_year.setSpecialValueText("")
+        self.end_year = OptionalIntEdit("YYYY", width=70)
         period_layout.addWidget(self.end_year, 0, 3)
 
         self.current_checkbox = QCheckBox("Currently active")
@@ -108,10 +105,11 @@ class AddMemberDialog(QDialog):
         _populate_individual_artist_combo(self.artist_combo, self.controller)
 
     def _toggle_current(self, checked):
-        """Toggle end year based on current status"""
+        """End Year does not apply to a current membership."""
         self.end_year.setEnabled(not checked)
+        self.end_year.setPlaceholderText("Present" if checked else "YYYY")
         if checked:
-            self.end_year.setValue(0)
+            self.end_year.clear()
 
     def _add_member(self):
         """Add the selected member to the group"""
@@ -124,8 +122,8 @@ class AddMemberDialog(QDialog):
                 "group_id": self.group.artist_id,
                 "member_id": artist_id,
                 "role": self.role_edit.text() or None,
-                "active_start_year": self.start_year.value() or None,
-                "active_end_year": self.end_year.value() or None,
+                "active_start_year": self.start_year.get_value_or_none(),
+                "active_end_year": self.end_year.get_value_or_none(),
                 "is_current": self.current_checkbox.isChecked(),
             }
 
