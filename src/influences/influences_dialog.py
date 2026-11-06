@@ -284,18 +284,21 @@ class RemoveInfluenceDialog(QDialog):
         """Build the search box, result list, selection label, and buttons."""
         layout = QVBoxLayout(self)
 
-        layout.addWidget(QLabel("Search Influence Relationships:"))
+        layout.addWidget(_section_label("SEARCH"))
         self.search_box = QLineEdit()
         self.search_box.setPlaceholderText("Search by artist name...")
         self.search_box.setClearButtonEnabled(True)
         self.search_box.textChanged.connect(self.filter_influences)
         layout.addWidget(self.search_box)
 
+        list_header = QHBoxLayout()
+        list_header.addWidget(_section_label("SELECT TO REMOVE"))
+        list_header.addStretch()
         self.search_status = QLabel()
         self.search_status.setProperty("textRole", "muted")
-        layout.addWidget(self.search_status)
-
-        layout.addWidget(QLabel("Select Relationship to Remove:"))
+        list_header.addWidget(self.search_status)
+        layout.addSpacing(6)
+        layout.addLayout(list_header)
         self.results_list = QListWidget()
         self.results_list.setObjectName("InfluenceRelList")
         self.results_list.setSpacing(3)
