@@ -1237,6 +1237,26 @@ QPushButton#titleCloseButton {
     padding: 0;
 }
 
+QPushButton#titleCloseButton {
+    color: #c8cdee;
+    font-size: 18px;
+    border-radius: 4px;
+}
+
+QWidget#titleBar {
+    background: #161a2a;
+    border-bottom: 1px solid #262b40;
+}
+
+QWidget#titleBar QLabel {
+    background: transparent;
+}
+
+QPushButton#titleCloseButton:hover {
+    color: #ffffff;
+    background: rgba(229, 115, 115, 0.35);
+}
+
 /* ── SPECIAL: Queue Dock (QueueDockWidget) ───────────────────────────────────── */
 QFrame#NowPlayingCard {
     background: qlineargradient(

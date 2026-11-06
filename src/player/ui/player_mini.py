@@ -8,7 +8,6 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QPushButton,
-    QSizePolicy,
     QSlider,
     QVBoxLayout,
     QWidget,
@@ -69,6 +68,7 @@ class MiniPlayerWindow(QWidget):
         self.title_bar = QWidget()
         self.title_bar.setObjectName("titleBar")
         self.title_bar.setFixedHeight(30)
+        self.title_bar.setAttribute(Qt.WA_StyledBackground, True)
         self.title_bar.setCursor(Qt.OpenHandCursor)
         self.title_bar.setAttribute(Qt.WA_TransparentForMouseEvents, False)
         self.title_bar.installEventFilter(self)
@@ -79,18 +79,14 @@ class MiniPlayerWindow(QWidget):
         # Title label
         title_label = QLabel("TrackYak Mini Player")
 
-        # Spacer
-        spacer = QWidget()
-        spacer.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
-
         # Close button
         close_btn = QPushButton("×")
-        close_btn.setFixedSize(20, 20)
+        close_btn.setFixedSize(24, 24)
         close_btn.setObjectName("titleCloseButton")
         close_btn.clicked.connect(self.hide)
 
         title_layout.addWidget(title_label)
-        title_layout.addWidget(spacer)
+        title_layout.addStretch()
         title_layout.addWidget(close_btn)
 
         main_layout.addWidget(self.title_bar)
