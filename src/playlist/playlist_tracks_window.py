@@ -56,6 +56,7 @@ class PlaylistTracksWindow(QMainWindow):
         editable = not self.is_smart_playlist
 
         self.tracks_view = BaseTrackView(controller=controller, tracks=[], title=f"Tracks in {self.playlist_name}", enable_drag=editable, enable_drop=editable)
+        self.tracks_view._empty_library_text = "This playlist is empty.\nDrag tracks here to add them." if editable else "No tracks match this smart playlist's rules."
         self.tracks_view.context_menu.addSeparator()
         if editable:
             self.remove_from_playlist_action = QAction("Remove from playlist", self)
