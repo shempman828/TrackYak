@@ -36,7 +36,7 @@ class PublisherAlbumsWindow(QDialog):
         layout.addWidget(self.status_label)
 
         # ScrollableAlbumFlow handles the scroll area + grid layout correctly
-        self.flow = ScrollableAlbumFlow(albums=[], album_size=160)
+        self.flow = ScrollableAlbumFlow(albums=[], album_size=150)
         self.flow.albumDoubleClicked.connect(self._open_album_editor)
         layout.addWidget(self.flow, 1)
         self.empty_label = QLabel("This publisher and its sub-publishers have no albums.")
