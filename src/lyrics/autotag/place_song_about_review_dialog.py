@@ -104,7 +104,7 @@ class PlaceSongAboutReviewDialog(QDialog):
         header.setSectionResizeMode(QHeaderView.ResizeToContents)
         header.setSectionResizeMode(1, QHeaderView.Stretch)
         header.setSectionResizeMode(3, QHeaderView.Fixed)
-        self._table.verticalHeader().setDefaultSectionSize(38)
+        self._table.verticalHeader().setDefaultSectionSize(42)
         layout.addWidget(self._table)
 
         button_box = QDialogButtonBox(QDialogButtonBox.Close)
@@ -182,10 +182,12 @@ class PlaceSongAboutReviewDialog(QDialog):
 
     def _build_action_cell(self, place_name: str) -> QWidget:
         cell = QWidget()
+        cell.setProperty("bgTransparent", True)
         row_layout = QHBoxLayout(cell)
         row_layout.setContentsMargins(4, 2, 4, 2)
 
         approve_btn = QPushButton("Approve")
+        approve_btn.setObjectName("PrimaryButton")
         approve_btn.clicked.connect(lambda _c, name=place_name: self._approve(name))
         row_layout.addWidget(approve_btn)
 
