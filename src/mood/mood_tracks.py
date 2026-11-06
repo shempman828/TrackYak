@@ -76,6 +76,13 @@ class MoodTracksWindow(QDialog):
             tracks = self.controller.get.get_all_entities("Track", filter_expression=Track.track_id.in_(select(MoodTrackAssociation.track_id).where(MoodTrackAssociation.mood_id.in_(mood_ids))))
 
             self.tracks = tracks
+            if self.show_recursive_tracks:
+                empty_text = "No tracks have this mood or its sub-moods."
+            elif not tracks and any(m.parent_id == self.mood.mood_id for m in self.controller.get.get_all_entities("Mood")):
+                empty_text = "No tracks have this mood.\nSelect Include sub-moods to also show the tracks of its sub-moods."
+            else:
+                empty_text = "No tracks have this mood."
+            self.base_track_view._empty_library_text = empty_text
             self.base_track_view.load_data(tracks)
 
             # The view summary shows the count; the heading names the scope
