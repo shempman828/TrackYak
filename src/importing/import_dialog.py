@@ -62,17 +62,16 @@ class ImportDialog(QDialog):
         btn_layout.addWidget(self.btn_remove)
         btn_layout.addSpacerItem(QSpacerItem(20, 0, QSizePolicy.Expanding, QSizePolicy.Minimum))
 
-        # Start/Cancel buttons
-        action_layout = QHBoxLayout()
+        # Start/Cancel buttons, on the right of the same row
         self.btn_scan = QPushButton("Start Import")
+        self.btn_scan.setObjectName("PrimaryButton")
         self.btn_scan.clicked.connect(self._start_import)
         self.btn_cancel = QPushButton("Cancel")
         self.btn_cancel.setIcon(QIcon(icon("cancel.svg")))
         self.btn_cancel.clicked.connect(self.cancel_import)
         self.btn_cancel.setEnabled(False)
-        action_layout.addWidget(self.btn_scan)
-        action_layout.addWidget(self.btn_cancel)
-        action_layout.addSpacerItem(QSpacerItem(20, 0, QSizePolicy.Expanding, QSizePolicy.Minimum))
+        btn_layout.addWidget(self.btn_cancel)
+        btn_layout.addWidget(self.btn_scan)
 
         # Progress
         self.progress_bar = QProgressBar()
@@ -87,7 +86,6 @@ class ImportDialog(QDialog):
         layout.addWidget(self.dir_list)
         layout.addWidget(self.empty_state_label)
         layout.addLayout(btn_layout)
-        layout.addLayout(action_layout)
         layout.addWidget(self.progress_bar)
         layout.addWidget(self.status_note)
         self.setLayout(layout)
