@@ -333,7 +333,7 @@ QListView::indicator:hover {
 
 QTreeView::indicator:checked,
 QListView::indicator:checked {
-    background-color: #8599ea;
+    background-color: #1e1f2b;
     border-color: #8599ea;
     image: url(ASSETS_DIR_PLACEHOLDER/checkmark.svg);
 }
