@@ -128,6 +128,13 @@ class GenreView(QWidget):
 
         layout.addWidget(self.tree)
 
+        # Shown centered in the tree area when the search matches no genre
+        self.no_match_label = QLabel()
+        self.no_match_label.setProperty("textRole", "placeholder")
+        self.no_match_label.setAlignment(Qt.AlignCenter)
+        self.no_match_label.hide()
+        QVBoxLayout(self.tree.viewport()).addWidget(self.no_match_label)
+
         # Status bar with temporary messages
         self.status_bar = QLabel()
         self.status_bar.setAlignment(Qt.AlignCenter)
@@ -329,6 +336,10 @@ class GenreView(QWidget):
     def filter_genres(self, text):
         """Simple text-based filtering."""
         filter_tree_widget(self.tree, text)
+        root = self.tree.invisibleRootItem()
+        no_match = bool(text) and all(root.child(i).isHidden() for i in range(root.childCount()))
+        self.no_match_label.setText(f"No genres match \u201c{text}\u201d")
+        self.no_match_label.setVisible(no_match)
 
     def on_drop_event(self, event):
         """Handle parent changes through drag-and-drop."""
