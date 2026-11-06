@@ -3,7 +3,7 @@
 from typing import NamedTuple
 
 from PySide6.QtCore import Signal
-from PySide6.QtWidgets import QDialog, QMessageBox, QWidget
+from PySide6.QtWidgets import QBoxLayout, QDialog, QHBoxLayout, QMessageBox, QPushButton, QWidget
 
 from src.common.cancellable_worker import CancellableWorker
 from src.common.dialogs.conflict_resolution import PairConflictDialog, get_entity_conflicts
@@ -101,6 +101,21 @@ class BaseFuzzyMatchDialog(QDialog):
 
     def _notify_no_jobs(self) -> None:
         raise NotImplementedError
+
+    def _add_action_row(self, layout: QBoxLayout) -> None:
+        """Right-aligned Cancel then the primary (default) Merge Checked Pairs button."""
+        row = QHBoxLayout()
+        row.setContentsMargins(0, 8, 0, 0)
+        row.addStretch()
+        self.btn_cancel = QPushButton("Cancel")
+        self.btn_cancel.clicked.connect(self.reject)
+        row.addWidget(self.btn_cancel)
+        self.btn_merge = QPushButton("Merge Checked Pairs")
+        self.btn_merge.setObjectName("PrimaryButton")
+        self.btn_merge.setDefault(True)
+        self.btn_merge.clicked.connect(self._perform_merge)
+        row.addWidget(self.btn_merge)
+        layout.addLayout(row)
 
     def _dismiss_pair(self, entity_a, entity_b, row_widgets: QWidget | list[QWidget], widgets_tuple: tuple) -> None:
         """Persist the pair as not-a-duplicate and remove its row (container or widget list) from view."""

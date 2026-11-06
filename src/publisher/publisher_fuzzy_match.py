@@ -5,7 +5,7 @@ import re
 from typing import Any
 
 from PySide6.QtCore import Signal
-from PySide6.QtWidgets import QApplication, QCheckBox, QFrame, QGridLayout, QHBoxLayout, QLabel, QProgressBar, QPushButton, QRadioButton, QScrollArea, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QApplication, QCheckBox, QFrame, QGridLayout, QLabel, QProgressBar, QPushButton, QRadioButton, QScrollArea, QVBoxLayout, QWidget
 
 from src.common.cancellable_worker import CancellableWorker
 from src.common.dialogs.fuzzy_match_dialog import BaseFuzzyMatchDialog
@@ -177,17 +177,7 @@ class PublisherFuzzyMatchDialog(BaseFuzzyMatchDialog):
         self._status_label.hide()
         layout.addWidget(self._status_label)
 
-        # Action buttons
-        btn_box = QHBoxLayout()
-        self.btn_merge = QPushButton("Merge Checked Pairs")
-        self.btn_merge.clicked.connect(self._perform_merge)
-        btn_box.addWidget(self.btn_merge)
-
-        self.btn_cancel = QPushButton("Cancel")
-        self.btn_cancel.clicked.connect(self.reject)
-        btn_box.addWidget(self.btn_cancel)
-
-        layout.addLayout(btn_box)
+        self._add_action_row(layout)
 
         self._autosize(content)
 

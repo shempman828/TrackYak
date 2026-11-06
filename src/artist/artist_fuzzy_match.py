@@ -253,17 +253,7 @@ class FuzzyMatchDialog(BaseFuzzyMatchDialog):
         scroll.setWidget(content)
         layout.addWidget(scroll)
 
-        # Action buttons
-        btn_box = QHBoxLayout()
-        self.btn_merge = QPushButton("Merge Checked Pairs")
-        self.btn_merge.clicked.connect(self._perform_merge)
-        btn_box.addWidget(self.btn_merge)
-
-        self.btn_cancel = QPushButton("Cancel")
-        self.btn_cancel.clicked.connect(self.reject)
-        btn_box.addWidget(self.btn_cancel)
-
-        layout.addLayout(btn_box)
+        self._add_action_row(layout)
 
         # Progress bar (hidden until a merge is running)
         self._progress = QProgressBar()
