@@ -1151,9 +1151,9 @@ QCalendarWidget QAbstractItemView {
 QWidget#PlaceFilterBar QPushButton[class="filterChip"],
 QPushButton#TypeFilterButton {
     background-color: #11121a;
-    color: #7a82a8;
+    color: #9aa2c8;
     border: 1px solid #2a2c3e;
-    border-radius: 13px;
+    border-radius: 11px;
     padding: 4px 12px;
 }
 
