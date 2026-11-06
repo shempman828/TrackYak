@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from PySide6.QtWidgets import QDialog, QDialogButtonBox, QFormLayout, QLabel, QMessageBox, QPushButton, QVBoxLayout
+from PySide6.QtWidgets import QDialog, QFormLayout, QHBoxLayout, QLabel, QMessageBox, QPushButton, QVBoxLayout
 
 from src.db.db_mapping_tracks import TRACK_FIELDS
 from src.track.classical_title_parser import ClassicalTitleParse, parse_classical_title
@@ -108,8 +108,14 @@ class _ParsePreviewDialog(QDialog):
             form.addRow("New title:", title_lbl)
         root.addLayout(form)
 
-        buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        buttons.button(QDialogButtonBox.Ok).setText("Apply")
-        buttons.accepted.connect(self.accept)
-        buttons.rejected.connect(self.reject)
-        root.addWidget(buttons)
+        row = QHBoxLayout()
+        row.setContentsMargins(0, 8, 0, 0)
+        row.addStretch()
+        cancel, apply = QPushButton("Cancel"), QPushButton("Apply")
+        apply.setObjectName("PrimaryButton")
+        apply.setDefault(True)
+        cancel.clicked.connect(self.reject)
+        apply.clicked.connect(self.accept)
+        row.addWidget(cancel)
+        row.addWidget(apply)
+        root.addLayout(row)
