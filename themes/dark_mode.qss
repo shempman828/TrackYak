@@ -1259,8 +1259,13 @@ QToolButton#PlaceMoreButton {
 }
 
 /* Edit dialog */
+/* Horizontal padding on the list, not the item: wrapped item heights do not count item padding. */
+QListWidget#GeocodeResults {
+    padding: 0 8px;
+}
+
 QListWidget#GeocodeResults::item {
-    padding: 4px 8px;
+    padding: 4px 0;
 }
 
 /* ── SPECIAL: Player Dock ─────────────────────────────────────────────────────── */

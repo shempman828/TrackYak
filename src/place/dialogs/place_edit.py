@@ -179,6 +179,10 @@ class PlaceEditDialog(QDialog):
             location_form.addRow("", self.search_status)
             self.results_list = QListWidget()
             self.results_list.setObjectName("GeocodeResults")
+            # Long addresses wrap, so the full match is readable without a horizontal scroll bar.
+            self.results_list.setWordWrap(True)
+            self.results_list.setResizeMode(QListWidget.Adjust)
+            self.results_list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
             self.results_list.setToolTip("Click a result to use its coordinates")
             self.results_list.itemClicked.connect(self._use_result)
             self.results_list.hide()
@@ -355,8 +359,11 @@ class PlaceEditDialog(QDialog):
                 item = QListWidgetItem(f"{location.address}\n{location.latitude:.4f}, {location.longitude:.4f}")
                 item.setData(Qt.UserRole, location)
                 self.results_list.addItem(item)
-            self.results_list.setFixedHeight(min(self.results_list.sizeHintForRow(0) * len(locations) + 6, 220))
+            # Lay out after show(), so the wrapped row heights use the real list width.
             self.results_list.show()
+            self.results_list.doItemsLayout()
+            rows = sum(self.results_list.visualItemRect(self.results_list.item(i)).height() for i in range(len(locations)))
+            self.results_list.setFixedHeight(min(rows + 6, 220))
             self._grow_to_fit()
 
     def _on_geocode_failed(self, message):
