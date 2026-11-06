@@ -1,4 +1,4 @@
-from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
+from PySide6.QtWidgets import QCheckBox, QDialog, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
 from sqlalchemy import select
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -27,12 +27,16 @@ class MoodTracksWindow(QDialog):
 
         layout = QVBoxLayout(self)
 
-        # Controls row
+        # Header row: mood heading on the left, controls on the right
         controls_layout = QHBoxLayout()
+        self.track_count_label = QLabel()
+        font = self.track_count_label.font()
+        font.setBold(True)
+        self.track_count_label.setFont(font)
+        controls_layout.addWidget(self.track_count_label)
+        controls_layout.addStretch()
 
-        # Recursive toggle button
-        self.recursive_toggle = QPushButton("Show Recursive Tracks: OFF")
-        self.recursive_toggle.setCheckable(True)
+        self.recursive_toggle = QCheckBox("Include sub-moods")
         self.recursive_toggle.clicked.connect(self.toggle_recursive)
         controls_layout.addWidget(self.recursive_toggle)
 
@@ -41,24 +45,17 @@ class MoodTracksWindow(QDialog):
         self.refresh_button.clicked.connect(self.load_tracks)
         controls_layout.addWidget(self.refresh_button)
 
-        controls_layout.addStretch()
         layout.addLayout(controls_layout)
-
-        # Track count label
-        self.track_count_label = QLabel()
-        layout.addWidget(self.track_count_label)
 
         # Create BaseTrackView
         self.base_track_view = BaseTrackView(controller=self.controller, tracks=self.tracks, title="")
+        self.base_track_view.setObjectName("EmbeddedTrackView")
+        self.base_track_view.layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.base_track_view)
 
     def toggle_recursive(self):
         """Toggle recursive track display."""
         self.show_recursive_tracks = not self.show_recursive_tracks
-        if self.show_recursive_tracks:
-            self.recursive_toggle.setText("Show Recursive Tracks: ON")
-        else:
-            self.recursive_toggle.setText("Show Recursive Tracks: OFF")
         self.load_tracks()
 
     def load_tracks(self):
@@ -70,7 +67,7 @@ class MoodTracksWindow(QDialog):
                 # One Mood query + an in-memory BFS, not one query per child mood.
                 all_moods = self.controller.get.get_all_entities("Mood")
                 mood_ids |= hierarchy_descendant_ids(mood_ids, all_moods, id_attr="mood_id")
-                mode_text = " (including all sub-moods)"
+                mode_text = " and all sub-moods"
 
             # Filter in SQL with a subquery: one Track query instead of loading
             # every association plus one query per track, and no per-track
@@ -80,8 +77,8 @@ class MoodTracksWindow(QDialog):
             self.tracks = tracks
             self.base_track_view.load_data(tracks)
 
-            result_text = f"Found {len(tracks)} tracks{mode_text}"
-            self.track_count_label.setText(result_text)
+            # The view summary shows the count; the heading names the scope
+            self.track_count_label.setText(f"{self.mood.mood_name}{mode_text}")
 
         except (SQLAlchemyError, RuntimeError) as e:
             logger.error(f"Error loading tracks for mood: {e!s}")

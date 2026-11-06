@@ -4,7 +4,7 @@ delete confirmations, and the Remove from This Mood action.
 
 from types import SimpleNamespace
 
-from PySide6.QtWidgets import QMenu, QMessageBox, QWidget
+from PySide6.QtWidgets import QMenu, QMessageBox, QVBoxLayout, QWidget
 import pytest
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import sessionmaker
@@ -296,6 +296,7 @@ class _Controller:
 class _StubTrackView(QWidget):
     def __init__(self, controller, tracks, title):
         super().__init__()
+        self.layout = QVBoxLayout(self)  # BaseTrackView exposes its layout as an attribute
         self.loaded = None
 
     def load_data(self, tracks):
@@ -344,7 +345,7 @@ def test_direct_mode_loads_only_own_tracks_in_one_query(setup):
 
     assert _names(window) == ["own", "shared"]
     assert len(selects) == 1
-    assert window.track_count_label.text() == "Found 2 tracks"
+    assert window.track_count_label.text() == "Happy"
 
 
 def test_recursive_mode_includes_all_descendants_deduped_in_two_queries(setup):
@@ -356,7 +357,7 @@ def test_recursive_mode_includes_all_descendants_deduped_in_two_queries(setup):
 
     assert _names(window) == ["child", "grandchild", "own", "shared"]
     assert len(selects) == 2  # one Mood query + one Track query
-    assert window.track_count_label.text() == "Found 4 tracks (including all sub-moods)"
+    assert window.track_count_label.text() == "Happy and all sub-moods"
 
 
 # ---------------------------------------------------------------------------
