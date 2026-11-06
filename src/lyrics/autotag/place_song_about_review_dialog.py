@@ -13,7 +13,7 @@ resolves automatically -- without asking again -- on every later detection.
 
 from collections import defaultdict
 
-from PySide6.QtWidgets import QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QMessageBox, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QDialog, QDialogButtonBox, QHBoxLayout, QHeaderView, QLabel, QMessageBox, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 from sqlalchemy.exc import SQLAlchemyError
 
 from src.common.widgets.entity_completer_context import _place_context, place_context_map
@@ -100,10 +100,11 @@ class PlaceSongAboutReviewDialog(QDialog):
 
         self._table = QTableWidget(0, 4)
         self._table.setHorizontalHeaderLabels(["Place", "Match", "Tracks", ""])
-        self._table.horizontalHeader().setStretchLastSection(False)
-        self._table.setColumnWidth(0, 220)
-        self._table.setColumnWidth(1, 200)
-        self._table.setColumnWidth(2, 60)
+        header = self._table.horizontalHeader()
+        header.setSectionResizeMode(QHeaderView.ResizeToContents)
+        header.setSectionResizeMode(1, QHeaderView.Stretch)
+        header.setSectionResizeMode(3, QHeaderView.Fixed)
+        self._table.verticalHeader().setDefaultSectionSize(38)
         layout.addWidget(self._table)
 
         button_box = QDialogButtonBox(QDialogButtonBox.Close)
@@ -148,7 +149,9 @@ class PlaceSongAboutReviewDialog(QDialog):
         self._table.setItem(row, 0, QTableWidgetItem(place_name))
         self._table.setItem(row, 1, self._build_match_item(place_name, entries, places_by_name))
         self._table.setItem(row, 2, QTableWidgetItem(str(len(entries))))
-        self._table.setCellWidget(row, 3, self._build_action_cell(place_name))
+        cell = self._build_action_cell(place_name)
+        self._table.setCellWidget(row, 3, cell)
+        self._table.setColumnWidth(3, cell.sizeHint().width() + 17)  # + QSS item padding (8px each side) + grid
 
     def _build_match_item(self, place_name: str, entries: list, places_by_name: dict) -> QTableWidgetItem:
         """Cell text for the "Match" column: which specific place this name
