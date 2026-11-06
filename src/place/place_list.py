@@ -186,6 +186,11 @@ class ListView(QWidget):
         self.tree_widget.setDragDropMode(QTreeWidget.InternalMove)
         self.tree_widget.itemSelectionChanged.connect(self._on_selection_changed)
         tree_layout.addWidget(self.tree_widget, 1)
+        self.empty_label = QLabel()
+        self.empty_label.setProperty("textRole", "placeholder")
+        self.empty_label.setAlignment(Qt.AlignCenter)
+        self.empty_label.hide()
+        tree_layout.addWidget(self.empty_label, 1)
         splitter.addWidget(tree_pane)
 
         self.detail_panel = PlaceDetailPanel(self.controller)
@@ -384,6 +389,9 @@ class ListView(QWidget):
             self.count_label.setText(f"{total} place{'s' if total != 1 else ''}")
         else:
             self.count_label.setText(f"{visible} of {total} places")
+        self.empty_label.setText("No places yet." if total == 0 else "No places match the search and filters.")
+        self.empty_label.setVisible(visible == 0)
+        self.tree_widget.setVisible(visible > 0)
 
     def show_missing_coordinates(self):
         """Turn on the "No coordinates" chip (used by the map's "not on map" link)."""
