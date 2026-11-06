@@ -42,9 +42,9 @@ class OrganizationPreviewDialog(QDialog):
 
         # Buttons
         btn_layout = QHBoxLayout()
-        btn_confirm_all = QPushButton("✓ Confirm All")
+        btn_confirm_all = QPushButton("Select All")
         btn_confirm_all.clicked.connect(self._confirm_all)
-        btn_deselect_all = QPushButton("✗ Deselect All")
+        btn_deselect_all = QPushButton("Deselect All")
         btn_deselect_all.clicked.connect(self._deselect_all)
 
         btn_layout.addWidget(btn_confirm_all)
