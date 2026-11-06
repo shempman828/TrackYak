@@ -346,6 +346,7 @@ class DateDetailDialog(QDialog):
         container = QWidget()
         container_layout = QVBoxLayout(container)
         container_layout.setSpacing(8)
+        container_layout.setContentsMargins(0, 8, 8, 0)
 
         sorted_events = sorted(
             events, key=lambda e: (_type_label(e.get("type", "")), e.get("entity_name", ""))
