@@ -517,11 +517,14 @@ QPlainTextEdit {
     padding: 6px;
     selection-background-color: #8599ea;
     selection-color: #0b0c10;
+    placeholder-text-color: #7a82a8;
 }
 
 QTextEdit:focus,
 QPlainTextEdit:focus {
-    border-color: rgba(133, 153, 234, 0.6);
+    border-color: rgba(133, 153, 234, 0.5);
+    border-bottom: 2px solid #8599ea;
+    background-color: #1a1b26;
 }
 
 /* ── COMBO BOX ───────────────────────────────────────────────────────────────── */
