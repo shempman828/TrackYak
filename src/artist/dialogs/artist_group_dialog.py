@@ -5,7 +5,7 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
-    QGridLayout,
+    QFormLayout,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -57,35 +57,22 @@ class AddMemberDialog(QDialog):
         self.init_ui()
 
     def init_ui(self):
-        layout = QVBoxLayout(self)
+        layout = QFormLayout(self)
 
-        # Artist selection
-        layout.addWidget(QLabel("Select Artist:"))
         self.artist_combo = QComboBox()
         self._load_artists()
-        layout.addWidget(self.artist_combo)
-
-        # Role
-        layout.addWidget(QLabel("Role (optional):"))
         self.role_edit = QLineEdit()
         self.role_edit.setPlaceholderText("e.g. Guitarist")
-        layout.addWidget(self.role_edit)
-
-        # Active period
-        period_layout = QGridLayout()
-        period_layout.addWidget(QLabel("Start Year:"), 0, 0)
         self.start_year = OptionalIntEdit("YYYY", width=70)
-        period_layout.addWidget(self.start_year, 0, 1)
-
-        period_layout.addWidget(QLabel("End Year:"), 0, 2)
         self.end_year = OptionalIntEdit("YYYY", width=70)
-        period_layout.addWidget(self.end_year, 0, 3)
-
         self.current_checkbox = QCheckBox("Currently active")
         self.current_checkbox.toggled.connect(self._toggle_current)
-        period_layout.addWidget(self.current_checkbox, 1, 0, 1, 2)
 
-        layout.addLayout(period_layout)
+        layout.addRow("Artist", self.artist_combo)
+        layout.addRow("Role (optional)", self.role_edit)
+        layout.addRow("Start Year", self.start_year)
+        layout.addRow("End Year", self.end_year)
+        layout.addRow("", self.current_checkbox)
 
         # Buttons
         buttons = QHBoxLayout()
@@ -98,7 +85,7 @@ class AddMemberDialog(QDialog):
         add.setDefault(True)
         add.clicked.connect(self._add_member)
         buttons.addWidget(add)
-        layout.addLayout(buttons)
+        layout.addRow(buttons)
 
     def _load_artists(self):
         """Load all individual artists (non-groups)"""
