@@ -45,9 +45,11 @@ class RoleDetailTab(QWidget):
         self.scroll_area.setWidget(self.scroll_content)
         layout.addWidget(self.scroll_area)
 
-        self.empty_state = QLabel("Select a role to view details")
+        self.empty_state = QLabel("Select a role in the tree to view its details.")
+        self.empty_state.setProperty("textRole", "placeholder")
         self.empty_state.setAlignment(Qt.AlignCenter)
-        self.scroll_layout.addWidget(self.empty_state)
+        self.empty_state.setWordWrap(True)
+        layout.addWidget(self.empty_state, 1)
 
         self.info_card = self._build_info_card()
         self.scroll_layout.addWidget(self.info_card)
@@ -135,6 +137,7 @@ class RoleDetailTab(QWidget):
     def show_empty_state(self):
         """Show empty state when no role is selected."""
         self.empty_state.show()
+        self.scroll_area.hide()
         self.info_card.hide()
         self.subroles_card.hide()
         self.artists_card.hide()
@@ -144,6 +147,7 @@ class RoleDetailTab(QWidget):
         visibility is decided by `_load_subroles` based on whether the role
         has children."""
         self.empty_state.hide()
+        self.scroll_area.show()
         self.info_card.show()
         self.artists_card.show()
 
