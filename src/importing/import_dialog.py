@@ -89,9 +89,9 @@ class ImportDialog(QDialog):
         layout.addWidget(header)
         layout.addWidget(self.dir_list)
         layout.addWidget(self.empty_state_label, 1, Qt.AlignCenter)
-        layout.addLayout(btn_layout)
         layout.addWidget(self.progress_bar)
         layout.addWidget(self.status_note)
+        layout.addLayout(btn_layout)
         self.setLayout(layout)
 
         # Track if user requested close during import
