@@ -217,10 +217,13 @@ class PublisherEditDialog(QDialog):
         facts_form.addRow("Headquarters:", self.hq_edit)
 
         self.begin_year_edit = OptionalIntEdit("YYYY")
-        facts_form.addRow("Founded:", self.begin_year_edit)
-
         self.end_year_edit = OptionalIntEdit("YYYY")
-        facts_form.addRow("Defunct:", self.end_year_edit)
+        years_row = QHBoxLayout()
+        years_row.addWidget(self.begin_year_edit)
+        years_row.addWidget(QLabel("to"))
+        years_row.addWidget(self.end_year_edit)
+        years_row.addStretch()
+        facts_form.addRow("Founded / Defunct:", years_row)
 
         self.is_active_check = QCheckBox("Active")
         facts_form.addRow("Status:", self.is_active_check)
