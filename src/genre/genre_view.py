@@ -77,6 +77,7 @@ class GenreView(QWidget):
         header = self.tree.header()
         header.setSectionResizeMode(0, QHeaderView.Stretch)
         header.setSectionResizeMode(1, QHeaderView.ResizeToContents)
+        header.setStretchLastSection(False)
         self.tree.itemChanged.connect(self.on_item_edited)
         self.tree.dropEvent = self.on_drop_event
 
