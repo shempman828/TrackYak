@@ -1,4 +1,4 @@
-from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
+from PySide6.QtWidgets import QCheckBox, QDialog, QHBoxLayout, QLabel, QPushButton, QVBoxLayout
 from sqlalchemy.exc import SQLAlchemyError
 
 from src.foundation.logger_config import logger
@@ -33,8 +33,7 @@ class GenreTracksWindow(QDialog):
         controls_layout.addStretch()
 
         # Recursive toggle button
-        self.recursive_toggle = QPushButton("Include Sub-genres")
-        self.recursive_toggle.setCheckable(True)
+        self.recursive_toggle = QCheckBox("Include sub-genres")
         self.recursive_toggle.clicked.connect(self.toggle_recursive)
         controls_layout.addWidget(self.recursive_toggle)
 
