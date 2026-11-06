@@ -2038,6 +2038,12 @@ PublisherDetailTab QLabel#PublisherName {
     color: #b8c0f0;
 }
 
+QLabel#PublisherAlbumsTitle {
+    font-size: 20px;
+    font-weight: bold;
+    color: #b8c0f0;
+}
+
 PublisherDetailTab QLabel#PublisherYears {
     font-size: 14px;
     color: #7a82a8;

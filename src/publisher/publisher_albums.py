@@ -28,7 +28,11 @@ class PublisherAlbumsWindow(QDialog):
     def _init_ui(self):
         """Build the status label and the album grid."""
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(16, 14, 16, 12)
+        self.title_label = QLabel(objectName="PublisherAlbumsTitle")
+        layout.addWidget(self.title_label)
         self.status_label = QLabel("Loading albums...")
+        self.status_label.setProperty("textRole", "muted")
         layout.addWidget(self.status_label)
 
         # ScrollableAlbumFlow handles the scroll area + grid layout correctly
@@ -58,6 +62,7 @@ class PublisherAlbumsWindow(QDialog):
 
     def _load_albums(self):
         """Load the publisher's albums into the grid and update the status label."""
+        self.title_label.setText(self.publisher.publisher_name)
         try:
             albums = get_publisher_albums(self.controller, self.publisher.publisher_id)
 
@@ -65,7 +70,7 @@ class PublisherAlbumsWindow(QDialog):
             count = len(albums)
             self.empty_label.setVisible(count == 0)
             self.flow.setVisible(count > 0)
-            self.status_label.setText(f"{count} album{'s' if count != 1 else ''} — {self.publisher.publisher_name}")
+            self.status_label.setText(f"{count} album{'s' if count != 1 else ''}")
         except SQLAlchemyError as e:
             logger.error(f"Error loading albums window: {e!s}")
             self.status_label.setText("Error loading albums.")
