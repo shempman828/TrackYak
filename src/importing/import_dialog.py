@@ -84,7 +84,7 @@ class ImportDialog(QDialog):
         # Assemble layout
         layout.addWidget(QLabel("Tracked Directories:"))
         layout.addWidget(self.dir_list)
-        layout.addWidget(self.empty_state_label)
+        layout.addWidget(self.empty_state_label, 1, Qt.AlignCenter)
         layout.addLayout(btn_layout)
         layout.addWidget(self.progress_bar)
         layout.addWidget(self.status_note)
