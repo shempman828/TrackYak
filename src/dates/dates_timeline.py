@@ -129,9 +129,6 @@ class TimelineWidget(QWidget):
     # ── Paint ──────────────────────────────────────────────────────────────────
 
     def paintEvent(self, event):
-        if not self.years:
-            return
-
         painter = QPainter(self)
         painter.setRenderHint(QPainter.Antialiasing)
 
@@ -143,6 +140,18 @@ class TimelineWidget(QWidget):
         grad.setColorAt(0, self.COLOR_BG_TOP)
         grad.setColorAt(1, self.COLOR_BG_BOTTOM)
         painter.fillRect(self.rect(), grad)
+
+        if not self.years:
+            painter.setFont(QFont("Cambria", 10))
+            painter.setPen(self.COLOR_TEXT_MUTED)
+            painter.drawText(
+                self.rect(),
+                Qt.AlignCenter,
+                "No dates yet. Album releases, track recordings, artist births and other\n"
+                "dates in your library show here as a timeline of decades and years.",
+            )
+            painter.end()
+            return
 
         items = self._current_items()
         n = len(items)
