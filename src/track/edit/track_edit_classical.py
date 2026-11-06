@@ -83,6 +83,7 @@ class _ParsePreviewDialog(QDialog):
         self.setMinimumWidth(460)
 
         root = QVBoxLayout(self)
+        root.setSpacing(12)
         intro = QLabel("These blank fields will be filled and the title trimmed to the movement name. Fields you've already filled in are kept as-is.")
         intro.setWordWrap(True)
         root.addWidget(intro)
