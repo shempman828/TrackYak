@@ -1252,6 +1252,15 @@ QWidget#titleBar QLabel {
     background: transparent;
 }
 
+QLabel#trackLabel {
+    font-size: 15px;
+    font-weight: bold;
+}
+
+QLabel#positionLabel {
+    color: #c8cdee;
+}
+
 QPushButton#titleCloseButton:hover {
     color: #ffffff;
     background: rgba(229, 115, 115, 0.35);
