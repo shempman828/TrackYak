@@ -100,9 +100,9 @@ class BaseTrackView(QDialog, TrackViewToolbarMixin, TrackViewColumnsMixin, Track
 
     def _add_toolbar_actions(self, toolbar):
         """Add Play, Shuffle, the Actions menu and the Columns button."""
-        play = toolbar.add_action(make_primary_tool_button("▶  Play", "Play the listed tracks in order", lambda: self._play_visible(shuffle=False)))
-        play.setObjectName("PrimaryButton")
-        toolbar.add_action(make_primary_tool_button("⤮  Shuffle", "Shuffle the listed tracks and play", lambda: self._play_visible(shuffle=True)))
+        self.play_button = toolbar.add_action(make_primary_tool_button("▶  Play", "Play the listed tracks in order", lambda: self._play_visible(shuffle=False)))
+        self.play_button.setObjectName("PrimaryButton")
+        self.shuffle_button = toolbar.add_action(make_primary_tool_button("⤮  Shuffle", "Shuffle the listed tracks and play", lambda: self._play_visible(shuffle=True)))
 
         self.actions_button = QToolButton(self)
         self.actions_button.setText("Actions ▾")
@@ -121,6 +121,13 @@ class BaseTrackView(QDialog, TrackViewToolbarMixin, TrackViewColumnsMixin, Track
         self.view_button.setToolTip("Column order and visibility. Right-click a column header to show or hide columns.")
         self.view_button.clicked.connect(self.show_column_customization)
         toolbar.add_action(self.view_button)
+
+    def _update_status(self):
+        """Update the summary, and disable Play and Shuffle when no tracks show."""
+        super()._update_status()
+        has_rows = bool(self._visible_source())
+        self.play_button.setEnabled(has_rows)
+        self.shuffle_button.setEnabled(has_rows)
 
     def _selection_bar_actions(self):
         """Return the (play_next, queue, edit, delete) callables for the selection bar."""
