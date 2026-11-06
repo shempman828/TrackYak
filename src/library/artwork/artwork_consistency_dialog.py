@@ -126,6 +126,7 @@ class ArtworkConsistencyDialog(QDialog):
 
         scan_row = QHBoxLayout()
         self._scan_btn = QPushButton("Scan Library")
+        self._scan_btn.setObjectName("PrimaryButton")
         self._scan_btn.clicked.connect(self._start_scan)
         scan_row.addWidget(self._scan_btn)
         self._cancel_btn = QPushButton("Cancel")
