@@ -205,6 +205,7 @@ QTreeWidget {
     border-radius: 6px;
     outline: none;
     alternate-background-color: #11121a;
+    show-decoration-selected: 0;
 }
 
 QListView::item,
@@ -286,6 +287,10 @@ QTreeWidget::item:selected:!active {
    makes that piece match everywhere at once. */
 QTreeView::branch {
     background: transparent;
+}
+
+QTreeView::branch:selected:adjoins-item {
+    border-left: 3px solid #8599ea;
 }
 
 QTreeView::branch:has-siblings:!adjoins-item,
