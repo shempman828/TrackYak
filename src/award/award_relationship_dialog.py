@@ -160,7 +160,7 @@ class AwardRelationshipDialog(QDialog):
         if entities:
             self.results_list.setCurrentItem(self.results_list.topLevelItem(0))
         if truncated:
-            self.results_note.setText(f"Showing the first {SEARCH_LIMIT} matches. Type more to narrow the search.")
+            self.results_note.setText(f"First {SEARCH_LIMIT} matches. Type more to narrow.")
         elif not entities:
             self.results_note.setText("No matches.")
         else:
