@@ -388,7 +388,7 @@ class OnThisDayDialog(QDialog):
         event_word = "event" if len(events) == 1 else "events"
         year_word = "year" if years_count == 1 else "years"
         count_label = QLabel(f"{len(events)} {event_word} across {years_count} {year_word}")
-        apply_scaled_style(count_label, f"color: {_TEXT_DIM}; font-size: 11px;")
+        apply_scaled_style(count_label, f"color: {_TEXT_DIM}; font-size: 12px;")
         layout.addWidget(count_label)
 
         scroll = QScrollArea()
