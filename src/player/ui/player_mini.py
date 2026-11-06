@@ -303,6 +303,7 @@ class MiniPlayerWindow(QWidget):
             self.position_slider.setRange(0, duration)
         else:
             self.position_slider.setEnabled(False)
+            self.position_slider.setValue(0)
         self.update_position()
 
     def update_volume_slider(self, value: int):
