@@ -1,7 +1,7 @@
 """Widget for a single smart playlist criteria row."""
 
 from PySide6.QtCore import QDate, QDateTime, Qt, Signal
-from PySide6.QtWidgets import QApplication, QComboBox, QDateEdit, QDateTimeEdit, QDoubleSpinBox, QHBoxLayout, QLabel, QLineEdit, QMenu, QPushButton, QSizePolicy, QSpinBox, QStyle, QWidget
+from PySide6.QtWidgets import QComboBox, QDateEdit, QDateTimeEdit, QDoubleSpinBox, QHBoxLayout, QLabel, QLineEdit, QMenu, QPushButton, QSizePolicy, QSpinBox, QWidget
 
 from src.foundation.logger_config import logger
 from src.playlist.smart.playlist_smart_criteria_fields import CRITERIA_FIELDS, OPERATORS_BY_GROUP
@@ -193,8 +193,9 @@ class CriteriaWidget(QWidget):
 
         # Delete button
         self.delete_btn = delete_btn = QPushButton()
-        delete_btn.setIcon(QApplication.style().standardIcon(QStyle.SP_DialogCloseButton))
-        delete_btn.setFixedSize(24, 24)
+        delete_btn.setObjectName("CriteriaRemoveButton")
+        delete_btn.setText("\u2715")
+        delete_btn.setFixedSize(30, 30)
         delete_btn.setToolTip("Remove this criteria")
         delete_btn.setAccessibleName("Remove this criteria")
         delete_btn.clicked.connect(lambda: self.delete_requested.emit(self))

@@ -557,6 +557,25 @@ QPushButton#CriteriaFieldButton::menu-indicator {
     right: 8px;
 }
 
+/* Smart-playlist criteria row remove button */
+QPushButton#CriteriaRemoveButton {
+    background: transparent;
+    color: #9aa2cc;
+    border: 1px solid rgba(133, 153, 234, 0.35);
+    border-radius: 6px;
+    padding: 0;
+}
+
+QPushButton#CriteriaRemoveButton:hover {
+    color: #e88a8a;
+    border-color: #e88a8a;
+}
+
+QPushButton#CriteriaRemoveButton:disabled {
+    color: #4a5070;
+    border-color: rgba(133, 153, 234, 0.12);
+}
+
 QComboBox:hover {
     border-bottom-color: rgba(133, 153, 234, 0.7);
 }
