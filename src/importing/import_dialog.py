@@ -47,7 +47,7 @@ class ImportDialog(QDialog):
 
         # Shown instead of the (empty) list until a directory is added
         self.empty_state_label = QLabel('No directories added yet. Click "Add Directory" to start.')
-        self.empty_state_label.setStyleSheet("font-style: italic;")
+        self.empty_state_label.setProperty("textRole", "placeholder")
         self.empty_state_label.hide()
 
         # Buttons
@@ -84,7 +84,9 @@ class ImportDialog(QDialog):
         self.status_note.hide()
 
         # Assemble layout
-        layout.addWidget(QLabel("Tracked Directories:"))
+        header = QLabel("Tracked Directories")
+        header.setProperty("title", True)
+        layout.addWidget(header)
         layout.addWidget(self.dir_list)
         layout.addWidget(self.empty_state_label, 1, Qt.AlignCenter)
         layout.addLayout(btn_layout)
