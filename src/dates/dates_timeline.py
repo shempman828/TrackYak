@@ -29,7 +29,7 @@ class TimelineWidget(QWidget):
     DOT_R_SEL = 9  # dot radius - selected / active decade
     LABEL_Y_OFFSET = 18  # pixels below track centre for labels
 
-    BACK_ZONE_W = 44  # width of the clickable/visual "back" chip in year view
+    BACK_ZONE_W = 64  # width of the clickable/visual "back" chip in year view
 
     def __init__(self, parent=None):
         super().__init__(parent)
