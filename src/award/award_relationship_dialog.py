@@ -157,6 +157,8 @@ class AwardRelationshipDialog(QDialog):
             item.setData(0, Qt.UserRole, (entity_type, getattr(entity, id_attr)))
             self.results_list.addTopLevelItem(item)
 
+        if entities:
+            self.results_list.setCurrentItem(self.results_list.topLevelItem(0))
         if truncated:
             self.results_note.setText(f"Showing the first {SEARCH_LIMIT} matches. Type more to narrow the search.")
         elif not entities:
