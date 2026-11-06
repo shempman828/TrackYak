@@ -944,7 +944,7 @@ QMenu::item:selected {
 }
 
 QMenu::item:disabled {
-    color: #333a52;
+    color: #646c90;
 }
 
 QMenu::separator {
