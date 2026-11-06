@@ -237,6 +237,17 @@ QTableView QLineEdit {
     border-radius: 2px;
 }
 
+/* Multi-column rows: round only the outer corners so a row's fill is one band. */
+QTreeView::item:first {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+QTreeView::item:last {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+}
+
 QListView::item:hover,
 QTreeView::item:hover {
     background-color: rgba(234, 133, 153, 0.12);
