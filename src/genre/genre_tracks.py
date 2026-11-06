@@ -20,7 +20,6 @@ class GenreTracksWindow(QDialog):
     def setup_ui(self):
         """Initialize the tracks view UI."""
         self.setWindowTitle(f"Tracks for: {self.genre.genre_name}")
-        self.setMinimumSize(800, 600)
 
         layout = QVBoxLayout(self)
 
