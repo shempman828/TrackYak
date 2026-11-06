@@ -1,11 +1,11 @@
 from PySide6.QtWidgets import (
+    QCheckBox,
     QDialog,
     QDialogButtonBox,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
     QLineEdit,
-    QPushButton,
     QTabWidget,
     QTextEdit,
     QVBoxLayout,
@@ -31,7 +31,6 @@ class MoodDialog(QDialog):
 
         self.setWindowTitle("Edit Mood" if self.is_editing else "Create New Mood")
         self.setModal(True)
-        self.setMinimumWidth(800)
         self.setMinimumHeight(600)
 
         self.init_ui()
@@ -72,48 +71,19 @@ class MoodDialog(QDialog):
             tracks_tab = QWidget()
             tracks_layout = QVBoxLayout(tracks_tab)
 
-            # Search and controls layout
+            # Recursive toggle on the right, above the embedded track view
             controls_layout = QHBoxLayout()
-
-            # Add recursive toggle button
-            self.btn_recursive_mode = QPushButton("Recursive: Off")
-            self.btn_recursive_mode.setCheckable(True)
-            self.btn_recursive_mode.setChecked(False)
-            self.btn_recursive_mode.clicked.connect(self.toggle_recursive_mode)
-            controls_layout.addWidget(self.btn_recursive_mode)
-
             controls_layout.addStretch()
+            self.btn_recursive_mode = QCheckBox("Include sub-moods")
+            self.btn_recursive_mode.toggled.connect(self.toggle_recursive_mode)
+            controls_layout.addWidget(self.btn_recursive_mode)
             tracks_layout.addLayout(controls_layout)
 
-            # Associated tracks view using BaseTrackView
-            associated_group = QGroupBox("Associated Tracks")
-            associated_layout = QVBoxLayout()
-
-            # Create a container widget for the track view
-            track_container = QWidget()
-            track_container_layout = QVBoxLayout(track_container)
-            track_container_layout.setContentsMargins(0, 0, 0, 0)
-
-            # Initialize BaseTrackView
-            self.track_view = BaseTrackView(
-                controller=self.controller,
-                tracks=[],  # Will be populated in load_associated_tracks
-                title="Mood Tracks",
-                enable_drag=False,
-                enable_drop=False,
-            )
-
-            # Don't set window flags - keep it as a regular widget
-            # Instead, extract the table and other components
-            track_container_layout.addWidget(self.track_view.table)
-
-            # Add search bar and info label if needed
-            track_container_layout.addWidget(self.track_view.search_bar)
-            track_container_layout.addWidget(self.track_view.info_label)
-
-            associated_layout.addWidget(track_container)
-            associated_group.setLayout(associated_layout)
-            tracks_layout.addWidget(associated_group)
+            # The full BaseTrackView (toolbar, search, summary, table), embedded as a widget
+            self.track_view = BaseTrackView(controller=self.controller, tracks=[], title="Mood Tracks", enable_drag=False, enable_drop=False)
+            self.track_view.setObjectName("EmbeddedTrackView")
+            self.track_view.layout.setContentsMargins(0, 0, 0, 0)
+            tracks_layout.addWidget(self.track_view)
 
             tabs.addTab(tracks_tab, "Associated Tracks")
 
@@ -158,10 +128,6 @@ class MoodDialog(QDialog):
     def toggle_recursive_mode(self):
         """Toggle between recursive and exclusive track display"""
         self.recursive_mode = self.btn_recursive_mode.isChecked()
-        if self.recursive_mode:
-            self.btn_recursive_mode.setText("Recursive: On")
-        else:
-            self.btn_recursive_mode.setText("Recursive: Off")
 
         # Reload tracks with new mode
         if self.is_editing:
@@ -217,8 +183,6 @@ class MoodDialog(QDialog):
 
             # Update the BaseTrackView with the tracks
             self.track_view.load_data(tracks)
-
-            # Update the info label in track view
             self.track_view.info_label.setText(f"Showing {len(tracks)} tracks")
 
             # Enhance the context menu with remove option
