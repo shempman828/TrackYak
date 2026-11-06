@@ -55,8 +55,9 @@ class ChartEntryTable(QTreeWidget):
         self.setIconSize(QSize(_DOT_SIZE, _DOT_SIZE))
         # No sorted column at start, so rows keep their pre-ordered order until a header click.
         self.header().setSortIndicator(-1, Qt.AscendingOrder)
-        self.header().setSectionResizeMode(1, QHeaderView.Stretch)  # Title column grows
-        self.header().setSectionResizeMode(2, QHeaderView.Stretch)  # Artist column grows
+        # Title and Artist share the free width; the other columns fit their text, so no header or chart name clips.
+        for col in range(len(self._columns)):
+            self.header().setSectionResizeMode(col, QHeaderView.Stretch if col in (1, 2) else QHeaderView.ResizeToContents)
         self._entries_by_id = {}  # chart_entry_id -> ChartEntry, refreshed each populate()
         self.setContextMenuPolicy(Qt.CustomContextMenu)
         self.customContextMenuRequested.connect(self._show_context_menu)
