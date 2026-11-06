@@ -909,6 +909,11 @@ QTabWidget::pane {
     padding: 8px;
 }
 
+/* Pane padding is not in QTabWidget's size hint: short forms clip, so the page layout gives the inset. */
+#AddGroupTabs::pane {
+    padding: 0;
+}
+
 QTabWidget::tab-bar {
     alignment: left;
 }

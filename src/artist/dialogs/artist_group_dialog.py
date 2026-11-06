@@ -4,10 +4,8 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QDialog,
-    QDialogButtonBox,
     QFormLayout,
     QHBoxLayout,
-    QLabel,
     QLineEdit,
     QMessageBox,
     QPushButton,
@@ -152,34 +150,39 @@ class AddGroupDialog(QDialog):
 
         # Tab widget for different creation methods
         self.tab_widget = QTabWidget()
+        self.tab_widget.setObjectName("AddGroupTabs")
 
         # Tab 1: New Group
         new_group_tab = QWidget()
-        new_layout = QVBoxLayout(new_group_tab)
-        new_layout.addWidget(QLabel("Group Name:"))
+        new_layout = QFormLayout(new_group_tab)
         self.name_edit = QLineEdit()
-        self.name_edit.setPlaceholderText("Enter new group name...")
-        new_layout.addWidget(self.name_edit)
-        new_layout.addStretch()
+        self.name_edit.setPlaceholderText("e.g. Sonic Youth")
+        new_layout.addRow("Group Name", self.name_edit)
         self.tab_widget.addTab(new_group_tab, "Create New Group")
 
         # Tab 2: Convert Existing Artist
         convert_tab = QWidget()
-        convert_layout = QVBoxLayout(convert_tab)
-        convert_layout.addWidget(QLabel("Select Artist to Convert:"))
+        convert_layout = QFormLayout(convert_tab)
         self.artist_combo = QComboBox()
         self._load_artists()
-        convert_layout.addWidget(self.artist_combo)
-        convert_layout.addStretch()
+        convert_layout.addRow("Artist", self.artist_combo)
         self.tab_widget.addTab(convert_tab, "Convert Existing Artist")
 
         layout.addWidget(self.tab_widget)
 
         # Buttons
-        button_box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        button_box.accepted.connect(self._create_group)
-        button_box.rejected.connect(self.reject)
-        layout.addWidget(button_box)
+        buttons = QHBoxLayout()
+        buttons.setContentsMargins(0, 8, 0, 0)
+        buttons.addStretch()
+        cancel = QPushButton("Cancel")
+        cancel.clicked.connect(self.reject)
+        buttons.addWidget(cancel)
+        create = QPushButton("Create Group")
+        create.setObjectName("PrimaryButton")
+        create.setDefault(True)
+        create.clicked.connect(self._create_group)
+        buttons.addWidget(create)
+        layout.addLayout(buttons)
 
     def _load_artists(self):
         """Load all individual artists (non-groups)"""
