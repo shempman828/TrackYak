@@ -35,7 +35,7 @@ _GOLD = "#EAD685"
 _PINK = "#EA8599"
 _GREEN = "#99EA85"
 _TEXT = "#b8c0f0"
-_TEXT_DIM = "#555e7a"
+_TEXT_DIM = "#9aa2cc"
 _TEXT_DARK = "#0b0c10"
 _BORDER_SUBTLE = "#1e1f2b"
 
@@ -287,7 +287,7 @@ class CalendarDayWidget(QFrame):
                     chip,
                     f"""
                     QLabel {{
-                        font-size: 8px;
+                        font-size: 10px;
                         color: {chip_color};
                         background: transparent;
                         padding: 0px;
@@ -304,7 +304,7 @@ class CalendarDayWidget(QFrame):
             if len(sorted_types) > max_lines:
                 more = QLabel(f"+{len(sorted_types) - max_lines} more type(s)")
                 apply_scaled_style(
-                    more, f"font-size: 8px; color: {_TEXT_DIM}; background: transparent;"
+                    more, f"font-size: 10px; color: {_TEXT_DIM}; background: transparent;"
                 )
                 layout.addWidget(more)
 

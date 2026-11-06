@@ -20,7 +20,7 @@ class TimelineWidget(QWidget):
     COLOR_HOVERED = QColor(0x99, 0xEA, 0x85)  # green - hovered item
     COLOR_TEXT = QColor(0xB8, 0xC0, 0xF0)  # soft lavender
     COLOR_TEXT_SELECTED = QColor(0xEA, 0xD6, 0x85)  # gold label
-    COLOR_TEXT_MUTED = QColor(0x55, 0x60, 0x80)  # dim hint text
+    COLOR_TEXT_MUTED = QColor(0x9A, 0xA2, 0xCC)  # dim hint text
 
     MARGIN = 48  # horizontal padding each side
     TRACK_H = 4  # track line height
@@ -234,7 +234,7 @@ class TimelineWidget(QWidget):
         else:
             hint = "◀  click a decade to explore years  ▶"
 
-        hint_font = QFont("Cambria", 7)
+        hint_font = QFont("Cambria", 9)
         painter.setFont(hint_font)
         painter.setPen(self.COLOR_TEXT_MUTED)
         painter.drawText(QRect(0, 4, w, 14), Qt.AlignCenter, hint)
