@@ -923,13 +923,13 @@ QTabBar {
 }
 
 QTabBar::tab {
-    background-color: #0b0c10;
+    background-color: transparent;
     color: #9aa2cc;
     padding: 8px 18px;
     margin-right: 1px;
     border-top-left-radius: 6px;
     border-top-right-radius: 6px;
-    border: 1px solid #1e1f2b;
+    border: 1px solid transparent;
     border-bottom: none;
     letter-spacing: 0.02em;
 }
