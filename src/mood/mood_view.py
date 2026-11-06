@@ -272,9 +272,6 @@ class MoodView(MoodActionsMixin, QWidget):
         """Right-align and de-emphasize the Tracks column so it reads as a
         secondary detail rather than competing with the mood name."""
         item.setTextAlignment(1, Qt.AlignRight | Qt.AlignVCenter)
-        font = item.font(1)
-        font.setItalic(True)
-        item.setFont(1, font)
         if "·" in item.text(1):
             item.setToolTip(1, "Own tracks · total including sub-moods")
 
