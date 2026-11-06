@@ -64,6 +64,7 @@ class PlaylistView(QWidget):
         # Control Buttons layout
         button_layout = QHBoxLayout()
         self.btn_new = QPushButton("New Playlist")
+        self.btn_new.setObjectName("PrimaryButton")
         self.btn_new.clicked.connect(self.create_normal_playlist)
         self.btn_smart = QPushButton("New Smart Playlist")
         self.btn_smart.clicked.connect(self.create_smart_playlist)
