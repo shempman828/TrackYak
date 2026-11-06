@@ -93,11 +93,11 @@ class TrackView(QWidget, TrackViewToolbarMixin, TrackViewColumnsMixin, TrackView
 
     def _add_toolbar_actions(self, toolbar):
         """Add Play, Shuffle, the Queue menu and the View menu."""
-        toolbar.add_action(make_primary_tool_button("▶  Play", "Play the listed tracks in order", lambda: self._play_visible(shuffle=False)))
+        toolbar.add_action(make_primary_tool_button("▶  Play", "Play the listed tracks in order", lambda: self._play_visible(shuffle=False), main=True))
         toolbar.add_action(make_primary_tool_button("⤮  Shuffle", "Shuffle the listed tracks and play", lambda: self._play_visible(shuffle=True)))
 
         queue_btn = QToolButton(self)
-        queue_btn.setText("＋ Queue")  # noqa: RUF001
+        queue_btn.setText("+  Queue")
         queue_btn.setToolTip("Add tracks to the playback queue")
         queue_btn.setPopupMode(QToolButton.InstantPopup)
         queue_menu = QMenu(queue_btn)

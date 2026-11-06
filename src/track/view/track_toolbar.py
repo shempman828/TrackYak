@@ -85,9 +85,11 @@ class TrackToolbar(QWidget):
         self.scope_chip.show()
 
 
-def make_primary_tool_button(text: str, tooltip: str, slot) -> QPushButton:
-    """A compact toolbar button for the list's primary playback actions."""
+def make_primary_tool_button(text: str, tooltip: str, slot, main: bool = False) -> QPushButton:
+    """A compact toolbar button for the list's playback actions; `main` gives it the filled accent style."""
     btn = QPushButton(text)
+    if main:
+        btn.setObjectName("PrimaryButton")
     btn.setProperty("toolbarPrimary", True)
     btn.setToolTip(tooltip)
     btn.setCursor(Qt.PointingHandCursor)

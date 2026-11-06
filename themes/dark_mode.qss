@@ -3034,7 +3034,8 @@ QPushButton#SearchScopeChip:hover {
     border-color: #EA8599;
 }
 
-QPushButton[toolbarPrimary="true"] {
+QPushButton[toolbarPrimary="true"],
+QPushButton#PrimaryButton[toolbarPrimary="true"] {
     padding: 5px 12px;
     border-radius: 6px;
 }

@@ -43,7 +43,10 @@ class TrackViewColumnsMixin:
         # Interactive resizing so users can drag column edges
         header = self.table.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.Interactive)
-        header.setStretchLastSection(False)
+        # The last column takes the free width, so the table always fills the view.
+        header.setStretchLastSection(True)
+        header.setDefaultAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        self.table.setShowGrid(False)
         # Give a sensible default width; saved widths will override this
         header.setDefaultSectionSize(120)
         header.setSortIndicatorShown(True)

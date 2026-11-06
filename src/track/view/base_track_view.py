@@ -100,7 +100,7 @@ class BaseTrackView(QDialog, TrackViewToolbarMixin, TrackViewColumnsMixin, Track
 
     def _add_toolbar_actions(self, toolbar):
         """Add Play, Shuffle, the Actions menu and the Columns button."""
-        self.play_button = toolbar.add_action(make_primary_tool_button("▶  Play", "Play the listed tracks in order", lambda: self._play_visible(shuffle=False)))
+        self.play_button = toolbar.add_action(make_primary_tool_button("▶  Play", "Play the listed tracks in order", lambda: self._play_visible(shuffle=False), main=True))
         self.play_button.setObjectName("PrimaryButton")
         self.shuffle_button = toolbar.add_action(make_primary_tool_button("⤮  Shuffle", "Shuffle the listed tracks and play", lambda: self._play_visible(shuffle=True)))
 

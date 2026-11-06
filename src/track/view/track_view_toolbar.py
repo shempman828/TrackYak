@@ -146,10 +146,10 @@ class TrackViewToolbarMixin:
         self._empty_placeholder = install_empty_placeholder(self.table, self._empty_library_text)
         # Offered under a scoped no-match message: widen the search instead
         # of leaving the user at a dead end.
-        self._empty_action = QPushButton("Search all columns", self.table.viewport())
+        self._empty_action = QPushButton("", self.table.viewport())
         self._empty_action.setObjectName("EmptyStateAction")
         self._empty_action.setCursor(Qt.PointingHandCursor)
-        self._empty_action.clicked.connect(self._reset_search_scope)
+        self._empty_action.clicked.connect(self._on_empty_action)
         self._empty_action.hide()
         viewport_layout = self.table.viewport().layout()
         viewport_layout.insertStretch(0)
@@ -174,6 +174,13 @@ class TrackViewToolbarMixin:
             current = getattr(player, "current_file", None)
             if current:
                 self.table.set_now_playing(current)
+
+    def _on_empty_action(self):
+        """Widen a scoped search to all columns, or clear an unscoped one."""
+        if self._search_field_name != SEARCH_ALL:
+            self._reset_search_scope()
+        else:
+            self.search_bar.clear()
 
     def _selection_bar_actions(self):
         """Hook: return the (play_next, queue, edit, delete) callables."""
@@ -207,7 +214,8 @@ class TrackViewToolbarMixin:
         if placeholder is None:
             return
         scoped_no_match = self._filter_active and not self._filtered_tracks and self._search_field_name != SEARCH_ALL
-        self._empty_action.setVisible(scoped_no_match)
+        self._empty_action.setVisible(self._filter_active and not self._filtered_tracks)
+        self._empty_action.setText("Search All Columns" if scoped_no_match else "Clear Search")
         if not getattr(self, "_tracks_loaded", True):
             placeholder.setText("Loading library…")
             placeholder.show()
