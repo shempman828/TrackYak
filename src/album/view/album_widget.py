@@ -217,7 +217,7 @@ class AlbumFlowWidget(QWidget):
         self._grid = QGridLayout(self)
         self._grid.setContentsMargins(10, 10, 10, 10)
         self._grid.setSpacing(15)
-        self._grid.setAlignment(Qt.AlignTop | Qt.AlignLeft)
+        self._grid.setAlignment(Qt.AlignTop | Qt.AlignHCenter)
 
         self.refresh_grid()
 
