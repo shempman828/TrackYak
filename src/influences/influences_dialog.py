@@ -318,6 +318,7 @@ class RemoveInfluenceDialog(QDialog):
         button_layout.addWidget(self.cancel_button)
 
         self.remove_button = QPushButton("Remove Influence")
+        self.remove_button.setObjectName("PrimaryButton")
         self.remove_button.setProperty("danger", "true")
         self.remove_button.clicked.connect(self.remove_influence)
         self.remove_button.setEnabled(False)

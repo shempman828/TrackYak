@@ -2820,6 +2820,17 @@ QPushButton#PrimaryButton:disabled {
     background: #2a2c3e;
     color: #555e7a;
 }
+QPushButton#PrimaryButton[danger="true"] {
+    background: #EA8599;
+    color: #0b0c10;
+}
+QPushButton#PrimaryButton[danger="true"]:hover {
+    background: #f29fb0;
+}
+QPushButton#PrimaryButton[danger="true"]:disabled {
+    background: #2a2c3e;
+    color: #555e7a;
+}
 
 #SectionHeader {
     margin-top: 10px;
