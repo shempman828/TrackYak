@@ -116,6 +116,7 @@ class StatusBarWidget(QWidget):
         else:
             icon_name = "info.svg"
         self.icon_label.setPixmap(QIcon(icon(icon_name)).pixmap(16, 16))
+        set_style_property(self, "tone", "error" if icon_name == "error.svg" else "info")
 
     def _position(self):
         """Place the toast in the parent's bottom-right corner, never wider than the parent."""

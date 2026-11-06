@@ -1708,6 +1708,11 @@ StatusBarWidget[mode="float"] {
     max-height: 36px;
 }
 
+StatusBarWidget[mode="float"][tone="error"] {
+    background-color: rgba(42, 20, 28, 0.94);
+    border: 1px solid rgba(234, 133, 153, 0.6);
+}
+
 StatusBarWidget[mode="float"] QLabel {
     color: #d6dbf7;
     font-size: 12px;
