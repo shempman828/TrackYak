@@ -185,7 +185,7 @@ class PublisherEditDialog(QDialog):
         infobox_layout.setSpacing(10)
 
         facts_form = QFormLayout()
-        facts_form.setLabelAlignment(Qt.AlignRight)
+        facts_form.setRowWrapPolicy(QFormLayout.WrapAllRows)
         facts_form.setFormAlignment(Qt.AlignTop)
 
         # Parent publisher picker. Excludes this publisher and its own
