@@ -1627,17 +1627,17 @@ QLabel[npRole="album"] {
 }
 
 QLabel[npRole="nextLyric"] {
-    color: rgba(133, 153, 234, 0.38);
+    color: rgba(154, 162, 204, 0.85);
     font-style: italic;
 }
 
 QLabel[npRole="nextLyric2"] {
-    color: rgba(133, 153, 234, 0.24);
+    color: rgba(154, 162, 204, 0.65);
     font-style: italic;
 }
 
 QLabel[npRole="nextLyric3"] {
-    color: rgba(133, 153, 234, 0.14);
+    color: rgba(154, 162, 204, 0.48);
     font-style: italic;
 }
 
@@ -1648,7 +1648,7 @@ QLabel[npRole="countdown"] {
 }
 
 QLabel[npRole="syncHint"] {
-    color: rgba(133, 153, 234, 0.55);
+    color: #9aa2cc;
     font-size: 12px;
 }
 
