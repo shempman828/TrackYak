@@ -161,14 +161,14 @@ class SplitDBDialog(QDialog):
                 if rel.backref or rel.key.startswith("_"):
                     continue
 
-                rel_key = rel.key
-                related_value = getattr(self.entity_obj, rel_key)
+                related_value = getattr(self.entity_obj, rel.key)
+                label = rel.key.replace("_", " ").capitalize()
 
                 if rel.uselist:
                     # Collection relationship
                     count = len(related_value) if related_value else 0
                     if count > 0:
-                        relationship_info.append(f"• {rel_key}: {count} items")
+                        relationship_info.append(f"• {label}: {count} item{'' if count == 1 else 's'}")
                 else:
                     # Scalar relationship
                     if related_value is not None:
@@ -180,7 +180,7 @@ class SplitDBDialog(QDialog):
                                 related_name = getattr(related_value, name_attr, "Unknown")
                         except (AttributeError, SQLAlchemyError):
                             logger.debug("Could not determine name for related object")
-                        relationship_info.append(f"• {rel_key}: {related_name}")
+                        relationship_info.append(f"• {label}: {related_name}")
 
             if relationship_info:
                 self.relationship_info.setText("\n".join(relationship_info))
