@@ -2662,6 +2662,11 @@ QLabel#SyncResultLabel[tone="error"] {
     color: #EA8599;
 }
 
+QProgressBar#ImportProgressBar {
+    font-size: 12px;
+    min-height: 20px;
+}
+
 QProgressBar#SyncProgressBar {
     background: #1e1f2b;
     border-radius: 4px;

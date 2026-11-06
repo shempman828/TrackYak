@@ -75,6 +75,8 @@ class ImportDialog(QDialog):
 
         # Progress
         self.progress_bar = QProgressBar()
+        self.progress_bar.setObjectName("ImportProgressBar")
+        self.progress_bar.setFormat("%v of %m files (%p%)")
         self.progress_bar.hide()
         self.status_note = QLabel("You can close this window; the import will continue in the background.")
         self.status_note.setWordWrap(True)
