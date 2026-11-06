@@ -27,35 +27,15 @@ class LibraryHealthTabMixin:
         completeness_group = QGroupBox("Metadata Completeness")
         completeness_layout = QGridLayout(completeness_group)
 
-        completeness_layout.addWidget(QLabel("Tracks:"), 0, 0)
-        self.tracks_completeness_progress = QProgressBar()
-        self.tracks_completeness_label = QLabel("0%")
-        completeness_layout.addWidget(self.tracks_completeness_progress, 0, 1)
-        completeness_layout.addWidget(self.tracks_completeness_label, 0, 2)
-
-        completeness_layout.addWidget(QLabel("Artists:"), 1, 0)
-        self.artists_completeness_progress = QProgressBar()
-        self.artists_completeness_label = QLabel("0%")
-        completeness_layout.addWidget(self.artists_completeness_progress, 1, 1)
-        completeness_layout.addWidget(self.artists_completeness_label, 1, 2)
-
-        completeness_layout.addWidget(QLabel("Albums:"), 2, 0)
-        self.albums_completeness_progress = QProgressBar()
-        self.albums_completeness_label = QLabel("0%")
-        completeness_layout.addWidget(self.albums_completeness_progress, 2, 1)
-        completeness_layout.addWidget(self.albums_completeness_label, 2, 2)
-
-        completeness_layout.addWidget(QLabel("Publishers:"), 3, 0)
-        self.publishers_completeness_progress = QProgressBar()
-        self.publishers_completeness_label = QLabel("0%")
-        completeness_layout.addWidget(self.publishers_completeness_progress, 3, 1)
-        completeness_layout.addWidget(self.publishers_completeness_label, 3, 2)
-
-        completeness_layout.addWidget(QLabel("Overall:"), 4, 0)
-        self.overall_completeness_progress = QProgressBar()
-        self.overall_completeness_label = QLabel("0%")
-        completeness_layout.addWidget(self.overall_completeness_progress, 4, 1)
-        completeness_layout.addWidget(self.overall_completeness_label, 4, 2)
+        for row, name in enumerate(["tracks", "artists", "albums", "publishers", "overall"]):
+            progress = QProgressBar()
+            progress.setTextVisible(False)  # the value label at the right shows the percent
+            label = QLabel("0%")
+            setattr(self, f"{name}_completeness_progress", progress)
+            setattr(self, f"{name}_completeness_label", label)
+            completeness_layout.addWidget(QLabel(f"{name.capitalize()}:"), row, 0)
+            completeness_layout.addWidget(progress, row, 1)
+            completeness_layout.addWidget(label, row, 2)
 
         layout.addWidget(completeness_group)
 
