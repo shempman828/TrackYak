@@ -98,7 +98,7 @@ class ChartsView(QWidget):
 
         self.empty_state_card = DetailCard("Get Started")
         empty_hint = QLabel("Download chart data above to begin matching it against your library.")
-        empty_hint.setProperty("textRole", "muted")
+        empty_hint.setProperty("textRole", "placeholder")
         empty_hint.setWordWrap(True)
         empty_hint.setAlignment(Qt.AlignCenter)
         self.empty_state_card.body.addStretch()
