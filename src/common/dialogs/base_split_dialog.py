@@ -93,9 +93,8 @@ class SplitDBDialog(QDialog):
         # Relationship info
         self.relationship_info = QTextEdit()
         self.relationship_info.setReadOnly(True)
-        self.relationship_info.setMaximumHeight(100)
         layout.addWidget(QLabel("Current relationships that will be duplicated:"))
-        layout.addWidget(self.relationship_info)
+        layout.addWidget(self.relationship_info, 1)
 
         # Instructions
         layout.addWidget(QLabel("Enter the new entities below:"))
@@ -104,7 +103,7 @@ class SplitDBDialog(QDialog):
         self.split_list = QListWidget()
         self.split_list.setObjectName("splitList")
         self.split_list.setSpacing(4)
-        layout.addWidget(self.split_list)
+        layout.addWidget(self.split_list, 1)
 
         # Prefill rows with suggested split names based on common delimiters
         # found in the original name (comma, semicolon, slash, ampersand,
