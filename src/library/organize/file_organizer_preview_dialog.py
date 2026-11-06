@@ -1,12 +1,12 @@
-from PySide6.QtCore import QSize, Qt
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QAbstractItemView,
     QDialog,
     QHBoxLayout,
+    QHeaderView,
     QLabel,
-    QListWidget,
-    QListWidgetItem,
     QPushButton,
+    QTreeWidget,
+    QTreeWidgetItem,
     QVBoxLayout,
 )
 
@@ -31,18 +31,12 @@ class OrganizationPreviewDialog(QDialog):
         summary = QLabel(f"Found {len(self.operations)} files to move")
         layout.addWidget(summary)
 
-        # Operations list - set larger item height for multi-line display
-        self.ops_list = QListWidget()
-        self.ops_list.setUniformItemSizes(False)  # Allow variable heights
-        # Item heights vary a lot (see _calculate_item_size) and the default
-        # ScrollPerItem mode jumps a full item -- as tall as 150px+ for a
-        # long path -- per wheel notch. ScrollPerPixel fixes the per-item
-        # snap, but Qt still derives the scrollbar's singleStep from item
-        # height, so pin it to a small fixed step too (same fix as
-        # track_edit_roles.py's _RolesTable / mood_word_review_widget.py's
-        # _WordTable) so every notch moves the same modest amount.
-        self.ops_list.setVerticalScrollMode(QAbstractItemView.ScrollPerPixel)
-        self.ops_list.verticalScrollBar().setSingleStep(24)
+        # Operations: one row per file, old and new path in their own columns
+        self.ops_list = QTreeWidget()
+        self.ops_list.setHeaderLabels(["Current location", "New location"])
+        self.ops_list.setRootIsDecorated(False)
+        self.ops_list.setTextElideMode(Qt.ElideMiddle)
+        self.ops_list.header().setSectionResizeMode(QHeaderView.Stretch)
         self._populate_operations_list()
         layout.addWidget(self.ops_list)
 
@@ -76,52 +70,35 @@ class OrganizationPreviewDialog(QDialog):
         self.ops_list.clear()
 
         for op in self.operations:
-            item = QListWidgetItem(self._format_operation_text(op))
+            paths = [str(op["current_path"]), str(op["expected_path"])]
+            item = QTreeWidgetItem(paths)
+            for col, path in enumerate(paths):
+                item.setToolTip(col, path)
             item.setFlags(item.flags() | Qt.ItemIsUserCheckable)
-            item.setCheckState(Qt.Checked)  # Default to checked
-            item.setData(Qt.UserRole, op)
-            item.setSizeHint(self._calculate_item_size(op))  # Set appropriate height
-            self.ops_list.addItem(item)
-
-    def _calculate_item_size(self, op: dict) -> QSize:
-        """Calculate appropriate size for list item based on content"""
-        # Estimate height based on path lengths (you can adjust these values)
-        current_path_len = len(str(op["current_path"]))
-        expected_path_len = len(str(op["expected_path"]))
-
-        # Base height + extra for each line
-        base_height = 60
-        extra_height = max(current_path_len, expected_path_len) // 50  # Adjust divisor as needed
-
-        return QSize(400, base_height + (extra_height * 10))
-
-    def _format_operation_text(self, op: dict) -> str:
-        """Format operation for display in list with full paths"""
-        current_path = str(op["current_path"])
-        expected_path = str(op["expected_path"])
-
-        return f"FROM: {current_path}\nTO:   {expected_path}"
+            item.setCheckState(0, Qt.Checked)  # Default to checked
+            item.setData(0, Qt.UserRole, op)
+            self.ops_list.addTopLevelItem(item)
 
     def _confirm_all(self):
         """Select all operations"""
-        for i in range(self.ops_list.count()):
-            item = self.ops_list.item(i)
-            item.setCheckState(Qt.Checked)
+        for i in range(self.ops_list.topLevelItemCount()):
+            item = self.ops_list.topLevelItem(i)
+            item.setCheckState(0, Qt.Checked)
 
     def _deselect_all(self):
         """Deselect all operations"""
-        for i in range(self.ops_list.count()):
-            item = self.ops_list.item(i)
-            item.setCheckState(Qt.Unchecked)
+        for i in range(self.ops_list.topLevelItemCount()):
+            item = self.ops_list.topLevelItem(i)
+            item.setCheckState(0, Qt.Unchecked)
 
     def get_approved_operations(self) -> list[dict]:
         """Get list of approved operations to execute"""
         approved = []
 
-        for i in range(self.ops_list.count()):
-            item = self.ops_list.item(i)
-            if item.checkState() == Qt.Checked:
-                approved.append(item.data(Qt.UserRole))
+        for i in range(self.ops_list.topLevelItemCount()):
+            item = self.ops_list.topLevelItem(i)
+            if item.checkState(0) == Qt.Checked:
+                approved.append(item.data(0, Qt.UserRole))
 
         logger.info(f"File organization approved: {len(approved)} operations")
         return approved
