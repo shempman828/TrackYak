@@ -123,6 +123,7 @@ class SplitDBDialog(QDialog):
         self.remove_btn = QPushButton("Remove")
         btn_row.addWidget(self.add_btn)
         btn_row.addWidget(self.remove_btn)
+        btn_row.addStretch()
         layout.addLayout(btn_row)
 
         self.add_btn.clicked.connect(lambda: self._add_split_row(""))
@@ -136,10 +137,12 @@ class SplitDBDialog(QDialog):
         # Split/Cancel buttons
         btn_layout = QHBoxLayout()
         self.split_btn = QPushButton("Split")
+        self.split_btn.setObjectName("PrimaryButton")
+        self.split_btn.setDefault(True)
         self.cancel_btn = QPushButton("Cancel")
         btn_layout.addStretch()
-        btn_layout.addWidget(self.split_btn)
         btn_layout.addWidget(self.cancel_btn)
+        btn_layout.addWidget(self.split_btn)
         layout.addLayout(btn_layout)
 
         self.split_btn.clicked.connect(self._on_split)
@@ -264,8 +267,8 @@ class SplitDBDialog(QDialog):
                 prev = widget
         self.setTabOrder(prev, self.add_btn)
         self.setTabOrder(self.add_btn, self.remove_btn)
-        self.setTabOrder(self.remove_btn, self.split_btn)
-        self.setTabOrder(self.split_btn, self.cancel_btn)
+        self.setTabOrder(self.remove_btn, self.cancel_btn)
+        self.setTabOrder(self.cancel_btn, self.split_btn)
 
     def _validate_input(self):
         """Validate user input and update UI state."""
