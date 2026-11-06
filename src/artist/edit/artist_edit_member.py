@@ -129,9 +129,9 @@ class _EditMembershipDialog(QDialog):
         self.end_edit = OptionalIntEdit("YYYY", width=70)
         self.end_edit.set_from_db(end_year)
         self.current_check = QCheckBox("Current")
-        self.current_check.toggled.connect(lambda on: self.end_edit.setEnabled(not on))
+        self.current_check.toggled.connect(self._sync_end)
         self.current_check.setChecked(bool(is_current))
-        self.end_edit.setEnabled(not is_current)
+        self._sync_end(bool(is_current))
 
         layout.addRow("Role", self.role_edit)
         layout.addRow("Start Year", self.start_edit)
@@ -149,6 +149,11 @@ class _EditMembershipDialog(QDialog):
         save.clicked.connect(self.accept)
         buttons.addWidget(save)
         layout.addRow(buttons)
+
+    def _sync_end(self, current):
+        """End Year does not apply to a current membership."""
+        self.end_edit.setEnabled(not current)
+        self.end_edit.setPlaceholderText("Present" if current else "YYYY")
 
     def values(self):
         return {
