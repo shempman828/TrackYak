@@ -88,6 +88,10 @@ class AwardView(QWidget):
         list_layout = QVBoxLayout(list_group)
 
         list_header_layout = QHBoxLayout()
+        add_button = QPushButton("Add Award...")
+        add_button.setObjectName("PrimaryButton")
+        add_button.clicked.connect(self._create_new_award)
+        list_header_layout.addWidget(add_button)
         list_header_layout.addStretch()
         self.flat_view_button = QPushButton("Flat View")
         self.flat_view_button.setCheckable(True)
