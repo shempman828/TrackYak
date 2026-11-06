@@ -95,11 +95,8 @@ class _ParsePreviewDialog(QDialog):
                 continue
             cfg = TRACK_FIELDS.get(name)
             friendly = (cfg.friendly if cfg else None) or name
-            value_lbl = QLabel(str(proposed[name]))
-            value_lbl.setWordWrap(True)
-            if is_filled(name):
-                value_lbl.setText(f"{proposed[name]}   —  kept (already set)")
-            form.addRow(f"{friendly}:", value_lbl)
+            kept = "   —  kept (already set)" if is_filled(name) else ""
+            form.addRow(f"{friendly}:", QLabel(f"{proposed[name]}{kept}"))
 
         if not is_filled("is_classical"):
             form.addRow("Classical:", QLabel("Yes"))
