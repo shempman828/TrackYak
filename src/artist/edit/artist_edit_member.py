@@ -9,7 +9,6 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QCompleter,
     QDialog,
-    QDialogButtonBox,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
@@ -136,9 +135,16 @@ class _EditMembershipDialog(QDialog):
         layout.addRow("End Year", self.end_edit)
         layout.addRow("", self.current_check)
 
-        buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        buttons.accepted.connect(self.accept)
-        buttons.rejected.connect(self.reject)
+        buttons = QHBoxLayout()
+        buttons.addStretch()
+        cancel = QPushButton("Cancel")
+        cancel.clicked.connect(self.reject)
+        buttons.addWidget(cancel)
+        save = QPushButton("Save")
+        save.setObjectName("PrimaryButton")
+        save.setDefault(True)
+        save.clicked.connect(self.accept)
+        buttons.addWidget(save)
         layout.addRow(buttons)
 
     def values(self):
