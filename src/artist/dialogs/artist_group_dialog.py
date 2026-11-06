@@ -76,6 +76,7 @@ class AddMemberDialog(QDialog):
 
         # Buttons
         buttons = QHBoxLayout()
+        buttons.setContentsMargins(0, 8, 0, 0)
         buttons.addStretch()
         cancel = QPushButton("Cancel")
         cancel.clicked.connect(self.reject)
