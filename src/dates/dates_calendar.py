@@ -398,6 +398,7 @@ class OnThisDayDialog(QDialog):
         container = QWidget()
         container_layout = QVBoxLayout(container)
         container_layout.setSpacing(10)
+        container_layout.setContentsMargins(0, 8, 8, 0)
 
         if events:
             events_by_year = {}
