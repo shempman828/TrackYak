@@ -96,26 +96,28 @@ class LeaderboardListWidget(ThemedChartWidget):
                     row_rect, QColor(bar_color.red(), bar_color.green(), bar_color.blue(), 20)
                 )
 
-            bar_w = (value / max_value) * (w - 16) if max_value else 0
-            bar_rect = QRectF(8, y + 3, bar_w, ROW_HEIGHT - 8)
+            # Rank and value sit in their own columns, outside the bar.
+            bar_x, value_w = 32, 80
+            bar_w = (value / max_value) * (w - bar_x - value_w - 8)
+            bar_rect = QRectF(bar_x, y + 3, bar_w, ROW_HEIGHT - 8)
             painter.setPen(Qt.NoPen)
             painter.setBrush(bar_color)
             painter.drawRoundedRect(bar_rect, 3, 3)
 
             painter.setPen(rank_color)
             painter.setFont(QFont("Cambria", 8, QFont.Bold))
-            rank_rect = QRect(4, y, 22, ROW_HEIGHT - 2)
-            painter.drawText(rank_rect, Qt.AlignLeft | Qt.AlignVCenter, f"{i + 1}.")
+            rank_rect = QRect(0, y, bar_x - 6, ROW_HEIGHT - 2)
+            painter.drawText(rank_rect, Qt.AlignRight | Qt.AlignVCenter, f"{i + 1}.")
 
             painter.setPen(text_color)
             painter.setFont(QFont("Cambria", 9))
             label = name if not secondary else f"{name} — {secondary}"
-            text_rect = QRect(28, y, w - 100, ROW_HEIGHT - 2)
+            text_rect = QRect(bar_x + 8, y, w - bar_x - value_w - 16, ROW_HEIGHT - 2)
             elided = painter.fontMetrics().elidedText(label, Qt.ElideRight, text_rect.width())
             painter.drawText(text_rect, Qt.AlignLeft | Qt.AlignVCenter, elided)
 
             painter.setPen(muted_color)
-            value_rect = QRect(w - 72, y, 68, ROW_HEIGHT - 2)
+            value_rect = QRect(w - value_w, y, value_w - 4, ROW_HEIGHT - 2)
             value_str = f"{value:g}{self._value_suffix}"
             painter.drawText(value_rect, Qt.AlignRight | Qt.AlignVCenter, value_str)
 
