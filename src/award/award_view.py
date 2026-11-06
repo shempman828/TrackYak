@@ -133,7 +133,7 @@ class AwardView(QWidget):
 
         self._placeholder = QLabel("Select an award to view details")
         self._placeholder.setAlignment(Qt.AlignCenter)
-        self._placeholder.setProperty("textRole", "note")
+        self._placeholder.setProperty("textRole", "placeholder")
         self.detail_layout.addWidget(self._placeholder)
 
         main_layout.addWidget(self.detail_container, stretch=1)
