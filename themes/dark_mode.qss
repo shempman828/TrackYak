@@ -2080,16 +2080,16 @@ RoleDetailTab QLabel#RoleDescription {
 }
 
 RoleDetailTab QLabel#RoleMeta {
-    font-size: 12px;
-    color: #7a82a8;
+    font-size: 13px;
+    color: #9aa2cc;
 }
 
 RoleDetailTab QPushButton#RoleParentLink,
 RoleDetailTab QPushButton#RoleSubroleLink {
-    font-size: 12px;
-    color: #8599ea;
+    font-size: 13px;
+    color: #9aaaf0;
     background-color: #1a1b26;
-    border: 1px solid #1e1f2b;
+    border: 1px solid #2c2f45;
     border-radius: 10px;
     padding: 3px 10px;
 }
