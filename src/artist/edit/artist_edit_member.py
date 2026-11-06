@@ -123,12 +123,15 @@ class _EditMembershipDialog(QDialog):
         layout = QFormLayout(self)
 
         self.role_edit = QLineEdit(role or "")
-        self.start_edit = OptionalIntEdit(width=70)
+        self.role_edit.setPlaceholderText("e.g. Guitarist")
+        self.start_edit = OptionalIntEdit("YYYY", width=70)
         self.start_edit.set_from_db(start_year)
-        self.end_edit = OptionalIntEdit(width=70)
+        self.end_edit = OptionalIntEdit("YYYY", width=70)
         self.end_edit.set_from_db(end_year)
         self.current_check = QCheckBox("Current")
+        self.current_check.toggled.connect(lambda on: self.end_edit.setEnabled(not on))
         self.current_check.setChecked(bool(is_current))
+        self.end_edit.setEnabled(not is_current)
 
         layout.addRow("Role", self.role_edit)
         layout.addRow("Start Year", self.start_edit)
