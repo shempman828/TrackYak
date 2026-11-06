@@ -116,7 +116,12 @@ class RoleView(QWidget):
         left_layout.setContentsMargins(0, 0, 0, 0)
 
         self.role_tree = self._create_role_tree()
-        left_layout.addWidget(self.role_tree)
+        left_layout.addWidget(self.role_tree, 1)
+        self.empty_label = QLabel("No roles match the filter.")
+        self.empty_label.setProperty("textRole", "placeholder")
+        self.empty_label.setAlignment(Qt.AlignCenter)
+        self.empty_label.hide()
+        left_layout.addWidget(self.empty_label, 1)
 
         self.splitter.addWidget(left_container)
 
@@ -398,6 +403,15 @@ class RoleView(QWidget):
     def _filter_roles(self, text):
         """Filter visible roles based on search text."""
         filter_tree_widget(self.role_tree, text)
+        root = self.role_tree.invisibleRootItem()
+        any_visible = any(not root.child(i).isHidden() for i in range(root.childCount()))
+        self.empty_label.setVisible(not any_visible)
+        self.role_tree.setVisible(any_visible)
+        current = self.role_tree.currentItem()
+        if current is not None and current.isHidden():
+            self._clear_detail_view()
+        elif current is not None and self.current_role_id is None:
+            self._on_role_selected()
 
     # -----------------------------------------------------------------------
     # Edit / rename / delete / drag-drop
