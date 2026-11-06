@@ -137,10 +137,11 @@ def _event_meta_line(event: dict) -> str:
 
 def _build_event_row(event: dict) -> QFrame:
     frame = QFrame()
+    frame.setObjectName("DateEventRow")
     apply_scaled_style(
         frame,
         f"""
-        QFrame {{
+        QFrame#DateEventRow {{
             background-color: {_BG_CARD};
             border: 1px solid {_BORDER_SUBTLE};
             border-radius: 4px;
