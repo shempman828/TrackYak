@@ -97,7 +97,11 @@ class ChartsView(QWidget):
         layout.addWidget(self.progress_bar)
 
         self.empty_state_card = DetailCard("Get Started")
-        empty_hint = QLabel("Download chart data above to begin matching it against your library.")
+        empty_hint = QLabel(
+            "1. Download Chart Data (above) gets each chart's history and imports it.\n"
+            "2. Match Now links the chart entries to tracks and albums in your library.\n"
+            "3. Generate Charts Playlists makes chart, decade and year playlists from the matches."
+        )
         empty_hint.setProperty("textRole", "placeholder")
         empty_hint.setWordWrap(True)
         empty_hint.setAlignment(Qt.AlignCenter)
