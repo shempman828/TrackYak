@@ -1,10 +1,10 @@
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QColor, QFont
+from PySide6.QtGui import QFont
 from PySide6.QtWidgets import QGroupBox, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QMessageBox, QPushButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget
 from sqlalchemy.exc import SQLAlchemyError
 
 from src.common.hierarchy_ops import is_hierarchy_descendant
-from src.common.widgets.hierarchy_tree_style import collect_expanded_ids, configure_hierarchy_tree, create_colored_icon, filter_tree_widget, icon_for_depth, restore_expanded_ids_or_expand_all
+from src.common.widgets.hierarchy_tree_style import collect_expanded_ids, configure_hierarchy_tree, filter_tree_widget, icon_for_depth, restore_expanded_ids_or_expand_all
 from src.core.status_widget import show_status_message
 from src.foundation.logger_config import logger
 from src.mood.mood_view_actions import MoodActionsMixin
@@ -89,7 +89,17 @@ class MoodView(MoodActionsMixin, QWidget):
         # Override drop event to handle parent updates
         self.mood_tree.dropEvent = self.handle_drop_event
 
-        main_layout.addWidget(self.mood_tree)
+        main_layout.addWidget(self.mood_tree, 1)
+
+        # Shown in place of the tree when there are no moods or no mood matches the search.
+        self.empty_label = QLabel()
+        self.empty_label.setProperty("textRole", "placeholder")
+        self.empty_label.setAlignment(Qt.AlignCenter)
+        self.empty_label.setWordWrap(True)
+        self.empty_label.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.empty_label.customContextMenuRequested.connect(lambda pos: self.show_context_menu(self.mood_tree.viewport().mapFromGlobal(self.empty_label.mapToGlobal(pos))))
+        self.empty_label.hide()
+        main_layout.addWidget(self.empty_label, 1)
 
         # Statistics
         stats_group = QGroupBox("Statistics")
@@ -176,25 +186,9 @@ class MoodView(MoodActionsMixin, QWidget):
         # Get own and recursive track counts for all moods
         own_counts, recursive_counts = self.get_track_counts_for_all_moods()
 
-        # If no moods exist, show a helpful message
+        # If no moods exist, the empty label replaces the tree (see _update_empty_state)
         if not self.moods_data:
-            item = QTreeWidgetItem(self.mood_tree, ["No moods found"])
-            item.setData(0, Qt.UserRole, None)
-
-            # Add instructional sub-items
-            tip1 = QTreeWidgetItem(item, ["Right-click to create your first mood"])
-            tip1.setData(0, Qt.UserRole, None)
-            tip1.setIcon(0, create_colored_icon(QColor(100, 149, 237)))  # Cornflower blue
-
-            tip2 = QTreeWidgetItem(item, ["Moods can be organized in a hierarchy"])
-            tip2.setData(0, Qt.UserRole, None)
-            tip2.setIcon(0, create_colored_icon(QColor(60, 179, 113)))  # Medium sea green
-
-            tip3 = QTreeWidgetItem(item, ["Drag and drop to reorder moods"])
-            tip3.setData(0, Qt.UserRole, None)
-            tip3.setIcon(0, create_colored_icon(QColor(255, 165, 0)))  # Orange
-
-            self.mood_tree.expandAll()
+            self._update_empty_state()
             return
 
         if self.flat_view:
@@ -231,6 +225,18 @@ class MoodView(MoodActionsMixin, QWidget):
 
         # Restore expansion state, or expand everything on first build
         restore_expanded_ids_or_expand_all(self.mood_tree, expanded_ids, not had_items)
+        self._update_empty_state()
+
+    def _update_empty_state(self):
+        """Show a centered message in place of the tree when no mood is visible."""
+        root = self.mood_tree.invisibleRootItem()
+        any_visible = any(not root.child(i).isHidden() for i in range(root.childCount()))
+        if not self.moods_data:
+            self.empty_label.setText("No moods yet.\n\nRight-click here to create your first mood.\nMoods can be organized in a hierarchy: drag a mood onto another mood to make it a sub-mood.")
+        else:
+            self.empty_label.setText(f'No moods match "{self.search_box.text()}".')
+        self.empty_label.setVisible(not any_visible)
+        self.mood_tree.setVisible(any_visible)
 
     def toggle_flat_view(self):
         """Toggle between the nested hierarchy and a flat alphabetical list."""
@@ -383,6 +389,7 @@ class MoodView(MoodActionsMixin, QWidget):
     def filter_moods(self):
         """Filter moods based on search text"""
         filter_tree_widget(self.mood_tree, self.search_box.text())
+        self._update_empty_state()
 
     def update_statistics(self):
         """Update the statistics display with track count data"""
