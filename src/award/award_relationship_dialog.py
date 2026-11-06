@@ -94,13 +94,6 @@ class AwardRelationshipDialog(QDialog):
         self.results_note.setProperty("textRole", "note")
         search_layout.addWidget(self.results_note)
 
-        select_layout = QHBoxLayout()
-        self.select_btn = QPushButton("Select Entity")
-        self.select_btn.setEnabled(False)
-        self.select_btn.clicked.connect(self._on_select_clicked)
-        select_layout.addWidget(self.select_btn)
-        select_layout.addStretch()
-        search_layout.addLayout(select_layout)
         self.tabs.addTab(search_page, "Search Existing")
 
         create_page = QWidget()
@@ -118,10 +111,16 @@ class AwardRelationshipDialog(QDialog):
         self.tabs.addTab(create_page, "Create New")
 
         btn_layout = QHBoxLayout()
+        btn_layout.addStretch()
         cancel_btn = QPushButton("Cancel")
         cancel_btn.clicked.connect(self.reject)
         btn_layout.addWidget(cancel_btn)
-        btn_layout.addStretch()
+        self.select_btn = QPushButton("Select Entity")
+        self.select_btn.setObjectName("PrimaryButton")
+        self.select_btn.setDefault(True)
+        self.select_btn.setEnabled(False)
+        self.select_btn.clicked.connect(self._on_select_clicked)
+        btn_layout.addWidget(self.select_btn)
         layout.addLayout(btn_layout)
 
         self._on_entity_type_changed(self.entity_type_combo.currentText())
