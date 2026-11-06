@@ -70,7 +70,7 @@ class BioWidget(QWidget):
 
             mbid_layout.addWidget(mbid_label)
             mbid_layout.addWidget(mbid_value)
-            links_layout.addWidget(mbid_container)
+            layout.addWidget(mbid_container)  # own row, so the links row stays narrow
 
         # Wikipedia Link
         if wikipedia:
