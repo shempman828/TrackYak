@@ -1304,8 +1304,10 @@ QListView#QueueListView::item:hover {
 }
 
 QListView#QueueListView::item:selected {
-    background: rgba(133,153,234,0.2);
-    color: #b8c0f0;
+    background: rgba(133,153,234,0.28);
+    border-left: 3px solid #8599ea;
+    padding-left: 11px;
+    color: #e4e8ff;
 }
 
 QListView#QueueListView QScrollBar:vertical {
