@@ -44,12 +44,12 @@ class PlaylistTracksWindow(QMainWindow):
 
         self.setWindowFlags(Qt.Window | Qt.WindowMinMaxButtonsHint | Qt.WindowCloseButtonHint)
         self.resize(900, 700)
-        self.setMinimumSize(600, 400)
 
         # === Central widget ===
         central_widget = QWidget()
         self.setCentralWidget(central_widget)
         self.main_layout = QVBoxLayout(central_widget)
+        self.main_layout.setContentsMargins(0, 0, 0, 0)
 
         # Smart playlist membership comes from its criteria, so its tracks
         # can't be dragged in or out by hand.
