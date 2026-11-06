@@ -410,7 +410,7 @@ class OnThisDayDialog(QDialog):
                 year_font = QFont("Cambria", 12)
                 year_font.setBold(True)
                 year_label.setFont(year_font)
-                year_label.setStyleSheet(f"color: {_ACCENT}; background: transparent;")
+                year_label.setStyleSheet(f"color: {_TEXT}; background: transparent;")
                 container_layout.addWidget(year_label)
 
                 sorted_events = sorted(
