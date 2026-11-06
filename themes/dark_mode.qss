@@ -1248,7 +1248,7 @@ QLabel#NowPlayingTitle {
 }
 
 QLabel#NowPlayingSubtitle {
-    color: #555e7a;
+    color: #7a82a8;
     font-size: 11px;
     background: transparent;
 }
@@ -1263,7 +1263,7 @@ QWidget#QueueSurfacePanel {
 }
 
 QLabel#QueueSectionLabel {
-    color: #555e7a;
+    color: #7a82a8;
     font-size: 9px;
     font-weight: bold;
     letter-spacing: 0.12em;
@@ -1271,7 +1271,7 @@ QLabel#QueueSectionLabel {
 }
 
 QLabel#QueueCountLabel {
-    color: #555e7a;
+    color: #7a82a8;
     font-size: 9px;
     background: transparent;
 }
@@ -1338,7 +1338,7 @@ QLabel#QueueEmptyLabel {
 
 QPushButton#QueueRemoveButton {
     background: transparent;
-    color: #555e7a;
+    color: #7a82a8;
     border: 1px solid rgba(234,133,153,0.3);
     border-radius: 6px;
     padding: 3px 12px;
@@ -1441,7 +1441,7 @@ QPushButton[rowAction="true"]:hover {
 /* ── QUEUE DOCK TOOLBAR BUTTONS (Shuffle / Clear) ────────────────────────────── */
 QPushButton[queueTool="true"] {
     background: transparent;
-    color: #555e7a;
+    color: #7a82a8;
     border: 1px solid rgba(133,153,234,0.22);
     border-radius: 6px;
     padding: 3px 10px;
