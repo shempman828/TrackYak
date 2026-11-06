@@ -54,6 +54,7 @@ class EditPlaylist(QDialog):
         # Buttons
         button_layout = QHBoxLayout()
         self.btn_save = QPushButton("Save")
+        self.btn_save.setObjectName("PrimaryButton")
         self.btn_save.clicked.connect(self.save_changes)
         self.btn_cancel = QPushButton("Cancel")
         self.btn_cancel.clicked.connect(self.reject)
