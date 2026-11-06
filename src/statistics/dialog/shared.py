@@ -10,7 +10,8 @@ from src.foundation.logger_config import logger
 # Highlight color for stat values in the HTML rich-text labels below. Qt's
 # rich-text renderer doesn't resolve QSS for inline HTML color attributes,
 # so this can't be sourced from themes/dark_mode.qss like widget styling can.
-_HIGHLIGHT_COLOR = "#EA8599"
+_HIGHLIGHT_COLOR = "#EAD685"  # gold, the same as the StatTileWidget value
+_WARNING_COLOR = "#EA8599"  # pink is only for problems
 
 
 def _hl(text: object) -> str:

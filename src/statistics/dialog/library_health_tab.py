@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (
 )
 
 from src.foundation.logger_config import logger
-from src.statistics.dialog.shared import _HIGHLIGHT_COLOR, _match_detail
+from src.statistics.dialog.shared import _WARNING_COLOR, _match_detail
 from src.statistics.widgets.rating_distribution_chart import RatingDistributionChart
 from src.statistics.widgets.stat_tile import StatTileWidget
 
@@ -135,8 +135,8 @@ class LibraryHealthTabMixin:
         )
         if total_invalid:
             summary_text += (
-                f"  •  <span style='color: {_HIGHLIGHT_COLOR};'>"
-                f"{self.format_stat_value(total_invalid, False)} tracks have "
+                f"  •  <span style='color: {_WARNING_COLOR}; font-weight: bold;'>"
+                f"{total_invalid:,} tracks have "
                 f"invalid ratings</span>"
             )
         self.ratings_summary_label.setText(summary_text)
