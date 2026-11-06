@@ -23,7 +23,8 @@ class MoodTracksWindow(QDialog):
     def setup_ui(self):
         """Initialize the tracks view UI."""
         self.setWindowTitle(f"Tracks for: {self.mood.mood_name}")
-        self.setMinimumSize(800, 600)
+        # The layout sets the minimum width, so the toolbar is never clipped.
+        self.setMinimumHeight(600)
 
         layout = QVBoxLayout(self)
 
