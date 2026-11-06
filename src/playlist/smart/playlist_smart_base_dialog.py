@@ -42,24 +42,19 @@ class BaseSmartPlaylistDialog(QDialog):
         self.desc_edit.setPlaceholderText("Optional description...")
         form_layout.addRow("Description:", self.desc_edit)
 
-        layout.addLayout(form_layout)
-
         # --- AND / OR logic toggle ---
-        logic_layout = QHBoxLayout()
-        logic_label = QLabel("<b>Match</b>")
         self.logic_combo = QComboBox()
         self.logic_combo.addItem("ALL of the following conditions (AND)", "AND")
         self.logic_combo.addItem("ANY of the following conditions (OR)", "OR")
-        logic_layout.addWidget(logic_label)
-        logic_layout.addWidget(self.logic_combo)
-        logic_layout.addStretch()
-        layout.addLayout(logic_layout)
+        form_layout.addRow("Match:", self.logic_combo)
 
         # --- Auto-refresh toggle ---
         self.auto_refresh_check = QCheckBox("Refresh automatically when the app starts")
-        layout.addWidget(self.auto_refresh_check)
+        form_layout.addRow("", self.auto_refresh_check)
+        layout.addLayout(form_layout)
 
         # --- Criteria section ---
+        layout.addSpacing(8)
         layout.addWidget(QLabel("<b>Criteria:</b>"))
 
         scroll = QScrollArea()
