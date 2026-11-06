@@ -538,6 +538,25 @@ HierarchyPickerButton {
     padding: 5px 10px;
 }
 
+/* Smart-playlist field picker (a QPushButton with a menu) also looks like a combo-box field. */
+QPushButton#CriteriaFieldButton {
+    background-color: #11121a;
+    border: 1px solid #2a2c3e;
+    border-bottom: 2px solid rgba(133, 153, 234, 0.4);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-weight: normal;
+    text-align: left;
+}
+
+QPushButton#CriteriaFieldButton::menu-indicator {
+    image: url(ASSETS_DIR_PLACEHOLDER/tree_branch_open.svg);
+    width: 10px;
+    height: 10px;
+    subcontrol-position: right center;
+    right: 8px;
+}
+
 QComboBox:hover {
     border-bottom-color: rgba(133, 153, 234, 0.7);
 }
