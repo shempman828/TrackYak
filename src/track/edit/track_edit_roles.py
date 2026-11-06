@@ -125,6 +125,10 @@ class _RolesTable(QTableWidget):
         super().__init__(*args, **kwargs)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
 
+    def sizeHintForColumn(self, column):
+        # The actions cell widget sits inside the QSS item padding (8px each side), which Qt's hint leaves out.
+        return super().sizeHintForColumn(column) + (16 if column == 2 else 0)
+
     def resizeEvent(self, event):
         super().resizeEvent(event)
         self.resizeRowsToContents()
