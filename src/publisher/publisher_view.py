@@ -103,7 +103,12 @@ class PublisherView(QWidget):
         self.publishers_tree.publishers_changed.connect(self._on_tree_changed)
         self.publishers_tree.setContextMenuPolicy(Qt.CustomContextMenu)
         self.publishers_tree.customContextMenuRequested.connect(self.show_context_menu)
-        left_layout.addWidget(self.publishers_tree)
+        left_layout.addWidget(self.publishers_tree, 1)
+        self.empty_label = QLabel()
+        self.empty_label.setProperty("textRole", "placeholder")
+        self.empty_label.setAlignment(Qt.AlignCenter)
+        self.empty_label.hide()
+        left_layout.addWidget(self.empty_label, 1)
 
         self.detail_tab = PublisherDetailTab(self.controller)
         self.detail_tab.albums_changed.connect(self.load_publishers)
@@ -422,6 +427,9 @@ class PublisherView(QWidget):
             self.count_label.setText(f"{total} publisher{'s' if total != 1 else ''}")
         else:
             self.count_label.setText(f"{visible} of {total} publishers")
+        self.empty_label.setText("No publishers yet." if total == 0 else "No publishers match the search and filters.")
+        self.empty_label.setVisible(visible == 0)
+        self.publishers_tree.setVisible(visible > 0)
 
     def on_publisher_selected(self, item, _previous=None):
         """Show the details of the newly current publisher."""
