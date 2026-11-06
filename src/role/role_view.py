@@ -375,7 +375,7 @@ class RoleView(QWidget):
             parent.setExpanded(True)
             parent = parent.parent()
         self.role_tree.setCurrentItem(item)
-        self.role_tree.scrollToItem(item)
+        self.role_tree.scrollToItem(item, QTreeWidget.PositionAtCenter)
 
     def _find_role_item(self, role_id):
         """Recursively search the role tree for the item holding `role_id`."""
