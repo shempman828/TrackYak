@@ -19,25 +19,35 @@ def _repolish(widget):
     widget.style().polish(widget)
 
 
-class _ArtistField(QWidget):
-    """Artist name field with autocomplete and an "Existing artist" / "Will create new" chip."""
+def _section_label(text):
+    label = QLabel(text)
+    label.setProperty("influenceSection", "true")
+    return label
 
-    def __init__(self, placeholder, known_names_lower, parent=None):
+
+class _ArtistField(QWidget):
+    """Section title, "Existing artist" / "Will create new" chip, and an autocomplete name field."""
+
+    def __init__(self, title, placeholder, known_names_lower, parent=None):
         super().__init__(parent)
         self._known_names_lower = known_names_lower
 
-        layout = QHBoxLayout(self)
+        layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(8)
+        layout.setSpacing(4)
+
+        header = QHBoxLayout()
+        header.addWidget(_section_label(title))
+        header.addStretch()
+        self.chip = QLabel()
+        self.chip.setObjectName("InfluenceMatchChip")
+        header.addWidget(self.chip)
+        layout.addLayout(header)
 
         self.field = EntityCompleterEdit(placeholder, self, allow_create_new=True)
         self.field.textEdited.connect(self._refresh_chip)
         self.field.picked.connect(self._refresh_chip)
-        layout.addWidget(self.field, 1)
-
-        self.chip = QLabel()
-        self.chip.setObjectName("InfluenceMatchChip")
-        layout.addWidget(self.chip)
+        layout.addWidget(self.field)
 
         self._refresh_chip()
 
@@ -107,8 +117,7 @@ class AddInfluenceDialog(QDialog):
         index = {name: artist_id for artist_id, name in self.all_artists}
         known_names_lower = set(self._id_by_lower_name)
 
-        layout.addWidget(self._section_label("INFLUENCER"))
-        self.influencer_field = _ArtistField("Search or type new artist name…", known_names_lower, self)
+        self.influencer_field = _ArtistField("INFLUENCER", "Search or type new artist name…", known_names_lower, self)
         self.influencer_field.set_index(index)
         layout.addWidget(self.influencer_field)
 
@@ -124,15 +133,13 @@ class AddInfluenceDialog(QDialog):
         swap_row.addStretch()
         layout.addLayout(swap_row)
 
-        layout.addWidget(self._section_label("INFLUENCED"))
-        self.influenced_field = _ArtistField("Search or type new artist name…", known_names_lower, self)
+        self.influenced_field = _ArtistField("INFLUENCED", "Search or type new artist name…", known_names_lower, self)
         self.influenced_field.set_index(index)
         layout.addWidget(self.influenced_field)
 
-        layout.addWidget(QLabel("Description (optional):"))
+        layout.addWidget(_section_label("DESCRIPTION (OPTIONAL)"))
         self.description_edit = QTextEdit()
-        self.description_edit.setMaximumHeight(80)
-        layout.addWidget(self.description_edit)
+        layout.addWidget(self.description_edit, 1)
 
         button_layout = QHBoxLayout()
         button_layout.addStretch()
@@ -146,12 +153,6 @@ class AddInfluenceDialog(QDialog):
         layout.addLayout(button_layout)
 
         self.resize(480, 420)
-
-    @staticmethod
-    def _section_label(text):
-        label = QLabel(text)
-        label.setProperty("influenceSection", "true")
-        return label
 
     def _swap_fields(self):
         self.influencer_field.swap_text_with(self.influenced_field)
