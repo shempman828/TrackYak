@@ -27,7 +27,7 @@ class GenreTracksWindow(QDialog):
         controls_layout = QHBoxLayout()
 
         # Recursive toggle button
-        self.recursive_toggle = QPushButton("Show Recursive Tracks: OFF")
+        self.recursive_toggle = QPushButton("Include Sub-genres")
         self.recursive_toggle.setCheckable(True)
         self.recursive_toggle.clicked.connect(self.toggle_recursive)
         controls_layout.addWidget(self.recursive_toggle)
@@ -37,12 +37,12 @@ class GenreTracksWindow(QDialog):
         self.refresh_button.clicked.connect(self.load_tracks)
         controls_layout.addWidget(self.refresh_button)
 
+        # Track count label, on the same row as the controls
+        self.track_count_label = QLabel()
+        controls_layout.addSpacing(8)
+        controls_layout.addWidget(self.track_count_label)
         controls_layout.addStretch()
         layout.addLayout(controls_layout)
-
-        # Track count label
-        self.track_count_label = QLabel()
-        layout.addWidget(self.track_count_label)
 
         # Create BaseTrackView
         self.base_track_view = BaseTrackView(controller=self.controller, tracks=self.tracks, title="")
@@ -51,10 +51,6 @@ class GenreTracksWindow(QDialog):
     def toggle_recursive(self):
         """Toggle recursive track display."""
         self.show_recursive_tracks = not self.show_recursive_tracks
-        if self.show_recursive_tracks:
-            self.recursive_toggle.setText("Show Recursive Tracks: ON")
-        else:
-            self.recursive_toggle.setText("Show Recursive Tracks: OFF")
         self.load_tracks()
 
     def load_tracks(self):
