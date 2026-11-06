@@ -206,6 +206,7 @@ class FuzzyMatchDialog(BaseFuzzyMatchDialog):
             self.match_widgets.append(widgets_tuple)
             self.match_layout.addWidget(frame)
 
+        self.match_layout.addStretch()
         scroll.setWidget(content)
         layout.addWidget(scroll)
 
