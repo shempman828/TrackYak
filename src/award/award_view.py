@@ -111,6 +111,16 @@ class AwardView(QWidget):
         self.award_tree.customContextMenuRequested.connect(self._show_context_menu)
         list_layout.addWidget(self.award_tree)
 
+        # Shown in place of the tree when there are no awards or no award matches the search and filters.
+        self.empty_label = QLabel()
+        self.empty_label.setProperty("textRole", "placeholder")
+        self.empty_label.setAlignment(Qt.AlignCenter)
+        self.empty_label.setWordWrap(True)
+        self.empty_label.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.empty_label.customContextMenuRequested.connect(lambda pos: self._show_context_menu(self.award_tree.mapFromGlobal(self.empty_label.mapToGlobal(pos))))
+        self.empty_label.hide()
+        list_layout.addWidget(self.empty_label, 1)
+
         delete_shortcut = QShortcut(QKeySequence(Qt.Key_Delete), self.award_tree)
         delete_shortcut.activated.connect(self._delete_selected_award)
 
@@ -222,6 +232,15 @@ class AwardView(QWidget):
         finally:
             self._restore_selection()
             self._suppress_selection = False
+            self._update_empty_state()
+
+    def _update_empty_state(self) -> None:
+        """Show the empty label in place of the tree when the tree has no rows."""
+        empty = self.award_tree.topLevelItemCount() == 0
+        if empty:
+            self.empty_label.setText("No awards match the search and filters." if self.all_awards else "No awards yet.\n\nRight-click here to add an award.")
+        self.empty_label.setVisible(empty)
+        self.award_tree.setVisible(not empty)
 
     @staticmethod
     def _make_item(parent, award: Any) -> QTreeWidgetItem:
