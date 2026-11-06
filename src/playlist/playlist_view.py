@@ -4,7 +4,7 @@ from collections import defaultdict
 import datetime
 from typing import Any
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import QDialog, QHBoxLayout, QHeaderView, QMenu, QMessageBox, QPushButton, QTreeWidget, QTreeWidgetItem, QTreeWidgetItemIterator, QVBoxLayout, QWidget
 from sqlalchemy.exc import SQLAlchemyError
@@ -183,10 +183,10 @@ class PlaylistView(QWidget):
         """Show placeholder text instead of leaving the tree looking broken/blank."""
         item = QTreeWidgetItem(['No playlists yet — click "New Playlist" to create one.', ""])
         item.setFlags(Qt.ItemIsEnabled)
-        font = item.font(0)
-        font.setItalic(True)
-        item.setFont(0, font)
+        item.setTextAlignment(0, Qt.AlignCenter)
+        item.setSizeHint(0, QSize(0, 96))
         self.tree.addTopLevelItem(item)
+        item.setFirstColumnSpanned(True)
 
     def export_selected_playlist(self) -> None:
         """Export every selected playlist; several at once get one summary message."""
