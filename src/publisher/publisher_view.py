@@ -54,7 +54,7 @@ class PublisherView(QWidget):
         left_panel = QWidget()
         left_layout = QVBoxLayout(left_panel)
 
-        # Filter bar: search box + MusicBrainz/fixed status combos
+        # Search box on its own row, then a filter bar: MusicBrainz/fixed status combos + view toggle
         filter_bar = QHBoxLayout()
 
         self.search_bar = QLineEdit()
@@ -65,7 +65,7 @@ class PublisherView(QWidget):
         self._search_timer.setInterval(_SEARCH_DEBOUNCE_MS)
         self._search_timer.timeout.connect(self.filter_publishers)
         self.search_bar.textChanged.connect(self._search_timer.start)
-        filter_bar.addWidget(self.search_bar, stretch=1)
+        left_layout.addWidget(self.search_bar)
 
         self.mbid_combo = QComboBox()
         for label, key in (("Any", FILTER_ANY), ("Linked", MBID_LINKED), ("Not Linked", MBID_NOT_LINKED)):
@@ -87,6 +87,7 @@ class PublisherView(QWidget):
         self.flat_view_button.setToolTip("Toggle between the hierarchical tree and a flat alphabetical list")
         self.flat_view_button.clicked.connect(self.toggle_flat_view)
         filter_bar.addWidget(self.flat_view_button)
+        filter_bar.addStretch()
 
         left_layout.addLayout(filter_bar)
 
