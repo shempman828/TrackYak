@@ -3,11 +3,12 @@ from PySide6.QtWidgets import (
     QComboBox,
     QCompleter,
     QDialog,
-    QDialogButtonBox,
+    QHBoxLayout,
     QLabel,
     QListWidget,
     QListWidgetItem,
     QMessageBox,
+    QPushButton,
     QVBoxLayout,
 )
 from sqlalchemy.exc import SQLAlchemyError
@@ -60,10 +61,18 @@ class PlaceSelectionDialog(QDialog):
         self.type_combo.setCompleter(completer)
         layout.addWidget(self.type_combo)
 
-        buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        buttons.accepted.connect(self._on_accept)
-        buttons.rejected.connect(self.reject)
-        layout.addWidget(buttons)
+        buttons = QHBoxLayout()
+        buttons.setContentsMargins(0, 8, 0, 0)
+        buttons.addStretch()
+        cancel = QPushButton("Cancel")
+        cancel.clicked.connect(self.reject)
+        buttons.addWidget(cancel)
+        add = QPushButton("Add Place")
+        add.setObjectName("PrimaryButton")
+        add.setDefault(True)
+        add.clicked.connect(self._on_accept)
+        buttons.addWidget(add)
+        layout.addLayout(buttons)
 
     def _on_accept(self):
         item = self.place_list.currentItem()
