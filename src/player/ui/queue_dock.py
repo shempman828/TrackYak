@@ -153,8 +153,7 @@ class _NowPlayingCard(QFrame):
 
     def update_track(self, track):
         if track is None:
-            self._title.setText("—")
-            self._sub.setText("—")
+            self.clear()
             return
 
         title = (
@@ -171,8 +170,8 @@ class _NowPlayingCard(QFrame):
         self._sub.setText("  —  ".join(parts) if parts else "—")
 
     def clear(self):
-        self._title.setText("—")
-        self._sub.setText("—")
+        self._title.setText("Nothing playing")
+        self._sub.setText("Double-click a track to start playback")
 
 
 # ── QueueDockWidget ───────────────────────────────────────────────────────────
@@ -276,6 +275,12 @@ class QueueDockWidget(QWidget):
 
         root.addWidget(self._list_view)
 
+        self._empty_label = QLabel("No upcoming tracks.\nAdd tracks from the library to fill the queue.")
+        self._empty_label.setObjectName("QueueEmptyLabel")
+        self._empty_label.setAlignment(Qt.AlignHCenter | Qt.AlignTop)
+        self._empty_label.setWordWrap(True)
+        root.addWidget(self._empty_label, 1)
+
         # ── Remove-selected footer ────────────────────────────────────────
         footer = QWidget()
         footer.setObjectName("QueueSurfacePanel")
@@ -322,6 +327,8 @@ class QueueDockWidget(QWidget):
         # Update count label
         total = len(upcoming)
         shown = self._model.rowCount()
+        self._list_view.setVisible(total > 0)
+        self._empty_label.setVisible(total == 0)
         if total == 0:
             self._count_label.setText("")
         elif shown < total:

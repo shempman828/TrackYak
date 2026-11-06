@@ -1329,6 +1329,13 @@ QListView#QueueListView QScrollBar::sub-line:vertical {
     height: 0;
 }
 
+QLabel#QueueEmptyLabel {
+    background: #0b0c10;
+    color: #7a82a8;
+    font-size: 12px;
+    padding: 32px 24px;
+}
+
 QPushButton#QueueRemoveButton {
     background: transparent;
     color: #555e7a;
