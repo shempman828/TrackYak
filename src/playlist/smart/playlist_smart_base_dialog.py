@@ -85,6 +85,7 @@ class BaseSmartPlaylistDialog(QDialog):
 
         self.ok_btn = QPushButton(self._ok_button_text)
         self.ok_btn.setDefault(True)
+        self.ok_btn.setObjectName("PrimaryButton")
         self.ok_btn.clicked.connect(self._on_ok_clicked)
         self.cancel_btn = QPushButton("Cancel")
         self.cancel_btn.clicked.connect(self.reject)
