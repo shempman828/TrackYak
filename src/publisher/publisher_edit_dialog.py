@@ -283,6 +283,8 @@ class PublisherEditDialog(QDialog):
             self.is_active_check.setChecked(bool(self.publisher.is_active))
             self.wiki_input.setText(self.publisher.wikipedia_link or "")
             self.mbid_input.setText(self.publisher.MBID or "")
+            for edit in (self.parent_edit, self.hq_edit, self.wiki_input, self.mbid_input):
+                edit.setCursorPosition(0)
             self.first_pass_check.setChecked(bool(self.publisher.first_pass))
             self.second_pass_check.setChecked(bool(self.publisher.second_pass))
             if self.tab_aliases:
