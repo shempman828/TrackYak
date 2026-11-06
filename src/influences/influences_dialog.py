@@ -1,4 +1,4 @@
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import QDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QPushButton, QTextEdit, QVBoxLayout, QWidget
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -239,23 +239,26 @@ class _InfluenceRow(QFrame):
         super().__init__(parent)
         self.setObjectName("InfluenceRelRow")
 
-        layout = QHBoxLayout(self)
+        layout = QVBoxLayout(self)
         layout.setContentsMargins(10, 6, 10, 6)
-        layout.setSpacing(6)
+        layout.setSpacing(2)
 
-        layout.addWidget(QLabel(influence["influencer_name"]))
+        names = QHBoxLayout()
+        names.setSpacing(6)
+        names.addWidget(QLabel(influence["influencer_name"]))
         arrow = QLabel("→")
         arrow.setObjectName("InfluenceRelArrow")
-        layout.addWidget(arrow)
-        layout.addWidget(QLabel(influence["influenced_name"]))
-        layout.addStretch()
+        names.addWidget(arrow)
+        names.addWidget(QLabel(influence["influenced_name"]))
+        names.addStretch()
+        layout.addLayout(names)
 
         description = influence.get("description")
         if description:
             desc_label = QLabel(description)
             desc_label.setProperty("textRole", "muted")
             desc_label.setWordWrap(True)
-            layout.addWidget(desc_label, 1)
+            layout.addWidget(desc_label)
 
     def set_selected(self, selected):
         """Toggle the row's selected style."""
@@ -294,6 +297,10 @@ class RemoveInfluenceDialog(QDialog):
 
         layout.addWidget(QLabel("Select Relationship to Remove:"))
         self.results_list = QListWidget()
+        self.results_list.setObjectName("InfluenceRelList")
+        self.results_list.setSpacing(3)
+        self.results_list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.results_list.setResizeMode(QListWidget.Adjust)
         # currentItemChanged also fires for arrow-key navigation, not only clicks.
         self.results_list.currentItemChanged.connect(self.on_item_selected)
         layout.addWidget(self.results_list)
@@ -336,12 +343,24 @@ class RemoveInfluenceDialog(QDialog):
             item = QListWidgetItem()
             item.setData(_INFLUENCE_ROLE, inf)
             item.setData(Qt.AccessibleTextRole, f"{inf['influencer_name']} influenced {inf['influenced_name']}")
-            row = _InfluenceRow(inf)
-            item.setSizeHint(row.sizeHint())
             self.results_list.addItem(item)
-            self.results_list.setItemWidget(item, row)
+            self.results_list.setItemWidget(item, _InfluenceRow(inf))
 
+        self._fit_rows()
         self._clear_selection()
+
+    def _fit_rows(self):
+        """Size each row to the list width so wrapped descriptions show in full."""
+        width = self.results_list.viewport().width() - 2 * self.results_list.spacing()
+        for i in range(self.results_list.count()):
+            item = self.results_list.item(i)
+            row = self.results_list.itemWidget(item)
+            item.setSizeHint(QSize(width, row.heightForWidth(width)))
+
+    def resizeEvent(self, event):
+        """Re-fit the rows to the new list width."""
+        super().resizeEvent(event)
+        self._fit_rows()
 
     def _clear_selection(self):
         self.remove_button.setEnabled(False)

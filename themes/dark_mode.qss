@@ -2931,6 +2931,9 @@ QPushButton#InfluenceSwapButton {
     font-size: 15px;
 }
 
+QListWidget#InfluenceRelList::item {
+    padding: 0;
+}
 QFrame#InfluenceRelRow {
     background: rgba(17, 18, 26, 0.5);
     border: 1px solid #1e1f2b;
