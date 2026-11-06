@@ -104,7 +104,7 @@ class BaseTrackView(QDialog, TrackViewToolbarMixin, TrackViewColumnsMixin, Track
         toolbar.add_action(make_primary_tool_button("⤮  Shuffle", "Shuffle the listed tracks and play", lambda: self._play_visible(shuffle=True)))
 
         self.actions_button = QToolButton(self)
-        self.actions_button.setText("⋮ Actions")
+        self.actions_button.setText("Actions ▾")
         self.actions_button.setToolTip("Queue and export")
         self.actions_button.setPopupMode(QToolButton.InstantPopup)
         actions_menu = QMenu(self.actions_button)
