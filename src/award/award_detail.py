@@ -32,8 +32,11 @@ class AwardDetailTab(QWidget):
         """Set up the scroll area and the sections."""
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QScrollArea.NoFrame)
         content = QWidget()
         self._content_layout = QVBoxLayout(content)
+        # No outer margin, so the first section heading lines up with the headings in the award list column.
+        self._content_layout.setContentsMargins(0, 0, 8, 0)
 
         self._create_basic_info_section()
         self._populate_parent_combo()
@@ -44,6 +47,7 @@ class AwardDetailTab(QWidget):
 
         scroll.setWidget(content)
         main_layout = QVBoxLayout(self)
+        main_layout.setContentsMargins(0, 0, 0, 0)
         main_layout.addWidget(scroll)
 
     def _create_basic_info_section(self) -> None:
