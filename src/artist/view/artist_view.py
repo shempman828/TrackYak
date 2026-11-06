@@ -104,35 +104,39 @@ class ArtistView(ArtistActionsMixin, ArtistViewTracksMixin, ArtistDedupMixin, QW
         self.sort_combo.currentTextChanged.connect(self._apply_filters)
         filter_bar.addWidget(self.sort_combo)
 
+        filters = QHBoxLayout()  # second row: attribute filters, so the search field keeps its width
+        filters.setSpacing(4)
+
         self.metadata_combo = QComboBox()
         self.metadata_combo.addItems(["Any", "Not Started", "First Pass", "Second Pass"])
         self.metadata_combo.setToolTip("Filter by the artist's metadata review tier")
         self.metadata_combo.currentTextChanged.connect(self._apply_filters)
-        filter_bar.addWidget(self.metadata_combo)
+        filters.addWidget(self.metadata_combo)
 
         self.image_combo = QComboBox()
         self.image_combo.addItems(["Any Image", "Has Image", "No Image"])
         self.image_combo.setToolTip("Filter by profile image")
         self.image_combo.currentTextChanged.connect(self._apply_filters)
-        filter_bar.addWidget(self.image_combo)
+        filters.addWidget(self.image_combo)
 
         self.type_combo = QComboBox()
         self.type_combo.addItem("Any Type")
         self.type_combo.setToolTip("Filter by artist type")
         self.type_combo.currentTextChanged.connect(self._apply_filters)
-        filter_bar.addWidget(self.type_combo)
+        filters.addWidget(self.type_combo)
 
         self.link_combo = QComboBox()
         self.link_combo.addItems(["Any Link", "Has Link", "No Link"])
         self.link_combo.setToolTip("Filter by MusicBrainz link")
         self.link_combo.currentTextChanged.connect(self._apply_filters)
-        filter_bar.addWidget(self.link_combo)
+        filters.addWidget(self.link_combo)
 
         self.tracks_combo = QComboBox()
         self.tracks_combo.addItems(["Any Tracks", "Has Tracks", "No Tracks"])
         self.tracks_combo.setToolTip("Filter by whether the artist has any tracks")
         self.tracks_combo.currentTextChanged.connect(self._apply_filters)
-        filter_bar.addWidget(self.tracks_combo)
+        filters.addWidget(self.tracks_combo)
+        filters.addStretch()
 
         # Count label — shows "Showing X of Y"
         self.count_label = QLabel()
@@ -140,6 +144,7 @@ class ArtistView(ArtistActionsMixin, ArtistViewTracksMixin, ArtistDedupMixin, QW
         filter_bar.addWidget(self.count_label)
 
         layout.addLayout(filter_bar)
+        layout.addLayout(filters)
 
         # --- Splitter: list on the left, detail panel on the right ---
         splitter = QSplitter(Qt.Horizontal)
