@@ -60,9 +60,11 @@ class BaseSmartPlaylistDialog(QDialog):
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setMaximumHeight(300)
+        scroll.setFrameShape(QScrollArea.NoFrame)
 
         self.criteria_container_widget = QWidget()
         self.criteria_container = QVBoxLayout(self.criteria_container_widget)
+        self.criteria_container.setContentsMargins(0, 0, 0, 0)
         self.criteria_container.setSpacing(4)
         self.criteria_container.addStretch()  # keeps rows pinned to the top
 
