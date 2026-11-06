@@ -105,7 +105,7 @@ class PlaylistTracksWindow(QMainWindow):
             self.tracks_view.load_data(tracks)
 
             last_updated = datetime.now().strftime("%H:%M:%S")
-            self.tracks_view.info_label.setText(f"Showing {len(tracks)} tracks in playlist (Last updated: {last_updated})")
+            self.tracks_view.info_label.setText(f"{self.tracks_view._summary_text()}  ·  updated {last_updated}")
 
             logger.info(f"Loaded {len(tracks)} tracks for playlist {self.playlist_name}")
 
