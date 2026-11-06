@@ -12,6 +12,10 @@ class OverviewTabMixin:
         widget = QScrollArea()
         content = QWidget()
         layout = QVBoxLayout(content)
+        headlines_recompute_bar, self.headlines_recompute_button = _recompute_bar(
+            self._recompute_headline_tiles
+        )
+        layout.addLayout(headlines_recompute_bar)
 
         # Headline tiles — influence-graph-derived stats, lazy-loaded once
         # per dialog session (see _load_influence_tiles). Other tiles are
@@ -30,11 +34,6 @@ class OverviewTabMixin:
         ]:
             tiles_layout.addWidget(tile)
         layout.addWidget(tiles_group)
-
-        headlines_recompute_bar, self.headlines_recompute_button = _recompute_bar(
-            self._recompute_headline_tiles
-        )
-        layout.addLayout(headlines_recompute_bar)
 
         # Library Summary
         summary_group = QGroupBox("Library Summary")
