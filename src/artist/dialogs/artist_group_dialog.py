@@ -6,9 +6,11 @@ from PySide6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
     QGridLayout,
+    QHBoxLayout,
     QLabel,
     QLineEdit,
     QMessageBox,
+    QPushButton,
     QSpinBox,
     QTabWidget,
     QVBoxLayout,
@@ -89,10 +91,17 @@ class AddMemberDialog(QDialog):
         layout.addLayout(period_layout)
 
         # Buttons
-        button_box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        button_box.accepted.connect(self._add_member)
-        button_box.rejected.connect(self.reject)
-        layout.addWidget(button_box)
+        buttons = QHBoxLayout()
+        buttons.addStretch()
+        cancel = QPushButton("Cancel")
+        cancel.clicked.connect(self.reject)
+        buttons.addWidget(cancel)
+        add = QPushButton("Add Member")
+        add.setObjectName("PrimaryButton")
+        add.setDefault(True)
+        add.clicked.connect(self._add_member)
+        buttons.addWidget(add)
+        layout.addLayout(buttons)
 
     def _load_artists(self):
         """Load all individual artists (non-groups)"""
