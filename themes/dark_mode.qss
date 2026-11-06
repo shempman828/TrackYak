@@ -177,13 +177,13 @@ QHeaderView {
 
 QHeaderView::section {
     background-color: #11121a;
-    color: #8599ea;
+    color: #a9b6f2;
     padding: 6px 10px;
     border: none;
     border-right: 1px solid #1e1f2b;
     border-bottom: 2px solid rgba(133, 153, 234, 0.4);
     font-weight: bold;
-    font-size: 11px;
+    font-size: 12px;
     letter-spacing: 0.06em;
     min-height: 28px;
 }
