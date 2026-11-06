@@ -44,28 +44,7 @@ class MoodDialog(QDialog):
         if self.is_editing:
             tabs = QTabWidget()
 
-            # Mood details tab
-            details_tab = QWidget()
-            details_layout = QVBoxLayout(details_tab)
-
-            # Mood information form
-            form_group = QGroupBox("Mood Information")
-            form_layout = QFormLayout()
-
-            self.mood_name_edit = QLineEdit()
-            self.mood_name_edit.setPlaceholderText("Enter mood name")
-            form_layout.addRow("Name:", self.mood_name_edit)
-
-            self.mood_description_edit = QTextEdit()
-            self.mood_description_edit.setMaximumHeight(100)
-            self.mood_description_edit.setPlaceholderText("Enter mood description")
-            form_layout.addRow("Description:", self.mood_description_edit)
-
-            form_group.setLayout(form_layout)
-            details_layout.addWidget(form_group)
-
-            details_layout.addStretch()
-            tabs.addTab(details_tab, "Details")
+            tabs.addTab(self._build_form(), "Details")
 
             # Associated tracks tab with BaseTrackView
             tracks_tab = QWidget()
@@ -92,23 +71,7 @@ class MoodDialog(QDialog):
             # Load data for editing mode
             self.load_associated_tracks()
         else:
-            # Mood information form
-            form_group = QGroupBox("Mood Information")
-            form_layout = QFormLayout()
-
-            self.mood_name_edit = QLineEdit()
-            self.mood_name_edit.setPlaceholderText("Enter mood name")
-            form_layout.addRow("Name:", self.mood_name_edit)
-
-            self.mood_description_edit = QTextEdit()
-            self.mood_description_edit.setMaximumHeight(100)
-            self.mood_description_edit.setPlaceholderText("Enter mood description")
-            form_layout.addRow("Description:", self.mood_description_edit)
-
-            form_group.setLayout(form_layout)
-            layout.addWidget(form_group)
-
-            layout.addStretch()
+            layout.addWidget(self._build_form(), 1)
 
         # Dialog buttons
         button_box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
@@ -120,6 +83,18 @@ class MoodDialog(QDialog):
         self._ok_button = button_box.button(QDialogButtonBox.Ok)
         self.mood_name_edit.textChanged.connect(self._update_ok_enabled)
         self._update_ok_enabled()
+
+    def _build_form(self):
+        """Return the Mood Information box; the description grows with the dialog."""
+        form_group = QGroupBox("Mood Information")
+        form_layout = QFormLayout(form_group)
+        self.mood_name_edit = QLineEdit()
+        self.mood_name_edit.setPlaceholderText("Enter mood name")
+        form_layout.addRow("Name:", self.mood_name_edit)
+        self.mood_description_edit = QTextEdit()
+        self.mood_description_edit.setPlaceholderText("Enter mood description")
+        form_layout.addRow("Description:", self.mood_description_edit)
+        return form_group
 
     def _update_ok_enabled(self):
         """Enable OK only when the mood name field has non-whitespace text."""
