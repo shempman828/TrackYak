@@ -119,9 +119,15 @@ def test_relocate_is_best_effort(monkeypatch, tmp_path):
 
 
 def test_dev_mode_user_dir_matches_base_dir():
-    assert asset_paths.USER_DIR == asset_paths.BASE_DIR
-    assert asset_paths.CONFIG_DIR.parent == asset_paths.USER_DIR
-    assert asset_paths.THEMES_DIR.parent == asset_paths.BASE_DIR
+    # conftest.py points the loaded module at a temp folder, so check a fresh, unpatched copy.
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("_fresh_asset_paths", asset_paths.__file__)
+    fresh = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(fresh)
+    assert fresh.USER_DIR == fresh.BASE_DIR
+    assert fresh.CONFIG_DIR.parent == fresh.USER_DIR
+    assert fresh.THEMES_DIR.parent == fresh.BASE_DIR
 
 
 def test_frozen_mode_keeps_user_data_out_of_meipass(monkeypatch, tmp_path):

@@ -203,7 +203,7 @@ def test_cache_clear_on_missing_dir_is_noop(tmp_path):
 def test_cache_dir_under_base_and_created():
     from src.foundation import asset_paths
 
-    assert asset_paths.CACHE_DIR.parent == asset_paths.BASE_DIR
+    assert asset_paths.CACHE_DIR.parent == asset_paths.USER_DIR  # USER_DIR is BASE_DIR in dev mode, see test_asset_paths
     asset_paths.ensure_directories_exist()
     assert asset_paths.CACHE_DIR.is_dir()
     # default TranscodeCache lands under it
