@@ -23,8 +23,14 @@ class GenreTracksWindow(QDialog):
 
         layout = QVBoxLayout(self)
 
-        # Controls row
+        # Header row: genre heading on the left, controls on the right
         controls_layout = QHBoxLayout()
+        self.track_count_label = QLabel()
+        font = self.track_count_label.font()
+        font.setBold(True)
+        self.track_count_label.setFont(font)
+        controls_layout.addWidget(self.track_count_label)
+        controls_layout.addStretch()
 
         # Recursive toggle button
         self.recursive_toggle = QPushButton("Include Sub-genres")
@@ -37,11 +43,6 @@ class GenreTracksWindow(QDialog):
         self.refresh_button.clicked.connect(self.load_tracks)
         controls_layout.addWidget(self.refresh_button)
 
-        # Track count label, on the same row as the controls
-        self.track_count_label = QLabel()
-        controls_layout.addSpacing(8)
-        controls_layout.addWidget(self.track_count_label)
-        controls_layout.addStretch()
         layout.addLayout(controls_layout)
 
         # Create BaseTrackView
@@ -60,7 +61,7 @@ class GenreTracksWindow(QDialog):
         try:
             if self.show_recursive_tracks:
                 genre_ids = self._get_all_descendant_genre_ids(self.genre.genre_id)
-                mode_text = " (including all sub-genres)"
+                mode_text = " and all sub-genres"
             else:
                 genre_ids = [self.genre.genre_id]
                 mode_text = ""
@@ -73,9 +74,8 @@ class GenreTracksWindow(QDialog):
             self.tracks = tracks
             self.base_track_view.load_data(tracks)
 
-            # Update track count
-            result_text = f"Found {len(tracks)} tracks{mode_text}"
-            self.track_count_label.setText(result_text)
+            # The view summary shows the count; the heading names the scope
+            self.track_count_label.setText(f"{self.genre.genre_name}{mode_text}")
 
         except (SQLAlchemyError, RuntimeError) as e:
             logger.error(f"Error loading tracks: {e!s}")
