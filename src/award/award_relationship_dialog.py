@@ -90,9 +90,6 @@ class AwardRelationshipDialog(QDialog):
         self.results_list.itemSelectionChanged.connect(self._on_selection_changed)
         search_layout.addWidget(self.results_list)
 
-        self.results_note = QLabel()
-        self.results_note.setProperty("textRole", "note")
-        search_layout.addWidget(self.results_note)
 
         self.tabs.addTab(search_page, "Search Existing")
 
@@ -111,7 +108,10 @@ class AwardRelationshipDialog(QDialog):
         self.tabs.addTab(create_page, "Create New")
 
         btn_layout = QHBoxLayout()
-        btn_layout.addStretch()
+        self.results_note = QLabel()
+        self.results_note.setProperty("textRole", "note")
+        self.results_note.setWordWrap(True)
+        btn_layout.addWidget(self.results_note, 1)
         cancel_btn = QPushButton("Cancel")
         cancel_btn.clicked.connect(self.reject)
         btn_layout.addWidget(cancel_btn)
