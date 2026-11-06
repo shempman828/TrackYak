@@ -185,6 +185,8 @@ class ArtistInfobox(QGroupBox):
             tracks_label.setObjectName("InfoLabel")
             layout.addWidget(tracks_label)
 
+        layout.addStretch()  # keep the rows packed at the top when the bio is taller
+
 
 class HeaderWidget(QWidget):
     """Article lead section: title, aliases, and biography beside an
