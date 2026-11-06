@@ -228,6 +228,12 @@ class PlaceEditDialog(QDialog):
             # The new place takes over the old parent slot by default.
             self._prefill_parent_field(self._place_by_id(self._new_parent_of.parent_id))
 
+        # One label column width for all three cards, so their fields line up.
+        labels = [f.itemAt(r, QFormLayout.LabelRole).widget() for f in (identity_form, location_form, notes_form) for r in range(f.rowCount()) if f.itemAt(r, QFormLayout.LabelRole)]
+        width = max(label.sizeHint().width() for label in labels)
+        for label in labels:
+            label.setMinimumWidth(width)
+
         buttons = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel)
         buttons.accepted.connect(self.validate_and_accept)
         buttons.rejected.connect(self.reject)
