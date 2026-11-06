@@ -43,7 +43,7 @@ class ArtistsTabMixin:
 
         generation_group = QGroupBox("Average Rating by Generation")
         generation_layout = QVBoxLayout(generation_group)
-        self.generation_ratings_list = LeaderboardListWidget()
+        self.generation_ratings_list = LeaderboardListWidget(ranked=False)
         generation_layout.addWidget(self.generation_ratings_list)
         layout.addWidget(generation_group)
 

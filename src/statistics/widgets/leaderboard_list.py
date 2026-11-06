@@ -52,8 +52,9 @@ class LeaderboardListWidget(ThemedChartWidget):
         ),
     }
 
-    def __init__(self, value_suffix: str = "", parent=None):
+    def __init__(self, value_suffix: str = "", parent=None, ranked: bool = True):
         super().__init__(parent)
+        self._ranked = ranked  # False: rows are categories in a fixed order, not a ranking
         # rows: list of (name, value, secondary_label)
         self._rows: list[tuple[str, float, str | None]] = []
         self._value_suffix = value_suffix
@@ -104,10 +105,11 @@ class LeaderboardListWidget(ThemedChartWidget):
             painter.setBrush(bar_color)
             painter.drawRoundedRect(bar_rect, 3, 3)
 
-            painter.setPen(rank_color)
-            painter.setFont(QFont("Cambria", 8, QFont.Bold))
-            rank_rect = QRect(0, y, bar_x - 6, ROW_HEIGHT - 2)
-            painter.drawText(rank_rect, Qt.AlignRight | Qt.AlignVCenter, f"{i + 1}.")
+            if self._ranked:
+                painter.setPen(rank_color)
+                painter.setFont(QFont("Cambria", 8, QFont.Bold))
+                rank_rect = QRect(0, y, bar_x - 6, ROW_HEIGHT - 2)
+                painter.drawText(rank_rect, Qt.AlignRight | Qt.AlignVCenter, f"{i + 1}.")
 
             painter.setPen(text_color)
             painter.setFont(QFont("Cambria", 9))
