@@ -171,7 +171,7 @@ def _build_event_row(event: dict) -> QFrame:
 
     meta_label = QLabel(_event_meta_line(event))
     meta_label.setWordWrap(True)
-    apply_scaled_style(meta_label, f"color: {_TEXT_DIM}; font-size: 10px; background: transparent;")
+    apply_scaled_style(meta_label, f"color: {_TEXT_DIM}; font-size: 12px; background: transparent;")
     text_column.addWidget(meta_label)
 
     row_layout.addLayout(text_column, 1)
