@@ -99,6 +99,7 @@ class GenreView(QWidget):
 
         # New Genre Button
         self.new_genre_button = QPushButton("New Genre")
+        self.new_genre_button.setObjectName("PrimaryButton")
         self.new_genre_button.clicked.connect(lambda: self.edit_genre(None))
         top_row.addWidget(self.new_genre_button)
 
