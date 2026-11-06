@@ -46,6 +46,8 @@ class GenreTracksWindow(QDialog):
 
         # Create BaseTrackView
         self.base_track_view = BaseTrackView(controller=self.controller, tracks=self.tracks, title="")
+        self.base_track_view.setObjectName("EmbeddedTrackView")
+        self.base_track_view.layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self.base_track_view)
 
     def toggle_recursive(self):

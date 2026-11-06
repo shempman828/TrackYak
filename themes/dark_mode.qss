@@ -59,6 +59,11 @@ QDialog {
     border-radius: 10px;
 }
 
+/* A track view embedded in a window: no second frame. */
+QDialog#EmbeddedTrackView {
+    border: none;
+}
+
 QDialog #qt_dialog_titlebar {
     background-color: #11121a;
     color: #EAD685;
