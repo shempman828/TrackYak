@@ -8,7 +8,9 @@ from PySide6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
     QHBoxLayout,
+    QLabel,
     QLineEdit,
+    QPlainTextEdit,
     QPushButton,
     QVBoxLayout,
     QWidget,
@@ -238,9 +240,14 @@ class _EditDescriptionDialog(QDialog):
         self.setWindowTitle("Edit Description")
 
         layout = QVBoxLayout(self)
-        self.desc_edit = QLineEdit(description or "")
-        self.desc_edit.setPlaceholderText("Description (optional)")
-        layout.addWidget(self.desc_edit)
+        title = QLabel("DESCRIPTION (OPTIONAL)")
+        title.setProperty("influenceSection", "true")
+        layout.addWidget(title)
+        self.desc_edit = QPlainTextEdit(description or "")
+        self.desc_edit.setPlaceholderText("How did one artist influence the other?")
+        self.desc_edit.setTabChangesFocus(True)
+        self.desc_edit.setMinimumHeight(self.fontMetrics().lineSpacing() * 4)
+        layout.addWidget(self.desc_edit, 1)
 
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         buttons.accepted.connect(self.accept)
@@ -251,4 +258,4 @@ class _EditDescriptionDialog(QDialog):
         self.desc_edit.selectAll()
 
     def value(self):
-        return self.desc_edit.text().strip() or None
+        return self.desc_edit.toPlainText().strip() or None
