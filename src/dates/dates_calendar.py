@@ -381,7 +381,7 @@ class OnThisDayDialog(QDialog):
         header_font = QFont("Cambria", 14)
         header_font.setBold(True)
         header.setFont(header_font)
-        header.setStyleSheet(f"color: {_GOLD};")
+        header.setStyleSheet(f"color: {_TEXT};")
         layout.addWidget(header)
 
         years_count = len({e.get("year") for e in events if e.get("year")})
