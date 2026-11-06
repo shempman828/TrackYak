@@ -88,6 +88,7 @@ class LyricSyncDialog(QDialog):
         btn_row.addStretch(1)
 
         self._save_btn = QPushButton("Save")
+        self._save_btn.setObjectName("PrimaryButton")
         self._save_btn.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
         self._save_btn.clicked.connect(self._save)
         btn_row.addWidget(self._save_btn)
@@ -118,8 +119,9 @@ class LyricSyncDialog(QDialog):
     def _refresh(self):
         """Show the current line, the preview, and the button states."""
         total = len(self._lines)
-        self._progress_lbl.setText(f"Line {min(self._idx + 1, total)} of {total}")
-        self._current_lbl.show_line(self._lines[self._idx] if self._idx < total else "")
+        done = self._idx >= total
+        self._progress_lbl.setText(f"All {total} lines stamped" if done else f"Line {self._idx + 1} of {total}")
+        self._current_lbl.show_line("Click Save to keep the timings" if done else self._lines[self._idx])
 
         upcoming = self._lines[self._idx + 1 :]
         for lbl, text in zip(self._preview_lbls, upcoming, strict=False):
