@@ -887,8 +887,8 @@ QRadioButton::indicator:hover {
 }
 
 QRadioButton::indicator:checked {
-    background-color: #8599ea;
-    border: 3px solid #1a1b26;
+    border-color: #8599ea;
+    background-color: qradialgradient(cx: 0.5, cy: 0.5, radius: 0.5, fx: 0.5, fy: 0.5, stop: 0 #8599ea, stop: 0.5 #8599ea, stop: 0.56 #11121a, stop: 1 #11121a);
 }
 
 QRadioButton::indicator:disabled {
