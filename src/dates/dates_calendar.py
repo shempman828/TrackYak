@@ -420,8 +420,9 @@ class OnThisDayDialog(QDialog):
                     container_layout.addWidget(_build_event_row(event))
         else:
             empty_label = QLabel("No events found for this day in any year.")
-            apply_scaled_style(empty_label, f"color: {_TEXT_DIM}; font-size: 11px;")
-            container_layout.addWidget(empty_label)
+            empty_label.setAlignment(Qt.AlignCenter)
+            apply_scaled_style(empty_label, f"color: {_TEXT_DIM}; font-size: 13px;")
+            container_layout.addWidget(empty_label, 1)
 
         container_layout.addStretch()
 
