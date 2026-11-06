@@ -1,5 +1,6 @@
 """Shared UI scaffold for the smart-playlist create/edit dialogs."""
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QScrollArea, QTextEdit, QVBoxLayout, QWidget
 
 from src.foundation.logger_config import logger
@@ -66,15 +67,15 @@ class BaseSmartPlaylistDialog(QDialog):
         self.criteria_container = QVBoxLayout(self.criteria_container_widget)
         self.criteria_container.setContentsMargins(0, 0, 0, 0)
         self.criteria_container.setSpacing(4)
+
+        # Add Criteria button, directly below the last row
+        self.add_btn = QPushButton("+ Add Another Criteria")
+        self.add_btn.clicked.connect(self.add_criteria_widget)
+        self.criteria_container.addWidget(self.add_btn, 0, Qt.AlignLeft)
         self.criteria_container.addStretch()  # keeps rows pinned to the top
 
         scroll.setWidget(self.criteria_container_widget)
         layout.addWidget(scroll)
-
-        # Add Criteria button
-        self.add_btn = QPushButton("+ Add Another Criteria")
-        self.add_btn.clicked.connect(self.add_criteria_widget)
-        layout.addWidget(self.add_btn)
 
         # --- Dialog buttons ---
         button_layout = QHBoxLayout()
@@ -100,9 +101,9 @@ class BaseSmartPlaylistDialog(QDialog):
         widget = CriteriaWidget()
         widget.delete_requested.connect(self.remove_criteria_widget)
 
-        # Insert before the stretch (last item in the layout)
+        # Insert before the Add button and the stretch (last two items in the layout)
         count = self.criteria_container.count()
-        self.criteria_container.insertWidget(count - 1, widget)
+        self.criteria_container.insertWidget(count - 2, widget)
         self.criteria_widgets.append(widget)
 
         if criteria_dict:
