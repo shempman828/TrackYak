@@ -3,6 +3,7 @@ from PySide6.QtWidgets import (
     QComboBox,
     QCompleter,
     QDialog,
+    QFormLayout,
     QHBoxLayout,
     QLabel,
     QListWidget,
@@ -49,7 +50,6 @@ class PlaceSelectionDialog(QDialog):
 
         layout.addWidget(self.place_list)
 
-        layout.addWidget(QLabel("Association type:"))
         self.type_combo = QComboBox()
         self.type_combo.setEditable(True)
         known_types = fetch_association_types(self.controller)
@@ -59,7 +59,10 @@ class PlaceSelectionDialog(QDialog):
         completer.setCaseSensitivity(Qt.CaseInsensitive)
         completer.setFilterMode(Qt.MatchContains)
         self.type_combo.setCompleter(completer)
-        layout.addWidget(self.type_combo)
+        form = QFormLayout()
+        form.setContentsMargins(0, 8, 0, 0)
+        form.addRow("Association type", self.type_combo)
+        layout.addLayout(form)
 
         buttons = QHBoxLayout()
         buttons.setContentsMargins(0, 8, 0, 0)
