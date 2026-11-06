@@ -419,8 +419,8 @@ QPushButton:checked {
 
 QPushButton:disabled {
     background-color: transparent;
-    color: #333a52;
-    border-color: #1e1f2b;
+    color: #6a7296;
+    border-color: #2a2c3e;
 }
 
 QPushButton:focus {
