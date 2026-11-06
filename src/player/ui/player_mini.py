@@ -125,6 +125,9 @@ class MiniPlayerWindow(QWidget):
         self.play_button = self._create_mini_button("play_button.svg", "Play")
         self.pause_button = self._create_mini_button("pause_button.svg", "Pause")
         self.pause_button.hide()
+        for btn in (self.play_button, self.pause_button):
+            btn.setFixedSize(46, 46)
+            btn.setIconSize(QSize(34, 34))
 
         # Stop button
         self.stop_button = self._create_mini_button("stop_button.svg", "Stop")
