@@ -59,12 +59,14 @@ class OrganizationPreviewDialog(QDialog):
 
         # Dialog buttons
         btn_ok = QPushButton("Execute Organization")
+        btn_ok.setObjectName("PrimaryButton")
+        btn_ok.setDefault(True)
         btn_ok.clicked.connect(self.accept)
         btn_cancel = QPushButton("Cancel")
         btn_cancel.clicked.connect(self.reject)
 
-        btn_layout.addWidget(btn_ok)
         btn_layout.addWidget(btn_cancel)
+        btn_layout.addWidget(btn_ok)
 
         layout.addLayout(btn_layout)
         self.setLayout(layout)
