@@ -2662,6 +2662,12 @@ QLabel#SyncResultLabel[tone="error"] {
     color: #EA8599;
 }
 
+QLabel#ImportEmptyState {
+    background-color: #0e0f15;
+    border: 1px solid #1e1f2b;
+    border-radius: 6px;
+}
+
 QProgressBar#ImportProgressBar {
     font-size: 12px;
     min-height: 20px;
