@@ -168,6 +168,12 @@ class AddGroupDialog(QDialog):
         convert_layout.addRow("Artist", self.artist_combo)
         self.tab_widget.addTab(convert_tab, "Convert Existing Artist")
 
+        # Same label width on both tabs, so the field does not move when the tab changes.
+        labels = [new_layout.labelForField(self.name_edit), convert_layout.labelForField(self.artist_combo)]
+        width = max(label.sizeHint().width() for label in labels)
+        for label in labels:
+            label.setMinimumWidth(width)
+
         layout.addWidget(self.tab_widget)
 
         # Buttons
