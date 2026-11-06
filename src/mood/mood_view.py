@@ -235,8 +235,12 @@ class MoodView(MoodActionsMixin, QWidget):
             self.empty_label.setText("No moods yet.\n\nRight-click here to create your first mood.\nMoods can be organized in a hierarchy: drag a mood onto another mood to make it a sub-mood.")
         else:
             self.empty_label.setText(f'No moods match "{self.search_box.text()}".')
+        if not any_visible and self.mood_tree.hasFocus():
+            self.search_box.setFocus()  # keep focus off the buttons when the tree hides
         self.empty_label.setVisible(not any_visible)
         self.mood_tree.setVisible(any_visible)
+        self.btn_expand_all.setEnabled(any_visible and not self.flat_view)
+        self.btn_collapse_all.setEnabled(any_visible and not self.flat_view)
 
     def toggle_flat_view(self):
         """Toggle between the nested hierarchy and a flat alphabetical list."""
