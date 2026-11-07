@@ -181,21 +181,19 @@ QHeaderView {
 }
 
 QHeaderView::section {
-    background-color: #11121a;
-    color: #a9b6f2;
+    background-color: #0e0f15;
+    color: #9aa2cc;
     padding: 6px 10px;
     border: none;
-    border-right: 1px solid #1e1f2b;
-    border-bottom: 2px solid rgba(133, 153, 234, 0.4);
-    font-weight: bold;
+    border-bottom: 1px solid #1e1f2b;
+    font-weight: 600;
     font-size: 12px;
-    letter-spacing: 0.06em;
-    min-height: 28px;
+    min-height: 24px;
 }
 
 QHeaderView::section:hover {
-    background-color: #1a1b26;
-    color: #EAD685;
+    background-color: #11121a;
+    color: #b8c0f0;
 }
 
 QHeaderView::section:pressed {
@@ -358,7 +356,7 @@ QTableWidget {
     background-color: #0e0f15;
     border: 1px solid #1e1f2b;
     border-radius: 6px;
-    gridline-color: #1a1b26;
+    qproperty-showGrid: false;
     outline: none;
     alternate-background-color: #11121a;
     selection-background-color: rgba(133, 153, 234, 0.22);
