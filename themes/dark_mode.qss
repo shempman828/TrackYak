@@ -431,6 +431,24 @@ QPushButton:disabled {
     border-color: #2a2c3e;
 }
 
+/* The default button (OK / Save of a dialog) is the one filled main action. */
+QPushButton:default {
+    background-color: #8599ea;
+    color: #0b0c10;
+    border-color: #8599ea;
+    font-weight: 600;
+}
+QPushButton:default:hover {
+    background-color: #9badf5;
+    border-color: #9badf5;
+    color: #0b0c10;
+}
+QPushButton:default:disabled {
+    background-color: #2a2c3e;
+    border-color: #2a2c3e;
+    color: #6a7296;
+}
+
 QPushButton:focus {
     outline: none;
     border: 1px solid #EAD685;
