@@ -5,6 +5,7 @@ from __future__ import annotations
 from PySide6.QtCore import QStringListModel, Qt, QTimer
 from PySide6.QtWidgets import QCompleter, QHBoxLayout, QHeaderView, QLineEdit, QMessageBox, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout
 
+from src.common.widgets.cell_widget_delegate import use_full_cell_widgets
 from src.common.widgets.entity_completer_context import place_context_map
 from src.common.widgets.entity_completer_edit import build_entity_search_widget, find_or_create_by_name, get_cached_entities, register_cached_entity
 from src.foundation.logger_config import logger
@@ -56,6 +57,7 @@ class PlacesTab(_BaseTab):
         layout.addLayout(search_row)
 
         self._table = QTableWidget(0, 3)
+        use_full_cell_widgets(self._table)
         self._table.setHorizontalHeaderLabels(["Place", "Type", ""])
         self._table.verticalHeader().setVisible(False)
         self._table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)

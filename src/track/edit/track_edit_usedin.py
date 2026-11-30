@@ -5,6 +5,7 @@ from __future__ import annotations
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QHeaderView, QLineEdit, QMessageBox, QPushButton, QSpinBox, QTableWidget, QTableWidgetItem, QVBoxLayout
 
+from src.common.widgets.cell_widget_delegate import use_full_cell_widgets
 from src.foundation.logger_config import logger
 from src.track.edit.track_edit_basetab import _BaseTab
 
@@ -63,6 +64,7 @@ class UsedInTab(_BaseTab):
 
         # ── Table ─────────────────────────────────────────────────────────
         self._table = QTableWidget(0, 6)
+        use_full_cell_widgets(self._table)
         self._table.setHorizontalHeaderLabels(["Type", "Title", "Year", "Description", "Wikipedia", ""])
         self._table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
         self._table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)

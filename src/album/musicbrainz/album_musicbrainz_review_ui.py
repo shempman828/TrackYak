@@ -38,6 +38,7 @@ from PySide6.QtWidgets import (
 from src.album.musicbrainz.album_musicbrainz_review_import import _format_mb_track_label
 from src.album.musicbrainz.album_musicbrainz_track_matching import _SKIP
 from src.common.match_confidence import confidence_color, confidence_label
+from src.common.widgets.cell_widget_delegate import use_full_cell_widgets
 from src.common.widgets.qt_text import esc_amp
 from src.musicbrainz.musicbrainz_artist import MBAlias
 from src.musicbrainz.musicbrainz_release import MBLabelInfo
@@ -94,9 +95,8 @@ class AlbumMusicBrainzReviewUIMixin:
             box_layout = QVBoxLayout(box)
 
             table = QTableWidget(len(self._remaining_mb), 3)
-            table.setHorizontalHeaderLabels(
-                ["MusicBrainz Track", "Match to Local Track", "Confidence"]
-            )
+            use_full_cell_widgets(table)
+            table.setHorizontalHeaderLabels(["MusicBrainz Track", "Match to Local Track", "Confidence"])
             table.verticalHeader().setVisible(False)
             table.setEditTriggers(QAbstractItemView.NoEditTriggers)
             table.setSelectionMode(QAbstractItemView.NoSelection)
@@ -127,11 +127,7 @@ class AlbumMusicBrainzReviewUIMixin:
                 combo.addItem(_SKIP, None)
                 for local in self._remaining_local_options:
                     local_side = f", side {local.side}" if local.side else ""
-                    combo.addItem(
-                        f"{local.track_name} (currently track "
-                        f"{local.track_number or '?'}{local_side})",
-                        local,
-                    )
+                    combo.addItem(f"{local.track_name} (currently track {local.track_number or '?'}{local_side})", local)
                 guess = self._guesses.get(id(mbt))
                 score = self._guess_scores.get(id(mbt))
                 if guess is not None:
@@ -235,9 +231,7 @@ class AlbumMusicBrainzReviewUIMixin:
             box = QGroupBox("Recording Locations")
             box_layout = QVBoxLayout(box)
             for place_mbid, chain in self.detail.place_chains.items():
-                tracks_here = [
-                    mbt for mbt in self.detail.tracks if mbt.location_place_mbid == place_mbid
-                ]
+                tracks_here = [mbt for mbt in self.detail.tracks if mbt.location_place_mbid == place_mbid]
                 if not tracks_here:
                     continue
                 chain_label = ", ".join(node["name"] for node in chain if node.get("name"))

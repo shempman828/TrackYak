@@ -25,6 +25,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from src.common.cancellable_worker import CancellableWorker
 from src.common.dialogs.base_merge_dialog import MergeDBDialog
 from src.common.dismissed_duplicates import DEFAULT_DISMISSED_DUPLICATES_PATH, dismiss_pair, load_dismissed_pairs, normalize_pair
+from src.common.widgets.cell_widget_delegate import use_full_cell_widgets
 from src.foundation.logger_config import logger
 
 # ---------------------------------------------------------------------------
@@ -347,12 +348,13 @@ class AlbumMergeList(QDialog):
 
         # --- Results table ---
         self._table = QTableWidget(0, 5)
+        use_full_cell_widgets(self._table)
         self._table.setHorizontalHeaderLabels(["Merge?", "Album A", "Match", "Album B", ""])
         self._table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
         self._table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
         self._table.horizontalHeader().setSectionResizeMode(2, QHeaderView.ResizeToContents)
         self._table.horizontalHeader().setSectionResizeMode(3, QHeaderView.Stretch)
-        self._table.horizontalHeader().setSectionResizeMode(4, QHeaderView.Fixed)
+        self._table.horizontalHeader().setSectionResizeMode(4, QHeaderView.ResizeToContents)
         self._table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self._table.setSelectionBehavior(QAbstractItemView.SelectRows)
         self._table.verticalHeader().setVisible(False)
@@ -502,8 +504,6 @@ class AlbumMergeList(QDialog):
         # The themed Dismiss button (padding + border) is taller than the
         # default row height, so grow rows to fit their cell widgets.
         self._table.resizeRowsToContents()
-        # The QSS ::item padding (8px each side + gridline) shrinks cell widgets; ResizeToContents ignores it.
-        self._table.setColumnWidth(self._COL_DISMISS, self._table.sizeHintForColumn(self._COL_DISMISS) + 17)
 
     def _find_row_for_widget(self, widget: QWidget, column: int) -> int | None:
         for row in range(self._table.rowCount()):

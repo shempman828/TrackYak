@@ -9,6 +9,7 @@ from sqlalchemy import select
 
 from src.artist.artist_resolution import resolve_or_create_artist
 from src.common.dialogs.credited_as_dialog import CreditedAsDialog
+from src.common.widgets.cell_widget_delegate import use_full_cell_widgets
 from src.common.widgets.entity_completer_context import artist_context_map
 from src.common.widgets.entity_completer_edit import build_entity_search_widget, register_cached_entity
 from src.common.widgets.flow_layout import ChipCell, FlowLayout
@@ -125,10 +126,6 @@ class _RolesTable(QTableWidget):
         super().__init__(*args, **kwargs)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
 
-    def sizeHintForColumn(self, column):
-        # The actions cell widget sits inside the QSS item padding (8px each side), which Qt's hint leaves out.
-        return super().sizeHintForColumn(column) + (16 if column == 2 else 0)
-
     def resizeEvent(self, event):
         super().resizeEvent(event)
         self.resizeRowsToContents()
@@ -199,6 +196,7 @@ class RolesTab(_BaseTab):
         # as removable chips; "Add role…" lets you append another role to
         # the same artist without re-searching for them.
         self._table = _RolesTable(0, 3)
+        use_full_cell_widgets(self._table)
         self._table.setHorizontalHeaderLabels(["Artist", "Roles", ""])
         self._table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
         self._table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)

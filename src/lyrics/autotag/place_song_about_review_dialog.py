@@ -16,6 +16,7 @@ from collections import defaultdict
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QHBoxLayout, QHeaderView, QLabel, QMessageBox, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 from sqlalchemy.exc import SQLAlchemyError
 
+from src.common.widgets.cell_widget_delegate import use_full_cell_widgets
 from src.common.widgets.entity_completer_context import _place_context, place_context_map
 from src.common.widgets.entity_completer_edit import build_entity_search_widget
 from src.core.status_widget import show_status_message
@@ -99,11 +100,11 @@ class PlaceSongAboutReviewDialog(QDialog):
         layout.addLayout(top_row)
 
         self._table = QTableWidget(0, 4)
+        use_full_cell_widgets(self._table)
         self._table.setHorizontalHeaderLabels(["Place", "Match", "Tracks", ""])
         header = self._table.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.ResizeToContents)
         header.setSectionResizeMode(1, QHeaderView.Stretch)
-        header.setSectionResizeMode(3, QHeaderView.Fixed)
         self._table.verticalHeader().setDefaultSectionSize(42)
         layout.addWidget(self._table)
 
@@ -151,7 +152,6 @@ class PlaceSongAboutReviewDialog(QDialog):
         self._table.setItem(row, 2, QTableWidgetItem(str(len(entries))))
         cell = self._build_action_cell(place_name)
         self._table.setCellWidget(row, 3, cell)
-        self._table.setColumnWidth(3, cell.sizeHint().width() + 17)  # + QSS item padding (8px each side) + grid
 
     def _build_match_item(self, place_name: str, entries: list, places_by_name: dict) -> QTableWidgetItem:
         """Cell text for the "Match" column: which specific place this name

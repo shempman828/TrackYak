@@ -27,6 +27,7 @@ from PySide6.QtWidgets import (
 )
 from sqlalchemy.exc import SQLAlchemyError
 
+from src.common.widgets.cell_widget_delegate import use_full_cell_widgets
 from src.core.status_widget import show_status_message
 from src.foundation.logger_config import logger
 
@@ -237,6 +238,7 @@ class EntityAliasesTab(QWidget):
         actions_col = len(headers) - 1
 
         self.table = QTableWidget(0, len(headers))
+        use_full_cell_widgets(self.table)
         self.table.setHorizontalHeaderLabels(headers)
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
         if self.extra_field:

@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 )
 from sqlalchemy.exc import SQLAlchemyError
 
+from src.common.widgets.cell_widget_delegate import use_full_cell_widgets
 from src.common.widgets.entity_completer_edit import build_entity_search_widget, find_or_create_by_name, get_cached_entities, register_cached_entity
 from src.core.status_widget import show_status_message
 from src.foundation.logger_config import logger
@@ -102,6 +103,7 @@ class GlobalSplitAliasTab(QWidget):
         layout.addLayout(add_row)
 
         self.table = QTableWidget(0, 3)
+        use_full_cell_widgets(self.table)
         self.table.setHorizontalHeaderLabels(["Combined Name", "Splits Into", ""])
         self.table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)
         self.table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)

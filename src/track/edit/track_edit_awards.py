@@ -5,6 +5,7 @@ from __future__ import annotations
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import QHBoxLayout, QHeaderView, QMessageBox, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout
 
+from src.common.widgets.cell_widget_delegate import use_full_cell_widgets
 from src.common.widgets.entity_completer_edit import build_entity_search_widget, find_or_create_by_name, get_cached_entities, register_cached_entity
 from src.foundation.logger_config import logger
 from src.track.edit.track_edit_basetab import _BaseTab
@@ -43,6 +44,7 @@ class AwardsTab(_BaseTab):
         layout.addLayout(search_row)
 
         self._table = QTableWidget(0, 4)
+        use_full_cell_widgets(self._table)
         self._table.setHorizontalHeaderLabels(["Award", "Category", "Year", ""])
         self._table.verticalHeader().setVisible(False)
         self._table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Stretch)

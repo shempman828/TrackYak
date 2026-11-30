@@ -11,6 +11,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QAbstractItemView, QHBoxLayout, QHeaderView, QMessageBox, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 from sqlalchemy.exc import SQLAlchemyError
 
+from src.common.widgets.cell_widget_delegate import use_full_cell_widgets
 from src.common.widgets.entity_completer_edit import EntityCompleterEdit, find_or_create_by_name
 from src.common.widgets.flow_layout import FlowLayout
 from src.common.widgets.qt_text import esc_amp
@@ -166,6 +167,7 @@ class MoodWordReviewWidget(QWidget):
         self._mood_index = {}
 
         self._word_table = _WordTable(0, 3)
+        use_full_cell_widgets(self._word_table)
         self._word_table.setHorizontalHeaderLabels(["Word", "Moods", ""])
         self._word_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
         self._word_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
