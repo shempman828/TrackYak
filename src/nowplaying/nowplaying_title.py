@@ -71,10 +71,11 @@ class _AdaptiveTitle(QWidget):
             w = self._wrap.contentsRect().width()
         return w
 
-    def _line_count(self, text: str, width: int) -> int:
-        """Number of lines ``text`` wraps to at ``width``."""
+    def _measure(self, text: str, width: int) -> tuple[int, int]:
+        """Wrapped ``(line count, pixel height)`` of ``text`` at ``width``."""
+        ls = QFontMetrics(self._font).lineSpacing()
         if width <= 0:
-            return 1
+            return 1, ls
         # Measure with a QLabel configured exactly like the one that paints the
         # title: QFontMetrics.boundingRect can pick a different break point and
         # leave a blank trailing row. Read it off the unconstrained ``_probe``,
@@ -82,8 +83,12 @@ class _AdaptiveTitle(QWidget):
         self._probe.setText(text)
         h = self._probe.heightForWidth(width)
         if h <= 0:
-            return 1
-        return max(1, round(h / QFontMetrics(self._font).lineSpacing()))
+            return 1, ls
+        # The line count is approximate: a glyph from a fallback font (for
+        # example a full-width ampersand, U+FF06) makes its line taller than ``ls``. Use the
+        # count only for the marquee decision, and the measured height to pin
+        # the label, so a tall line never clips the line below it.
+        return max(1, round(h / ls)), h
 
     def _apply_layout(self):
         """Show the wrapped label or the marquee, by the wrapped line count."""
@@ -93,7 +98,7 @@ class _AdaptiveTitle(QWidget):
             QTimer.singleShot(50, self._apply_layout)
             return
 
-        lines = self._line_count(self._text, width)
+        lines, height = self._measure(self._text, width)
         if lines > self._MAX_LINES:
             self._wrap.hide()
             self._marquee.show()
@@ -101,7 +106,7 @@ class _AdaptiveTitle(QWidget):
         else:
             self._marquee.hide()
             self._wrap.setText(self._text)
-            self._wrap.setFixedHeight(lines * QFontMetrics(self._font).lineSpacing())
+            self._wrap.setFixedHeight(height)
             self._wrap.show()
 
     def resizeEvent(self, event):

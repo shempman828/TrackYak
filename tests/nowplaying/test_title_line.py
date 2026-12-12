@@ -54,7 +54,7 @@ def test_short_title_wraps_no_marquee(title):
 
 def test_long_title_falls_back_to_marquee(title):
     long = "supercalifragilisticexpialidocious " * 40
-    assert title._line_count(long, title._avail_width()) > 3
+    assert title._measure(long, title._avail_width())[0] > 3
     title.set_text(long)
     assert not title._marquee.isHidden()
     assert title._wrap.isHidden()
@@ -62,14 +62,14 @@ def test_long_title_falls_back_to_marquee(title):
 
 
 def test_three_lines_still_wraps(title, monkeypatch):
-    monkeypatch.setattr(title, "_line_count", lambda *a: 3)
+    monkeypatch.setattr(title, "_measure", lambda *a: (3, 3 * 40))
     title.set_text("whatever")
     assert title._marquee.isHidden()
     assert not title._wrap.isHidden()
 
 
 def test_four_lines_switches_to_marquee(title, monkeypatch):
-    monkeypatch.setattr(title, "_line_count", lambda *a: 4)
+    monkeypatch.setattr(title, "_measure", lambda *a: (4, 4 * 40))
     title.set_text("whatever")
     assert not title._marquee.isHidden()
     assert title._wrap.isHidden()
@@ -79,7 +79,7 @@ def test_four_lines_switches_to_marquee(title, monkeypatch):
 def test_wrap_reserves_no_blank_row(title):
     """Regression: the wrapped title must reserve exactly the rows it renders.
 
-    ``_line_count`` used to predict wrapping with ``QFontMetrics.boundingRect``,
+    ``_measure`` (then ``_line_count``) used to predict wrapping with ``QFontMetrics.boundingRect``,
     whose break points can drift a line past what the ``QLabel`` actually draws;
     ``_apply_layout`` then pinned ``_wrap`` a whole line too tall, leaving a
     blank row under short titles.
@@ -109,10 +109,28 @@ def test_wrap_reserves_no_blank_row(title):
             assert abs(reserved - rendered) < ls * 0.5, f"{text!r} @ {width}px: reserved {reserved}px for a title that renders in {rendered}px"
 
 
+def test_fallback_glyph_line_is_not_clipped(title):
+    """Regression: a glyph from a fallback font must not clip the next line.
+
+    A full-width "\uff06" is not in Georgia, so Qt draws it with a CJK fallback
+    font whose line is taller than Georgia's ``lineSpacing``. ``_apply_layout``
+    used to pin ``_wrap`` to ``lines * lineSpacing``, which was shorter than the
+    rendered text, and the bottom line was cut off.
+    """
+    text = "Koeru (Oguri Cap\uff06Tamamo Cross)"
+    for width in range(280, 900, 8):
+        title.resize(width, 300)
+        title.set_text(text)
+        if title._wrap.isHidden():
+            continue
+        rendered = title._probe.heightForWidth(title._avail_width())
+        assert title._wrap.height() >= rendered, f"@ {width}px: reserved {title._wrap.height()}px, renders in {rendered}px"
+
+
 def test_title_shrinks_after_a_taller_title(title):
     """Regression: a wrapped title must not pin the row height for the session.
 
-    ``_line_count`` used to measure ``_wrap`` itself, but ``_apply_layout`` pins
+    ``_measure`` (then ``_line_count``) used to measure ``_wrap`` itself, but ``_apply_layout`` pins
     ``_wrap`` with ``setFixedHeight`` and ``QLabel.heightForWidth`` clamps to the
     widget's maximum height -- so once a multi-line title set the height every
     later measurement floored there and short titles kept the tall row.
@@ -134,11 +152,11 @@ def test_title_shrinks_after_a_taller_title(title):
 
 
 def test_switching_back_to_short_title_restores_wrap(title, monkeypatch):
-    monkeypatch.setattr(title, "_line_count", lambda *a: 5)
+    monkeypatch.setattr(title, "_measure", lambda *a: (5, 5 * 40))
     title.set_text("way too long")
     assert not title._marquee.isHidden()
 
-    monkeypatch.setattr(title, "_line_count", lambda *a: 1)
+    monkeypatch.setattr(title, "_measure", lambda *a: (1, 1 * 40))
     title.set_text("short")
     assert title._marquee.isHidden()
     assert not title._wrap.isHidden()
