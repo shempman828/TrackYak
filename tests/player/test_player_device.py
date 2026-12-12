@@ -38,6 +38,8 @@ class _Bare(PlayerDeviceMixin):
         self.available_devices = devices
         self.current_device = None
         self._suspended_sink_name = None
+        self._exclusive_fallback_sink = None
+        self.exclusive_mode = True
         self.errors = []
         self.error_occurred = type("_Signal", (), {"emit": staticmethod(self.errors.append)})()
 
@@ -120,6 +122,109 @@ def test_hw_node_still_held_after_suspend_resumes_sink_and_names_the_holder(monk
     assert host._suspended_sink_name is None
     assert len(host.errors) == 1
     assert "GNOME Settings is using hw:0,3" in host.errors[0]
+    assert host._exclusive_fallback_sink == SINK
+
+
+# ---------------------------------------------------------------------------
+# Regression: a format change in exclusive mode must not hand the sink back
+# to PipeWire, or another app (speech-dispatcher) can connect in the gap and
+# keep the hw node open. After a fallback, the next track retries hw mode.
+# ---------------------------------------------------------------------------
+
+
+class _RescanSd:
+    def _terminate(self):
+        pass
+
+    def _initialize(self):
+        pass
+
+    def query_devices(self):
+        return [_dev("HDA ATI HDMI: 0 (hw:0,3)", 8), _dev("pipewire")]
+
+
+def test_sink_kept_suspended_across_reopen_is_not_suspended_again(monkeypatch):
+    _fake_pactl(monkeypatch)
+    calls = []
+    host = _Bare([_dev("HDA ATI HDMI: 0 (hw:0,3)", 8), _dev("pipewire")])
+    host.sd = _RescanSd()
+    host._suspended_sink_name = SINK
+    monkeypatch.setattr(host, "_suspend_sink", lambda name, suspend: calls.append((name, suspend)) or True)
+    monkeypatch.setattr(host, "_hw_node_is_open", lambda hw_ids: False)
+    monkeypatch.setattr("src.player.engine.player_device.time.sleep", lambda _s: None)
+
+    assert host._prepare_exclusive_device(0) == 0
+    assert calls == []
+    assert host._suspended_sink_name == SINK
+
+
+def test_kept_sink_is_resumed_when_the_new_device_does_not_use_it(monkeypatch):
+    _fake_pactl(monkeypatch)
+    calls = []
+    host = _Bare([_dev("bluez_output.headset")])
+    host._suspended_sink_name = SINK
+    monkeypatch.setattr(host, "_suspend_sink", lambda name, suspend: calls.append((name, suspend)) or True)
+
+    assert host._prepare_exclusive_device(0) is None
+    assert calls == [(SINK, False)]
+    assert host._suspended_sink_name is None
+
+
+class _CloseHost(_Bare):
+    def __init__(self):
+        super().__init__([])
+        self._feeder_thread = None
+        self.audio_stream = None
+        self._suspended_sink_name = SINK
+
+    def _stop_feeder_thread(self):
+        pass
+
+    def _resume_gc(self):
+        pass
+
+
+@pytest.mark.parametrize(("keep", "expected"), [(True, []), (False, [(SINK, False)])])
+def test_close_stream_keeps_or_resumes_the_suspended_sink(monkeypatch, keep, expected):
+    calls = []
+    host = _CloseHost()
+    monkeypatch.setattr(host, "_suspend_sink", lambda name, suspend: calls.append((name, suspend)) or True)
+
+    assert host._close_stream(keep_sink_suspended=keep) is True
+    assert calls == expected
+    assert host._suspended_sink_name == (SINK if keep else None)
+
+
+def _pactl_with_sink_inputs(monkeypatch, sink_inputs):
+    data = {**_PACTL, "source-outputs": [], "sink-inputs": sink_inputs}
+
+    def run(cmd, **kwargs):
+        return subprocess.CompletedProcess(cmd, 0, stdout=json.dumps(data[cmd[4]]))
+
+    monkeypatch.setattr(subprocess, "run", run)
+
+
+def test_retry_waits_while_another_app_holds_the_sink(monkeypatch):
+    _pactl_with_sink_inputs(monkeypatch, [{"sink": 3003, "properties": {"application.name": "speech-dispatcher-dummy", "application.process.id": "42091"}}])
+    host = _Bare([])
+    host._exclusive_fallback_sink = SINK
+    assert host._should_retry_exclusive() is False
+
+
+def test_retry_ignores_this_apps_own_shared_stream(monkeypatch):
+    _pactl_with_sink_inputs(monkeypatch, [{"sink": 3003, "properties": {"application.name": "PipeWire ALSA [python3.14]", "application.process.id": str(os.getpid())}}])
+    host = _Bare([])
+    host._exclusive_fallback_sink = SINK
+    assert host._should_retry_exclusive() is True
+
+
+def test_no_retry_without_a_fallback_or_outside_exclusive_mode(monkeypatch):
+    _pactl_with_sink_inputs(monkeypatch, [])
+    host = _Bare([])
+    assert host._should_retry_exclusive() is False
+    host._exclusive_fallback_sink = SINK
+    host.exclusive_mode = False
+    assert host._should_retry_exclusive() is False
 
 
 def test_hw_node_status_reads_proc_asound(monkeypatch, tmp_path):

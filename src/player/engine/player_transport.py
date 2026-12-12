@@ -69,7 +69,10 @@ class PlayerTransportMixin:
                 return
 
             # ── Reuse existing stream if sample rate and channels match ──────────
-            if self.audio_stream is not None and self.audio_stream.samplerate == self.current_sample_rate and self.audio_stream.channels == self.current_channels:
+            # Exception: after an exclusive-mode fallback to the shared output,
+            # reopen the stream to get the hw node back once it is free.
+            retry_exclusive = self.audio_stream is not None and self._should_retry_exclusive()
+            if not retry_exclusive and self.audio_stream is not None and self.audio_stream.samplerate == self.current_sample_rate and self.audio_stream.channels == self.current_channels:
                 # Stream already open and compatible — clear finish flag and go.
                 # The reader thread was already started by load_track(), so the
                 # buffer is being filled; the feeder thread is still running
@@ -86,7 +89,7 @@ class PlayerTransportMixin:
                 return
 
             # ── Open a new stream (first play, or sample rate/channel count changed) ─
-            if not self._close_stream():
+            if not self._close_stream(keep_sink_suspended=self.exclusive_mode):
                 # Old feeder thread is still stuck holding the previous stream
                 # (see _close_stream()) -- opening a second one now would leave
                 # it unfed (silence) at best and race the stuck feeder's own
@@ -122,6 +125,8 @@ class PlayerTransportMixin:
                     open_device = grabbed_index
                     open_attempts = 3
                     opened_exclusive_device = True
+            else:
+                self._release_kept_sink()
 
             try:
                 last_exc = None
@@ -139,8 +144,9 @@ class PlayerTransportMixin:
             except (self.sd.PortAudioError, OSError, ValueError) as exc:
                 opened_exclusive_device = False
                 if self._suspended_sink_name is not None:
-                    self._suspend_sink(self._suspended_sink_name, False)
-                    self._suspended_sink_name = None
+                    if self.exclusive_mode:
+                        self._exclusive_fallback_sink = self._suspended_sink_name
+                    self._release_kept_sink()
                 if device_config["device"] is not None:
                     # The configured/previous device likely disconnected mid-session,
                     # or (in exclusive mode) a raw hw: device is already claimed by
@@ -163,6 +169,9 @@ class PlayerTransportMixin:
                 else:
                     raise
             if opened_exclusive_device:
+                if self._exclusive_fallback_sink is not None:
+                    logger.info("Bit-perfect output restored")
+                    self._exclusive_fallback_sink = None
                 self._request_exclusive_realtime_priority()
             # Automatic cyclic GC is stop-the-world -- it freezes the feeder
             # thread (and PortAudio's own thread) for the whole sweep, which

@@ -7,6 +7,7 @@
 # self.stop()/self.seek()/self.play() (transport controls).
 
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -180,10 +181,11 @@ class PlayerDeviceMixin:
             time.sleep(0.05)
         return True
 
-    def _sink_client_names(self, sink_name: str) -> list:
+    def _sink_client_names(self, sink_name: str, exclude_pid: int | None = None) -> list:
         """Apps with a stream on `sink_name` or on its monitor source (e.g.
         the level meter in GNOME Settings' Sound panel). PipeWire won't
-        suspend a sink while any of these are connected."""
+        suspend a sink while any of these are connected. Streams owned by
+        `exclude_pid` (normally this process) are left out."""
         sink = next((s for s in self._pactl_list("sinks") or [] if s.get("name") == sink_name), None)
         if sink is None:
             return []
@@ -193,7 +195,10 @@ class PlayerDeviceMixin:
             streams += [o for o in self._pactl_list("source-outputs") or [] if o.get("source") == monitor.get("index")]
         names = []
         for stream in streams:
-            name = stream.get("properties", {}).get("application.name")
+            props = stream.get("properties", {})
+            if exclude_pid is not None and str(props.get("application.process.id")) == str(exclude_pid):
+                continue
+            name = props.get("application.name")
             if name and name not in names:
                 names.append(name)
         return names
@@ -208,6 +213,30 @@ class PlayerDeviceMixin:
         message = f"Bit-perfect output unavailable: {reason} Playing through the shared output instead."
         logger.warning(message)
         self.error_occurred.emit(message)
+        # Remember the sink so play() can go back to bit-perfect output at a
+        # later track change, once the holder has let go of it.
+        self._exclusive_fallback_sink = sink_name
+
+    def _should_retry_exclusive(self) -> bool:
+        """True when an earlier track fell back to the shared output in
+        exclusive mode and no other app holds that sink now, so the next
+        track should reopen the stream and try for the hw node again."""
+        sink_name = getattr(self, "_exclusive_fallback_sink", None)
+        if not self.exclusive_mode or sink_name is None:
+            return False
+        holders = self._sink_client_names(sink_name, exclude_pid=os.getpid())
+        if holders:
+            logger.debug(f"Bit-perfect retry skipped: {', '.join(holders)} still on {sink_name}")
+            return False
+        logger.info(f"No other app holds {sink_name}; retrying bit-perfect output")
+        return True
+
+    def _release_kept_sink(self) -> None:
+        """Resume a sink that _close_stream(keep_sink_suspended=True) left
+        suspended, when the next stream does not take it back."""
+        if self._suspended_sink_name is not None:
+            self._suspend_sink(self._suspended_sink_name, False)
+            self._suspended_sink_name = None
 
     def _alsa_backed_sink_names(self) -> set:
         """Names of sinks that sit directly on an ALSA hw node. In exclusive
@@ -244,10 +273,20 @@ class PlayerDeviceMixin:
         # nothing suspended) if the device can't be resolved to a hw: node,
         # or it's still not visible after a few retries.
         hw_ids, sink_name = self._resolve_exclusive_target(device)
+        if hw_ids is None or sink_name is None or self._suspended_sink_name not in (None, sink_name):
+            # A sink kept suspended across the last stream close (see
+            # _close_stream) that this stream will not use goes back to the
+            # sound server.
+            self._release_kept_sink()
         if hw_ids is None or sink_name is None:
             return None
 
-        if not self._suspend_sink(sink_name, True):
+        if self._suspended_sink_name == sink_name:
+            # Still suspended from the previous exclusive stream (format
+            # change): no other app had a chance to grab the node, so skip
+            # the suspend and go straight to the rescan.
+            pass
+        elif not self._suspend_sink(sink_name, True):
             self._report_exclusive_unavailable(sink_name, hw_ids)
             return None
         self._suspended_sink_name = sink_name
@@ -315,7 +354,7 @@ class PlayerDeviceMixin:
             logger.warning(f"Could not determine device config: {exc}")
             return {"device": None, "latency": OUTPUT_LATENCY}
 
-    def _close_stream(self) -> bool:
+    def _close_stream(self, keep_sink_suspended: bool = False) -> bool:
         """Tear down the audio stream. Returns False (and leaves
         self.audio_stream untouched) if the feeder thread is still stuck and
         alive -- it owns start/stop/write/abort on that stream for as long as
@@ -326,6 +365,12 @@ class PlayerDeviceMixin:
         block) will stop the stream itself once it finally unblocks and sees
         _feeder_stop set; the next call to _close_stream() (next play()/stop()/
         cleanup()) will then find it no longer alive and finish the job.
+
+        With keep_sink_suspended, a sink suspended for exclusive mode stays
+        suspended. play() uses this when it reopens the stream for a format
+        change: if the sink were resumed for that short gap, another app
+        (e.g. speech-dispatcher) could connect to it and keep the hw node
+        open, so the new stream would lose bit-perfect output.
         """
         self._stop_feeder_thread()
         if self._feeder_thread is not None and self._feeder_thread.is_alive():
@@ -343,9 +388,8 @@ class PlayerDeviceMixin:
             finally:
                 self.audio_stream = None
         self._resume_gc()
-        if self._suspended_sink_name is not None:
-            self._suspend_sink(self._suspended_sink_name, False)
-            self._suspended_sink_name = None
+        if not keep_sink_suspended:
+            self._release_kept_sink()
         return True
 
     def _restart_playback_if_active(self):
@@ -368,6 +412,7 @@ class PlayerDeviceMixin:
         if enabled == self.exclusive_mode:
             return
         self.exclusive_mode = enabled
+        self._exclusive_fallback_sink = None
         self._restart_playback_if_active()
 
     def get_audio_devices(self) -> list:

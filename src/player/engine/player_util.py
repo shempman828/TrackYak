@@ -183,6 +183,10 @@ class MusicPlayer(QObject, PlayerDeviceMixin, PlayerRealtimeMixin, PlayerReaderM
         # access for the current exclusive-mode stream, if any — resumed
         # when the stream closes so system sounds work again.
         self._suspended_sink_name: str | None = None
+        # Sink whose hw node another app held when exclusive mode last fell
+        # back to the shared output. play() retries bit-perfect output at a
+        # track change once that app has gone (see _should_retry_exclusive).
+        self._exclusive_fallback_sink: str | None = None
 
         # ── Position timer ────────────────────────────────────────────────────
         self._position_timer = QTimer(self)
