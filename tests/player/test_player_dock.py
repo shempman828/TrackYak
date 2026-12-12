@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import numpy as np
 from PySide6.QtCore import Signal
 from PySide6.QtGui import QKeySequence
-from PySide6.QtWidgets import QLabel, QWidget
+from PySide6.QtWidgets import QLabel, QPushButton, QWidget
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -21,6 +21,7 @@ from src.db.db_tables.mood import Mood, MoodTrackAssociation
 from src.db.db_tables.track import Track
 from src.foundation.status_utility import StatusManager
 from src.lyrics.autotag import mood_scoring
+from src.player.core.queue_utility import QueueManager
 from src.player.core.waveform_cache import N_BUCKETS
 from src.player.ui.player_context_menu import PlayerContextMenuMixin
 from src.player.ui.player_dock import PlayerUI
@@ -59,10 +60,7 @@ class _DockHarness(QWidget):
 def _no_threadpool(monkeypatch):
     """Capture scheduled workers instead of running them."""
     started = []
-    monkeypatch.setattr(
-        "src.player.ui.player_dock.QThreadPool",
-        SimpleNamespace(globalInstance=lambda: SimpleNamespace(start=started.append)),
-    )
+    monkeypatch.setattr("src.player.ui.player_dock.QThreadPool", SimpleNamespace(globalInstance=lambda: SimpleNamespace(start=started.append)))
     return started
 
 
@@ -203,13 +201,44 @@ class _ShortcutHarness(PlayerContextMenuMixin, QWidget):
 @pytest.fixture
 def _quiet_status(monkeypatch):
     messages = []
-    monkeypatch.setattr(StatusManager, 'show_message', lambda msg, duration=0: messages.append(msg))
+    monkeypatch.setattr(StatusManager, "show_message", lambda msg, duration=0: messages.append(msg))
     return messages
+
+
+# ---------------------------------------------------------------------------
+# Previous/Next follow the queue, not only the player state.
+# ---------------------------------------------------------------------------
+
+
+class _NavHarness(QWidget):
+    _update_nav_buttons = PlayerUI._update_nav_buttons
+
+    def __init__(self, queue_manager):
+        super().__init__()
+        self.player = SimpleNamespace(queue_manager=queue_manager)
+        self.previous_button = QPushButton()
+        self.next_button = QPushButton()
+        self._update_nav_buttons()
+        queue_manager.queue_changed.connect(self._update_nav_buttons)
+
+
+def test_next_enables_when_queue_fills_after_playback_started(qapp):
+    """A large shuffle fills the queue after "playing" — Next must still enable."""
+    qm = QueueManager()
+    h = _NavHarness(qm)
+    assert not h.next_button.isEnabled()
+
+    qm.add_tracks_to_queue([object(), object()])  # late fill, no state change
+    assert h.next_button.isEnabled()
+    assert h.previous_button.isEnabled()
+
+    qm.clear_queue()
+    assert not h.next_button.isEnabled()
 
 
 def test_shortcut_is_bound_to_ctrl_shift_l(qapp):
     harness = _ShortcutHarness(current_track=object())
-    assert harness.lyrics_search_shortcut.key() == QKeySequence('Ctrl+Shift+L')
+    assert harness.lyrics_search_shortcut.key() == QKeySequence("Ctrl+Shift+L")
 
 
 # AC1 -------------------------------------------------------------------------
@@ -220,7 +249,7 @@ def test_shortcut_starts_lyrics_search_for_current_track(qapp, _quiet_status):
     harness.lyrics_search_shortcut.activated.emit()
 
     assert harness._lyric_thread.searches == [track]
-    assert 'Searching for lyrics…' in _quiet_status
+    assert "Searching for lyrics…" in _quiet_status
 
 
 # AC2 -------------------------------------------------------------------------
@@ -305,12 +334,7 @@ def _make_track(session, **overrides):
 
 def _mood_association_exists(session, track_id):
     happy = session.query(Mood).filter_by(mood_name="Happy").one()
-    return (
-        session.query(MoodTrackAssociation)
-        .filter_by(mood_id=happy.mood_id, track_id=track_id)
-        .one_or_none()
-        is not None
-    )
+    return session.query(MoodTrackAssociation).filter_by(mood_id=happy.mood_id, track_id=track_id).one_or_none() is not None
 
 
 class _DockHarnessAutotag(PlayerContextMenuMixin, QWidget):
@@ -345,25 +369,19 @@ def test_context_menu_lyrics_save_reports_tagged_moods(qapp, session, controller
     dock = _make_dock(controller, track)
 
     messages = []
-    monkeypatch.setattr(
-        StatusManager, "show_message", lambda msg, duration=0: messages.append(msg)
-    )
+    monkeypatch.setattr(StatusManager, "show_message", lambda msg, duration=0: messages.append(msg))
 
     dock._on_lyrics_ready("happy happy happy sunshine joyful morning vibes")
 
     assert any("Tagged mood(s): Happy" in m for m in messages)
 
 
-def test_context_menu_lyrics_save_with_no_mood_match_reports_plain_message(
-    qapp, session, controller, monkeypatch
-):
+def test_context_menu_lyrics_save_with_no_mood_match_reports_plain_message(qapp, session, controller, monkeypatch):
     track = _make_track(session)
     dock = _make_dock(controller, track)
 
     messages = []
-    monkeypatch.setattr(
-        StatusManager, "show_message", lambda msg, duration=0: messages.append(msg)
-    )
+    monkeypatch.setattr(StatusManager, "show_message", lambda msg, duration=0: messages.append(msg))
 
     dock._on_lyrics_ready("a perfectly unrelated clean lyric line")
 
@@ -372,9 +390,7 @@ def test_context_menu_lyrics_save_with_no_mood_match_reports_plain_message(
 
 
 # AC4 ----------------------------------------------------------------------
-def test_context_menu_mood_autotag_failure_does_not_block_lyrics_save(
-    qapp, session, controller, monkeypatch
-):
+def test_context_menu_mood_autotag_failure_does_not_block_lyrics_save(qapp, session, controller, monkeypatch):
     track = _make_track(session)
     dock = _make_dock(controller, track)
 
@@ -382,10 +398,7 @@ def test_context_menu_mood_autotag_failure_does_not_block_lyrics_save(
     # Mood/Place lookups) -- this is caught inside auto_tag_lyrics_safe's
     # own broad except, so the lyrics save that already happened above it
     # in _on_lyrics_ready must be unaffected.
-    monkeypatch.setattr(
-        "src.lyrics.autotag.mood_autotag.build_autotag_context",
-        lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom")),
-    )
+    monkeypatch.setattr("src.lyrics.autotag.mood_autotag.build_autotag_context", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom")))
 
     dock._on_lyrics_ready("happy happy happy sunshine joyful morning vibes")
 

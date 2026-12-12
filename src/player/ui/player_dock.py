@@ -125,13 +125,7 @@ class PlayerUI(PlayerContextMenuMixin, QWidget):
         layout.setContentsMargins(12, 6, 12, 6)
 
         # Section 1: Playback controls
-        for btn in [
-            self.previous_button,
-            self.play_button,
-            self.pause_button,
-            self.stop_button,
-            self.next_button,
-        ]:
+        for btn in [self.previous_button, self.play_button, self.pause_button, self.stop_button, self.next_button]:
             layout.addWidget(btn)
         layout.addSpacing(8)
 
@@ -231,20 +225,12 @@ class PlayerUI(PlayerContextMenuMixin, QWidget):
         self.lyrics_search_shortcut = _shortcut("Ctrl+Shift+L", self._context_search_lyrics)
 
         # ── System media keys (application-wide) ─────────────────────────────
-        self.media_play_shortcut = _shortcut(
-            Qt.Key_MediaPlay, player.toggle_play_pause, app_wide=True
-        )
+        self.media_play_shortcut = _shortcut(Qt.Key_MediaPlay, player.toggle_play_pause, app_wide=True)
         self.media_stop_shortcut = _shortcut(Qt.Key_MediaStop, player.stop, app_wide=True)
         self.media_next_shortcut = _shortcut(Qt.Key_MediaNext, player.play_next, app_wide=True)
-        self.media_prev_shortcut = _shortcut(
-            Qt.Key_MediaPrevious, player.play_previous, app_wide=True
-        )
-        self.media_vol_up_shortcut = _shortcut(
-            Qt.Key_VolumeUp, player.increase_volume, app_wide=True
-        )
-        self.media_vol_down_shortcut = _shortcut(
-            Qt.Key_VolumeDown, player.decrease_volume, app_wide=True
-        )
+        self.media_prev_shortcut = _shortcut(Qt.Key_MediaPrevious, player.play_previous, app_wide=True)
+        self.media_vol_up_shortcut = _shortcut(Qt.Key_VolumeUp, player.increase_volume, app_wide=True)
+        self.media_vol_down_shortcut = _shortcut(Qt.Key_VolumeDown, player.decrease_volume, app_wide=True)
         self.media_mute_shortcut = _shortcut(Qt.Key_VolumeMute, self._toggle_mute, app_wide=True)
 
     def _toggle_mute(self):
@@ -274,9 +260,7 @@ class PlayerUI(PlayerContextMenuMixin, QWidget):
 
         try:
             if file_path:
-                track = self.controller.get.get_entity_object(
-                    "Track", track_file_path=str(file_path)
-                )
+                track = self.controller.get.get_entity_object("Track", track_file_path=str(file_path))
                 if track:
                     # Show rating and update it
                     self.current_track = track
@@ -370,24 +354,16 @@ class PlayerUI(PlayerContextMenuMixin, QWidget):
             return
 
         try:
-            logger.debug(
-                f"Committing rating {self.pending_rating_update} for {self.pending_track_file}"
-            )
+            logger.debug(f"Committing rating {self.pending_rating_update} for {self.pending_track_file}")
 
-            track = self.controller.get.get_entity_object(
-                "Track", track_file_path=str(self.pending_track_file)
-            )
+            track = self.controller.get.get_entity_object("Track", track_file_path=str(self.pending_track_file))
             if track and getattr(track, "track_id", None):
-                self.controller.update.update_entity(
-                    "Track", track.track_id, user_rating=self.pending_rating_update
-                )
+                self.controller.update.update_entity("Track", track.track_id, user_rating=self.pending_rating_update)
                 track_name = getattr(track, "track_name", "Unknown")
                 logger.info(f"Updated rating for '{track_name}' to {self.pending_rating_update}")
             else:
                 logger.warning("Track not found or has no track_id")
-                StatusManager.show_message(
-                    "Could not save rating: track not found in library.", 5000
-                )
+                StatusManager.show_message("Could not save rating: track not found in library.", 5000)
         except SQLAlchemyError as e:
             logger.error(f"Error updating track rating: {e}")
             StatusManager.show_message(f"Could not save rating: {e}", 5000)
@@ -416,6 +392,7 @@ class PlayerUI(PlayerContextMenuMixin, QWidget):
             self.player.position_changed.connect(self.update_position)
             self.player.duration_changed.connect(self.update_duration)
             self.player.state_changed.connect(self.handle_state_change)
+            self.player.queue_manager.queue_changed.connect(self._update_nav_buttons)
             self.player.volume_changed.connect(self.update_volume_slider)
             self.player.track_changed.connect(self._update_track_display)
             self.player.track_changed.connect(self._start_waveform_load)
@@ -490,9 +467,7 @@ class PlayerUI(PlayerContextMenuMixin, QWidget):
 
         if mediaplayer.duration > 0 and not self.waveform.is_dragging:
             self.waveform.set_position(position)
-        self.position_label.setText(
-            f"{self.format_time(position)} / {self.format_time(mediaplayer.duration)}"
-        )
+        self.position_label.setText(f"{self.format_time(position)} / {self.format_time(mediaplayer.duration)}")
 
     def update_duration(self, duration: int):
         """Update duration label and enable the waveform bar."""
@@ -517,12 +492,22 @@ class PlayerUI(PlayerContextMenuMixin, QWidget):
         self.play_button.setVisible(not is_playing)
         self.pause_button.setVisible(is_playing)
         self.stop_button.setEnabled(state != "stopped")
-        self.previous_button.setEnabled(bool(self.player.queue_manager.queue))
-        self.next_button.setEnabled(bool(self.player.queue_manager.queue))
+        self._update_nav_buttons()
 
         # Auto-show when playback starts if auto-hide is enabled
         if is_playing and self.auto_hide_enabled and not self.is_visible:
             self.show_player()
+
+    def _update_nav_buttons(self):
+        """Enable Previous/Next from the queue contents.
+
+        Runs on every queue change too, not only on a state change: a large
+        shuffle fills the queue on a background thread after playback starts,
+        so no state change follows the fill.
+        """
+        has_queue = bool(self.player.queue_manager.queue)
+        self.previous_button.setEnabled(has_queue)
+        self.next_button.setEnabled(has_queue)
 
     def cleanup(self):
         """Stop any in-flight background work before the app closes."""
