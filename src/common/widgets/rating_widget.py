@@ -93,9 +93,9 @@ class RatingStarsWidget(QWidget):
         self.update()
 
     def _refresh_accessible_text(self) -> None:
-        text = f"{self.rating:g} of {_MAX_RATING:g}"
-        self.setAccessibleDescription(text)
-        self.setToolTip(f"Rating: {text}")
+        # No tooltip: it opens under the cursor and covers the stars while
+        # the user picks a value. Screen readers get the value from here.
+        self.setAccessibleDescription(f"{self.rating:g} of {_MAX_RATING:g}")
 
     @staticmethod
     def _clamp(rating: float) -> float:

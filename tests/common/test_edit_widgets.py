@@ -64,6 +64,7 @@ def test_rating_widget_set_rating_updates_accessible_text_without_emitting(qapp)
 
     assert emitted == []
     assert widget.accessibleDescription() == "7.5 of 10"
+    assert widget.toolTip() == ""  # a tooltip would cover the stars on hover
 
 
 # ---- SplitDBDialog ----------------------------------------------------------
