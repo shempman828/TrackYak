@@ -83,10 +83,9 @@ class ChartsView(QWidget):
         stats_layout = QHBoxLayout(self.stats_row)
         stats_layout.setContentsMargins(0, 0, 0, 0)
         stats_layout.setSpacing(10)
-        self.stat_synced = StatTileWidget("Charts Synced")
         self.stat_match_rate = StatTileWidget("Match Rate")
         self.stat_updated = StatTileWidget("Last Updated")
-        for tile in (self.stat_synced, self.stat_match_rate, self.stat_updated):
+        for tile in (self.stat_match_rate, self.stat_updated):
             stats_layout.addWidget(tile)
         layout.addWidget(self.stats_row)
 
@@ -171,12 +170,11 @@ class ChartsView(QWidget):
         refresh_style(self.fetch_btn)
 
     def _refresh_stats(self, synced_charts, latest) -> None:
-        """Fill the Charts Synced, Match Rate and Last Updated tiles."""
+        """Fill the Match Rate and Last Updated tiles."""
         chart_ids = [c.chart_id for c in synced_charts]
         session = self.controller.get.session
         total = session.scalar(select(func.count()).select_from(ChartEntry).where(ChartEntry.chart_id.in_(chart_ids))) or 0
         matched = session.scalar(select(func.count()).select_from(ChartEntry).where(ChartEntry.chart_id.in_(chart_ids), ChartEntry.entity_id.isnot(None))) or 0
-        self.stat_synced.set_data(len(synced_charts), f"of {len(self._charts)} chart(s)")
         match_rate = f"{matched / total:.0%}" if total else "N/A"
         self.stat_match_rate.set_data(match_rate, f"{matched:,} / {total:,} entries")
         self.stat_updated.set_data(latest.strftime("%b %d, %Y") if latest else "N/A")
