@@ -536,7 +536,7 @@ def test_tab_skips_year_scan_until_shown(qapp, session_worker, controller, sync_
     chart = _make_chart_worker(session_worker)
     _seed_years(session_worker, chart, [1994])
     calls = []
-    monkeypatch.setattr("src.charts.ui.chart_recommendations_tab.chart_week_years", lambda s: calls.append(1) or [1994])
+    monkeypatch.setattr("src.charts.workers.chart_recommendations_worker.chart_week_years", lambda s: calls.append(1) or [1994])
 
     tab = ChartRecommendationsTab(controller)
     tab.set_charts([chart])
@@ -547,6 +547,59 @@ def test_tab_skips_year_scan_until_shown(qapp, session_worker, controller, sync_
     tab.set_charts([chart])
     assert calls == [1]
     assert _top_level_labels(tab._year_menu) == ["All Years", "1990s"]
+
+
+def test_tab_year_scan_runs_on_the_worker_not_the_ui_thread(qapp, session_worker, controller, monkeypatch):
+    """The year scan reads every chart week, so set_charts() must only hand it to the worker."""
+    chart = _make_chart_worker(session_worker)
+    _seed_years(session_worker, chart, [1994])
+    started = []
+    monkeypatch.setattr(ChartRecommendationsWorker, "start", lambda self: started.append(self))
+    monkeypatch.setattr("src.charts.workers.chart_recommendations_worker.chart_week_years", lambda s: pytest.fail("year scan ran on the calling thread"))
+
+    tab = ChartRecommendationsTab(controller)
+    tab._ever_shown = True
+    tab.set_charts([chart])
+
+    assert len(started) == 1 and started[0].scan_years is True
+    assert _top_level_labels(tab._year_menu) == ["All Years"]  # filled in when years_ready arrives
+
+
+def test_tab_keeps_a_year_scan_asked_for_while_a_worker_runs(qapp, session_worker, controller):
+    tab = ChartRecommendationsTab(controller)
+    tab._ever_shown = True
+
+    class _StillRunning:
+        def isRunning(self):
+            return True
+
+    tab._worker = _StillRunning()
+    tab._reload(scan_years=True)
+    tab._reload()  # a later plain reload must not drop the pending scan
+    assert tab._reload_pending is True
+    assert tab._years_pending is True
+
+
+def test_tab_reranks_when_the_kept_year_has_no_data_after_a_rescan(qapp, session_worker, controller, sync_worker):
+    chart = _make_chart_worker(session_worker)
+    _seed_song_in_year(session_worker, chart, 1994, "Nineties Hit", position=1)
+    _seed_song_in_year(session_worker, chart, 2001, "Aughts Hit", position=2)
+
+    tab = ChartRecommendationsTab(controller)
+    tab._ever_shown = True
+    tab.set_charts([chart])
+    _trigger(_submenu(tab._year_menu, "1990s"), "1994")
+    assert tab.popular_table.topLevelItemCount() == 1
+
+    session_worker.query(ChartEntry).filter(ChartEntry.raw_title == "Nineties Hit").delete()
+    session_worker.commit()
+    tab.set_charts([chart])
+
+    assert tab._week_from is None and tab._week_to is None
+    assert tab.year_button.text() == "All Years"
+    assert _top_level_labels(tab._year_menu) == ["All Years", "2000s"]
+    assert tab.popular_table.topLevelItemCount() == 1
+    assert tab.popular_table.topLevelItem(0).text(0) == "Aughts Hit"
 
 
 def test_tab_year_menu_empty_data(qapp, session_worker, controller):

@@ -4,7 +4,6 @@ import datetime
 
 from PySide6.QtWidgets import QComboBox, QFrame, QHBoxLayout, QLabel, QMenu, QMessageBox, QSpinBox, QTabWidget, QToolButton, QVBoxLayout, QWidget
 
-from src.charts.chart_recommendations import chart_week_years
 from src.charts.ui.chart_filter_toggle import ALL_CHARTS_LABEL, repopulate_chart_combo
 from src.charts.ui.chart_manual_match_actions import handle_bulk_manual_match_requested
 from src.charts.ui.chart_recommendation_table import ChartRecommendationTable
@@ -26,6 +25,8 @@ class ChartRecommendationsTab(QWidget):
         self._charts = []  # [(chart_key, chart_id, chart_name)]
         self._worker: ChartRecommendationsWorker | None = None
         self._reload_pending = False
+        # A year scan asked for while a worker was running; the queued reload runs it.
+        self._years_pending = False
         self._ever_shown = False
         # Inclusive chart_week bounds (both None == "All Years"), kept on the tab
         # so they survive the menu rebuild in set_charts().
@@ -38,13 +39,11 @@ class ChartRecommendationsTab(QWidget):
         self.init_ui()
 
     def showEvent(self, event):
-        """Run the first (expensive) year scan and ranking only when the tab is first opened."""
+        """Start the first (expensive) year scan and ranking only when the tab is first opened."""
         super().showEvent(event)
         if not self._ever_shown:
             self._ever_shown = True
-            self._build_year_menu()
-            self._restore_year_selection()
-            self._reload()
+            self._reload(scan_years=True)
 
     def init_ui(self):
         """Build the filter controls and the two ranking sub-tables."""
@@ -67,7 +66,7 @@ class ChartRecommendationsTab(QWidget):
         self._year_menu = QMenu(self.year_button)
         self.year_button.setMenu(self._year_menu)
         controls.addWidget(self.year_button)
-        self._build_year_menu()
+        self._build_year_menu([])  # "All Years" only, until the first scan
 
         self.min_gap_label = QLabel("Min run length:")
         controls.addWidget(self.min_gap_label)
@@ -112,9 +111,7 @@ class ChartRecommendationsTab(QWidget):
         self._charts = repopulate_chart_combo(self.chart_combo, charts)
         if not self._ever_shown:
             return  # showEvent builds everything on first open
-        self._build_year_menu()
-        self._restore_year_selection()
-        self._reload()
+        self._reload(scan_years=True)
 
     def _selected_chart_ids(self) -> list | None:
         """Return the selected chart's id in a list, or None for all charts."""
@@ -123,8 +120,8 @@ class ChartRecommendationsTab(QWidget):
             return None
         return [self._charts[idx - 1][1]]
 
-    def _build_year_menu(self) -> None:
-        """Rebuild the "All Years" + per-decade year menu from the years that have entries (all charts)."""
+    def _build_year_menu(self, years: list[int]) -> None:
+        """Rebuild the "All Years" + per-decade year menu from `years`, the sorted years that have entries (all charts)."""
         self._year_menu.clear()
         for old in self._decade_menus:
             old.deleteLater()
@@ -133,8 +130,6 @@ class ChartRecommendationsTab(QWidget):
         all_action = self._year_menu.addAction(_ALL_YEARS_LABEL)
         all_action.triggered.connect(lambda: self._select_year_bound(None, None, _ALL_YEARS_LABEL))
 
-        # The DISTINCT-year scan covers ~1M rows, so it is skipped until the tab is opened.
-        years = chart_week_years(self.controller.get.session) if self._ever_shown else []
         self._available_years = set(years)
         if not years:
             return
@@ -173,8 +168,11 @@ class ChartRecommendationsTab(QWidget):
                 self._year_label = _ALL_YEARS_LABEL
         self.year_button.setText(self._year_label)
 
-    def _reload(self, *_args):
-        """Start a ranking worker for the current filters, or queue one if a worker is running."""
+    def _reload(self, *_args, scan_years: bool = False):
+        """Start a ranking worker for the current filters, or queue one if a worker is running.
+
+        scan_years also rebuilds the year menu from a fresh year scan on the worker.
+        """
         if not self._ever_shown:
             return
 
@@ -182,14 +180,26 @@ class ChartRecommendationsTab(QWidget):
         # _finish_reload(), so it always ends on the latest filters.
         if self._worker is not None and self._worker.isRunning():
             self._reload_pending = True
+            self._years_pending = self._years_pending or scan_years
             return
 
+        scan_years = scan_years or self._years_pending
+        self._years_pending = False
         mode = MODE_GAP_FILLS if self.sub_tabs.currentIndex() == _GAP_TAB_INDEX else MODE_POPULAR
         self.status_label.setText("Computing recommendations…")
-        self._worker = ChartRecommendationsWorker(self.controller, mode, self._selected_chart_ids(), self.min_gap_spin.value(), _RESULT_LIMIT, self._week_from, self._week_to)
+        self._worker = ChartRecommendationsWorker(self.controller, mode, self._selected_chart_ids(), self.min_gap_spin.value(), _RESULT_LIMIT, self._week_from, self._week_to, scan_years=scan_years)
+        self._worker.years_ready.connect(self._on_years_ready)
         self._worker.finished.connect(self._on_recs_ready)
         self._worker.error.connect(self._on_recs_error)
         self._worker.start()
+
+    def _on_years_ready(self, years: list) -> None:
+        """Rebuild the year menu from the worker's scan; re-rank if the kept year range has no data now."""
+        bound = (self._week_from, self._week_to)
+        self._build_year_menu(years)
+        self._restore_year_selection()
+        if (self._week_from, self._week_to) != bound:
+            self._reload_pending = True  # this worker ranked with the dropped range
 
     def _on_recs_ready(self, mode: str, items: list) -> None:
         """Show a finished ranking in its sub-table."""
