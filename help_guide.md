@@ -346,7 +346,8 @@ tells you that it was not added.
 New Album, Add to Queue, Merge into another album, Delete, Delete Empty
 Albums, and Find Duplicate Albums. In the Find Duplicate Albums results, you
 can dismiss a pair that is not a true duplicate. YakTrack will not show that
-pair again.
+pair again. If a scan finds no pairs, or you dismiss all of them, the table
+shows "No duplicate albums found."
 
 ## Artists
 

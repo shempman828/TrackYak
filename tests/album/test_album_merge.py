@@ -18,7 +18,7 @@ Motivating bugs:
 
 from types import SimpleNamespace
 
-from PySide6.QtWidgets import QTableWidget
+from PySide6.QtWidgets import QLabel, QTableWidget
 
 from src.album import album_merge
 from src.album.album_merge import AlbumMergeList, _AlbumSnapshot, _DuplicateScanner, score_pair
@@ -136,6 +136,7 @@ def test_dismiss_button_removes_row_and_persists_the_pair(qapp, tmp_path, monkey
     merge_list._table = QTableWidget(0, 5)
     merge_list._pairs = pairs
     merge_list._next_btn = SimpleNamespace(setEnabled=lambda *a: None)
+    merge_list._empty_label = QLabel()
 
     merge_list._populate_table(pairs)
     assert merge_list._table.rowCount() == 1
@@ -150,6 +151,7 @@ def test_dismiss_button_removes_row_and_persists_the_pair(qapp, tmp_path, monkey
     assert merge_list._table.isRowHidden(0) is True
     assert merge_list._pairs == []
     assert load_dismissed_pairs(dismissed_path, "Album") == {(1, 2)}
+    assert not merge_list._empty_label.isHidden()  # last row dismissed -> empty state
 
 
 def test_dismissed_album_pair_is_excluded_from_a_later_scan(monkeypatch, tmp_path):
@@ -168,7 +170,26 @@ def test_dismissed_album_pair_is_excluded_from_a_later_scan(monkeypatch, tmp_pat
     merge_list._scan_btn = SimpleNamespace(setEnabled=lambda *a: None)
     merge_list._status_label = SimpleNamespace(setText=lambda *a: None)
     merge_list._select_all_btn = SimpleNamespace(setEnabled=lambda *a: None)
+    merge_list._table = QTableWidget(0, 5)
+    merge_list._empty_label = QLabel()
 
     merge_list._on_scan_finished([(snapshot_a, snapshot_b, 0.95)])
 
     assert merge_list._pairs == []
+
+
+def test_empty_state_label_shows_only_after_a_scan_finds_no_pairs(qapp, tmp_path, monkeypatch):
+    monkeypatch.setattr(album_merge, "DEFAULT_DISMISSED_DUPLICATES_PATH", tmp_path / "dismissed_duplicates.json")
+    merge_list = AlbumMergeList(controller=None)
+    assert merge_list._empty_label.isHidden()  # before any scan, the footer prompts instead
+    assert merge_list._empty_label.text() == "No duplicate albums found."
+    assert merge_list._empty_label.property("textRole") == "placeholder"
+
+    merge_list._on_scan_finished([])
+    assert not merge_list._empty_label.isHidden()
+
+    album_a = SimpleNamespace(album_id=1, album_name="A", album_artist_names="X", release_year=2000)
+    album_b = SimpleNamespace(album_id=2, album_name="A", album_artist_names="X", release_year=2000)
+    merge_list._albums_by_id = {1: album_a, 2: album_b}
+    merge_list._on_scan_finished([(_AlbumSnapshot(1, "A", "X", 2000), _AlbumSnapshot(2, "A", "X", 2000), 0.95)])
+    assert merge_list._empty_label.isHidden()

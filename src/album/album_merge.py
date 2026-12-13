@@ -361,6 +361,14 @@ class AlbumMergeList(QDialog):
         self._table.itemClicked.connect(self._on_row_clicked)
         layout.addWidget(self._table)
 
+        # Empty state over the table's viewport, shown after a scan leaves no visible rows.
+        self._empty_label = QLabel("No duplicate albums found.", self._table.viewport())
+        self._empty_label.setProperty("textRole", "placeholder")
+        self._empty_label.setAlignment(Qt.AlignCenter)
+        self._empty_label.setWordWrap(True)
+        QVBoxLayout(self._table.viewport()).addWidget(self._empty_label)
+        self._empty_label.hide()
+
         # --- Footer ---
         footer = QHBoxLayout()
         self._status_label = QLabel("Set a threshold and click Scan.")
@@ -422,6 +430,7 @@ class AlbumMergeList(QDialog):
         ]
 
         self._table.setRowCount(0)
+        self._empty_label.hide()
         self._pairs.clear()
         self._next_btn.setEnabled(False)
         self._select_all_btn.setEnabled(False)
@@ -451,10 +460,12 @@ class AlbumMergeList(QDialog):
 
         if not pairs:
             self._status_label.setText("No duplicates found above threshold.")
+            self._sync_empty_label()
             return
 
         self._status_label.setText(f"{len(pairs)} candidate pair(s) found. Check pairs to merge.")
         self._populate_table(pairs)
+        self._sync_empty_label()
         self._select_all_btn.setEnabled(True)
 
     def _populate_table(self, pairs):
@@ -534,6 +545,12 @@ class AlbumMergeList(QDialog):
             chk.setChecked(False)
         self._table.setRowHidden(row, True)
         self._update_next_btn()
+        self._sync_empty_label()
+
+    def _sync_empty_label(self) -> None:
+        """Show the empty-state label when no row is visible (none found, or all dismissed)."""
+        any_visible = any(not self._table.isRowHidden(row) for row in range(self._table.rowCount()))
+        self._empty_label.setVisible(not any_visible)
 
     def _album_label(self, album) -> str:
         name = getattr(album, "album_name", "") or "Unknown"
