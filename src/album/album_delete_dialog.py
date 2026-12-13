@@ -1,12 +1,4 @@
-from PySide6.QtWidgets import (
-    QDialog,
-    QDialogButtonBox,
-    QHBoxLayout,
-    QLabel,
-    QScrollArea,
-    QVBoxLayout,
-    QWidget,
-)
+from PySide6.QtWidgets import QDialog, QDialogButtonBox, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget
 
 from src.foundation.logger_config import logger
 
@@ -27,9 +19,7 @@ class DeleteEmptyAlbumsDialog(QDialog):
         layout = QVBoxLayout(self)
 
         # Information label
-        info_label = QLabel(
-            f"The following {len(self.empty_albums)} album(s) have no tracks and will be deleted:"
-        )
+        info_label = QLabel(f"The following {len(self.empty_albums)} album(s) have no tracks and will be deleted:")
         info_label.setWordWrap(True)
         layout.addWidget(info_label)
 
@@ -72,15 +62,17 @@ class DeleteEmptyAlbumsDialog(QDialog):
         layout.addWidget(scroll_area)
 
         # Warning label
-        warning_label = QLabel(
-            "<font color='red'><b>Warning:</b> This action cannot be undone. "
-            "Empty albums will be permanently deleted from your library.</font>"
-        )
+        warning_label = QLabel("<font color='red'><b>Warning:</b> This action cannot be undone. Empty albums will be permanently deleted from your library.</font>")
         warning_label.setWordWrap(True)
         layout.addWidget(warning_label)
 
         # Dialog buttons
         button_box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        # The main action says what it does and uses the danger style (filled, as the default button).
+        delete_button = button_box.button(QDialogButtonBox.Ok)
+        delete_button.setText("Delete")
+        delete_button.setProperty("danger", True)
+        delete_button.setDefault(True)
         button_box.accepted.connect(self.accept)
         button_box.rejected.connect(self.reject)
         layout.addWidget(button_box)

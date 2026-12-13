@@ -1556,7 +1556,7 @@ QLabel[textRole="placeholder"] {
 /* ── DESTRUCTIVE / WARNING ACTIONS ───────────────────────────────────────────── */
 QPushButton[danger="true"] {
     color: #EA8599;
-    border-color: transparent;
+    border-color: rgba(234, 133, 153, 0.5);
 }
 
 QPushButton[danger="true"]:hover {
@@ -1567,6 +1567,29 @@ QPushButton[danger="true"]:hover {
 QPushButton[danger="true"]:disabled {
     color: #7a82a8;
     background-color: transparent;
+    border-color: #2a2c3e;
+}
+
+/* A destructive default button (e.g. "Delete" in a confirm dialog) is the filled
+   main action in the danger color; without this, :default's accent fill sits
+   under the pink danger text. */
+QPushButton[danger="true"]:default {
+    background-color: #EA8599;
+    border-color: #EA8599;
+    color: #0b0c10;
+    font-weight: 600;
+}
+
+QPushButton[danger="true"]:default:hover {
+    background-color: #f29fb0;
+    border-color: #f29fb0;
+    color: #0b0c10;
+}
+
+QPushButton[danger="true"]:default:disabled {
+    background-color: #2a2c3e;
+    border-color: #2a2c3e;
+    color: #7a82a8;
 }
 
 QLabel[danger="true"] {
@@ -3089,7 +3112,7 @@ QPushButton[selectionAction="true"] {
 
 QPushButton[selectionAction="true"][danger="true"] {
     color: #EA8599;
-    border-color: transparent;
+    border-color: rgba(234, 133, 153, 0.5);
 }
 
 QPushButton[selectionAction="true"][danger="true"]:hover {
