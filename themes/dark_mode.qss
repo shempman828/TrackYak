@@ -11,7 +11,9 @@
      Pink:          #EA8599   triadic warm
      Green:         #99EA85   triadic cool
      Text primary:  #b8c0f0   soft lavender white
-     Text dim:      #555e7a   muted for secondary info
+     Text muted:    #7a82a8   secondary text (5.2:1 on base, AA)
+     Text note:     #9aa2cc   secondary text on cards/selected fills (AA)
+     Dim (no text): #555e7a   disabled handles, graphics only (fails AA as text)
 
    Design Goals
      • Depth through layered surfaces (base → surface → elevated)
@@ -1071,7 +1073,7 @@ QToolBar::separator {
 /* ── STATUS BAR ──────────────────────────────────────────────────────────────── */
 QStatusBar {
     background-color: #0b0c10;
-    color: #555e7a;
+    color: #7a82a8;
     border-top: 1px solid #1e1f2b;
     font-size: 9px;
 }
@@ -1531,7 +1533,7 @@ QLabel[textRole="muted"] {
 }
 
 QLabel[textRole="note"] {
-    color: #555e7a;
+    color: #9aa2cc;
     font-style: italic;
 }
 
@@ -1563,7 +1565,7 @@ QPushButton[danger="true"]:hover {
 }
 
 QPushButton[danger="true"]:disabled {
-    color: #555e7a;
+    color: #7a82a8;
     background-color: transparent;
 }
 
@@ -1796,7 +1798,7 @@ QLabel#albumChipTitle {
 }
 
 QLabel#albumChipSub {
-    color: #555e7a;
+    color: #7a82a8;
     font-size: 11px;
 }
 
@@ -1905,7 +1907,7 @@ HeaderWidget QLabel#TypeBadge {
 
 HeaderWidget QLabel#AliasLabel {
     font-size: 14px;
-    color: #555e7a;
+    color: #7a82a8;
     font-style: italic;
 }
 
@@ -1916,7 +1918,7 @@ HeaderWidget QLabel#DateLabel {
 
 HeaderWidget QLabel#AgeLabel {
     font-size: 13px;
-    color: #555e7a;
+    color: #7a82a8;
     font-weight: 500;
 }
 
@@ -1966,7 +1968,7 @@ ArtistDetailTab QLabel#SectionHeading {
 
 ArtistDetailTab QLabel#TocLabel {
     font-size: 12px;
-    color: #555e7a;
+    color: #7a82a8;
 }
 
 ArtistDetailTab QPushButton#TocChip {
@@ -2008,7 +2010,7 @@ QLabel#VirtualAppearanceArt {
     background-color: #11121a;
     border: 1px solid #1e1f2b;
     border-radius: 6px;
-    color: #555e7a;
+    color: #7a82a8;
 }
 
 QLabel#AlbumTabArt[clickable="true"]:hover {
@@ -2029,7 +2031,7 @@ QLabel#VirtualAppearanceName[clickable="true"]:hover {
 QLabel#AlbumTabTitle[mixed="true"] {
     font-weight: 400;
     font-style: italic;
-    color: #555e7a;
+    color: #9aa2cc;
 }
 
 QLabel#AlbumTabMeta {
@@ -2079,12 +2081,12 @@ QLabel#VirtualAppearanceName {
 }
 
 QLabel#VirtualAppearanceMeta {
-    color: #555e7a;
+    color: #9aa2cc;
     font-size: 12px;
 }
 
 QLabel#VirtualAppearanceEmpty {
-    color: #555e7a;
+    color: #9aa2cc;
     font-style: italic;
 }
 
@@ -2208,7 +2210,7 @@ QLabel#StatTileLabel {
     font-size: 9px;
     font-weight: bold;
     letter-spacing: 0.08em;
-    color: #555e7a;
+    color: #7a82a8;
 }
 
 /* ── GENERIC: small status/flag badge pill (good/warn/neutral) ──────────────── */
@@ -2669,7 +2671,7 @@ QFrame#SyncStatTile QLabel {
 QLabel#SyncStatValue {
     font-size: 20px;
     font-weight: bold;
-    color: #555e7a;
+    color: #7a82a8;
 }
 
 QFrame#SyncStatTile[tone="ok"] QLabel#SyncStatValue {
@@ -2850,7 +2852,7 @@ QPushButton#PrimaryButton:hover {
 }
 QPushButton#PrimaryButton:disabled {
     background: #2a2c3e;
-    color: #555e7a;
+    color: #7a82a8;
 }
 QPushButton#PrimaryButton[danger="true"] {
     background: #EA8599;
@@ -2861,7 +2863,7 @@ QPushButton#PrimaryButton[danger="true"]:hover {
 }
 QPushButton#PrimaryButton[danger="true"]:disabled {
     background: #2a2c3e;
-    color: #555e7a;
+    color: #7a82a8;
 }
 
 #SectionHeader {
@@ -2963,7 +2965,7 @@ QLabel#InfluenceMatchChip[state="new"] {
 }
 QLabel#InfluenceMatchChip[state="empty"] {
     background: transparent;
-    color: #555e7a;
+    color: #7a82a8;
 }
 
 QPushButton#InfluenceSwapButton {
@@ -3096,7 +3098,7 @@ QPushButton[selectionAction="true"][danger="true"]:hover {
 }
 
 QToolButton#SelectionBarClose {
-    color: #555e7a;
+    color: #9aa2cc;
 }
 
 QPushButton#EmptyStateAction {
@@ -3142,7 +3144,7 @@ QWidget#EditNavContent {
 }
 
 QLabel#EditNavGroup {
-    color: #555e7a;
+    color: #7a82a8;
     font-size: 9px;
     font-weight: bold;
     letter-spacing: 0.1em;

@@ -14,7 +14,7 @@ _AUTO_EXPAND_FAILURES = 10
 # Theme green / pink / dim (dark_mode.qss palette); QSS can't reach tree items.
 _OK = QColor("#99EA85")
 _ERROR = QColor("#EA8599")
-_MUTED = QColor("#555e7a")
+_MUTED = QColor("#7a82a8")  # AA (5.2:1) on the base background
 
 _STATS = [("copied", "Copied"), ("skipped", "Skipped"), ("transcoded", "Converted"), ("failed", "Failed"), ("removed", "Removed")]
 
