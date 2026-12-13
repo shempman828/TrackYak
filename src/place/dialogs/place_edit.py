@@ -4,8 +4,25 @@ import math
 
 from geopy import Nominatim
 from geopy.exc import GeopyError
-from PySide6.QtCore import QStringListModel, Qt, QTimer, Signal
-from PySide6.QtWidgets import QCompleter, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QPlainTextEdit, QPushButton, QVBoxLayout
+from PySide6.QtCore import QSize, QStringListModel, Qt, QTimer, Signal
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtWidgets import (
+    QCompleter,
+    QDialog,
+    QDialogButtonBox,
+    QFormLayout,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QListWidget,
+    QListWidgetItem,
+    QPlainTextEdit,
+    QPushButton,
+    QScrollArea,
+    QVBoxLayout,
+    QWidget,
+)
 
 from src.common.cancellable_worker import CancellableWorker
 from src.common.widgets.detail_card import DetailCard
@@ -62,6 +79,18 @@ def _parse_coordinate(text, limit):
     return value, math.isfinite(value) and -limit <= value <= limit
 
 
+class _FormScroll(QScrollArea):
+    """Scroll area that asks for its whole content height, so the dialog opens
+    at full size and scrolls only when the screen is too short."""
+
+    def sizeHint(self):
+        widget = self.widget()
+        if widget is None:
+            return super().sizeHint()
+        margins = self.contentsMargins()
+        return widget.sizeHint() + QSize(margins.left() + margins.right(), margins.top() + margins.bottom())
+
+
 class PlaceEditDialog(QDialog):
     """Form to add or edit one place, or bulk-edit several when `place` is a list."""
 
@@ -92,8 +121,22 @@ class PlaceEditDialog(QDialog):
             self.setWindowTitle("Edit Place" if self.place else "Add Place")
         self.setObjectName("PlaceEditDialog")
         self.setMinimumWidth(540)
-        layout = QVBoxLayout(self)
+        outer = QVBoxLayout(self)
+        outer.setSpacing(12)
+        # The cards scroll, so new rows (errors, geocode results) never push
+        # Save/Cancel past the bottom of a short screen.
+        scroll = _FormScroll()
+        scroll.setObjectName("PlaceEditScroll")
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.NoFrame)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        body = QWidget()
+        layout = QVBoxLayout(body)
+        layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(12)
+        scroll.setWidget(body)
+        self._scroll = scroll
+        outer.addWidget(scroll, 1)
 
         if self.is_multi:
             note = QLabel(f"Changes apply to all {len(self.places)} selected places. Fields you do not change keep their current values.")
@@ -203,6 +246,7 @@ class PlaceEditDialog(QDialog):
             notes_form.addRow("MBID", self.mbid_edit)
         notes.body.addLayout(notes_form)
         layout.addWidget(notes)
+        layout.addStretch(1)
 
         if self.is_multi:
             self._populate_multi()
@@ -242,7 +286,7 @@ class PlaceEditDialog(QDialog):
         buttons.button(QDialogButtonBox.Save).setObjectName("PrimaryButton")
         buttons.accepted.connect(self.validate_and_accept)
         buttons.rejected.connect(self.reject)
-        layout.addWidget(buttons)
+        outer.addWidget(buttons)
 
     @staticmethod
     def _form():
@@ -269,12 +313,30 @@ class PlaceEditDialog(QDialog):
         self._grow_to_fit()
 
     def _grow_to_fit(self):
-        """Grow the dialog when an inline message or result list appears, so rows do not overlap."""
+        """Grow the dialog when an inline message or result list appears, but keep it on the screen.
+
+        The height is capped at the free screen space; past that, the cards scroll.
+        On Wayland the app cannot read or set its window position, so the
+        dialog keeps its size there and the new rows scroll into view.
+        """
 
         def grow():
-            needed = self.layout().totalHeightForWidth(self.width()) if self.layout().hasHeightForWidth() else self.sizeHint().height()
-            if needed > self.height():
-                self.resize(self.width(), needed)
+            # Extra height the cards want beyond what the scroll viewport shows now.
+            body, viewport = self._scroll.widget(), self._scroll.viewport()
+            content = body.heightForWidth(viewport.width()) if body.hasHeightForWidth() else body.sizeHint().height()
+            needed = self.height() + max(0, content - viewport.height())
+            screen = self.screen()
+            if needed <= self.height() or screen is None or QGuiApplication.platformName().startswith("wayland"):
+                return
+            available = screen.availableGeometry()
+            frame_extra = self.frameGeometry().height() - self.height()
+            height = min(needed, available.height() - frame_extra)
+            if height <= self.height():
+                return
+            self.resize(self.width(), height)
+            overflow = self.frameGeometry().bottom() - available.bottom()
+            if overflow > 0:
+                self.move(self.x(), max(available.top(), self.y() - overflow))
 
         QTimer.singleShot(0, grow)
 

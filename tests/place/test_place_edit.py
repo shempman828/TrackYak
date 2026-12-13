@@ -289,11 +289,7 @@ class _StubControllerCompleter:
 
 
 def test_type_completer_lists_unique_title_cased_existing_types(qapp):
-    places = [
-        _StubPlaceCompleter(1, "Chicago", "city"),
-        _StubPlaceCompleter(2, "Berlin", "CITY"),
-        _StubPlaceCompleter(3, "Germany", "country"),
-    ]
+    places = [_StubPlaceCompleter(1, "Chicago", "city"), _StubPlaceCompleter(2, "Berlin", "CITY"), _StubPlaceCompleter(3, "Germany", "country")]
     controller = _StubControllerCompleter(places=places)
 
     dialog = PlaceEditDialog(controller)
@@ -306,11 +302,7 @@ def test_type_completer_lists_unique_title_cased_existing_types(qapp):
 
 
 def test_type_completer_excludes_blank_types(qapp):
-    places = [
-        _StubPlaceCompleter(1, "Chicago", "City"),
-        _StubPlaceCompleter(2, "Nowhere", ""),
-        _StubPlaceCompleter(3, "Nowhere2", None),
-    ]
+    places = [_StubPlaceCompleter(1, "Chicago", "City"), _StubPlaceCompleter(2, "Nowhere", ""), _StubPlaceCompleter(3, "Nowhere2", None)]
     controller = _StubControllerCompleter(places=places)
 
     dialog = PlaceEditDialog(controller)
@@ -644,3 +636,52 @@ def test_single_place_dialog_still_has_name_and_mbid_fields(qapp):
         assert data["MBID"] == "abc-123"
     finally:
         dialog.close()
+
+
+# ---------------------------------------------------------------------------
+# Growth for errors and geocode results stays inside the screen.
+# ---------------------------------------------------------------------------
+
+
+def _grow_with_many_rows(qapp, dialog):
+    """Show a long geocode result list and every inline error, then let the deferred grow run."""
+    from types import SimpleNamespace
+
+    long_address = "A long street name, a district, a region, a country, " * 2
+    locations = [SimpleNamespace(address=long_address, latitude=1.0, longitude=2.0) for _ in range(8)]
+    dialog._geocode_worker = None
+    dialog.sender = lambda: None  # match the "current worker" check
+    dialog._on_geocode_found(locations)
+    for label in (dialog.name_error, dialog.coords_error, dialog.parent_error):
+        dialog._show_error(label, "Error text")
+    for _ in range(3):
+        qapp.processEvents()
+
+
+def test_grow_to_fit_keeps_the_dialog_inside_the_screen(qapp):
+    dialog = PlaceEditDialog(_StubController(_places()), None, _places()[1])
+    dialog.show()
+    qapp.processEvents()
+    available = dialog.screen().availableGeometry()
+    dialog.move(available.left(), available.top() + available.height() // 3)
+    start_height = dialog.height()
+
+    _grow_with_many_rows(qapp, dialog)
+
+    assert dialog.height() > start_height  # it still grows where it can
+    assert dialog.frameGeometry().bottom() <= available.bottom()
+    assert dialog.frameGeometry().top() >= available.top()
+    dialog.close()
+
+
+def test_grow_to_fit_keeps_the_size_on_wayland(qapp, monkeypatch):
+    monkeypatch.setattr(place_edit.QGuiApplication, "platformName", staticmethod(lambda: "wayland"))
+    dialog = PlaceEditDialog(_StubController(_places()), None, _places()[1])
+    dialog.show()
+    qapp.processEvents()
+    start_height = dialog.height()
+
+    _grow_with_many_rows(qapp, dialog)
+
+    assert dialog.height() == start_height  # the position is unknown there, so the cards scroll
+    dialog.close()
