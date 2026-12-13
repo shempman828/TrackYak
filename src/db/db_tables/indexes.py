@@ -104,6 +104,7 @@ Index("idx_smart_playlist_criteria_playlist_id", SmartPlaylistCriteria.smart_pla
 # --- Charts ---
 Index("idx_chart_entries_entity", ChartEntry.entity_type, ChartEntry.entity_id)  # Reverse lookup: track/album -> its chart history
 Index("idx_chart_entries_raw_title", ChartEntry.raw_title)  # Search tab lookups; also the matcher's title-bucket build query
+Index("idx_chart_entries_chart_entity", ChartEntry.chart_id, ChartEntry.entity_id)  # Covers the Charts view's total/matched counts, so opening the view does not read ~1M table rows
 
 # --- Samples ---
 Index("idx_samples_sampled_id", Samples.sampled_id)  # Reverse lookup: track → tracks that sample it

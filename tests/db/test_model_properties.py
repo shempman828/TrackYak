@@ -330,3 +330,19 @@ def test_music_database_on_fresh_file_creates_every_table(tmp_path):
 
     assert set(Base.metadata.tables) <= set(inspect(db.engine).get_table_names())
     db.engine.dispose()
+
+
+def test_charts_view_counts_use_a_covering_index_after_backfill():
+    """The Charts view's stat-tile counts must not read table rows (slow on a cold ~1M-row table)."""
+    engine = create_engine("sqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    with engine.begin() as conn:
+        # An older database file: the table exists without the new index.
+        conn.execute(text("DROP INDEX idx_chart_entries_chart_entity"))
+
+    migrations.create_missing_indexes(engine, set(inspect(engine).get_table_names()))
+
+    with engine.connect() as conn:
+        for where in ("chart_id IN (1, 2)", "chart_id IN (1, 2) AND entity_id IS NOT NULL"):
+            plan = " ".join(row[-1] for row in conn.execute(text(f"EXPLAIN QUERY PLAN SELECT COUNT(*) FROM chart_entries WHERE {where}")))
+            assert "COVERING INDEX" in plan, plan
