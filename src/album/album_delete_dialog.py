@@ -62,7 +62,10 @@ class DeleteEmptyAlbumsDialog(QDialog):
         layout.addWidget(scroll_area)
 
         # Warning label
-        warning_label = QLabel("<font color='red'><b>Warning:</b> This action cannot be undone. Empty albums will be permanently deleted from your library.</font>")
+        # Theme danger color (QLabel[danger="true"]), not a hard-coded HTML red.
+        warning_label = QLabel("Warning: This action cannot be undone. Empty albums will be permanently deleted from your library.")
+        warning_label.setObjectName("DeleteWarning")
+        warning_label.setProperty("danger", True)
         warning_label.setWordWrap(True)
         layout.addWidget(warning_label)
 

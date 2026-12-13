@@ -4,7 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from PySide6.QtGui import QColor
-from PySide6.QtWidgets import QDialogButtonBox, QPushButton, QWidget
+from PySide6.QtWidgets import QDialogButtonBox, QLabel, QPushButton, QWidget
 import pytest
 
 from src.album.album_delete_dialog import DeleteEmptyAlbumsDialog
@@ -59,3 +59,14 @@ def test_plain_danger_button_has_a_visible_border(qapp):
     assert edge != inside, "the border must differ from the fill at rest"
     assert edge.red() > edge.blue(), f"the border should be danger pink, got {edge.name()}"
     host.close()
+
+
+def test_warning_label_uses_the_theme_danger_style(qapp):
+    dialog = _dialog()
+    label = dialog.findChild(QLabel, "DeleteWarning")
+
+    assert label.property("danger") is True
+    assert "<font" not in label.text()  # no hard-coded HTML color
+    assert label.text().startswith("Warning:")
+    assert _near(label.palette().color(label.foregroundRole()), _DANGER)
+    dialog.close()
