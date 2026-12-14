@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QFormLayout, QFrame, QGroupBox, QHBoxLayout, QLabe
 from src.album.disc.disc_view import DiscTabView
 from src.album.edit.album_cover_art_mixin import ARTWORK_PREVIEW_SIZE
 from src.common.widgets.detail_card import DetailCard
+from src.common.widgets.form_labels import center_form_labels
 from src.track.edit.track_edit_genres import GenresTab as TrackGenresTab
 from src.track.edit.track_edit_roles import RolesTab as TrackRolesTab
 
@@ -83,6 +84,7 @@ class DetailsTab:
             w = self.editor.field_widgets.get(field_name)
             if w:
                 form.addRow(f"{label_text}:", w)
+        center_form_labels(form)
         card.body.addLayout(form)
         return card
 

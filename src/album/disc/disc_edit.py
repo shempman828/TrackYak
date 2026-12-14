@@ -2,6 +2,7 @@
 
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QFormLayout, QGroupBox, QLabel, QLineEdit, QSpinBox, QVBoxLayout
 
+from src.common.widgets.form_labels import center_form_labels
 from src.common.widgets.style_utils import set_style_property
 from src.foundation.logger_config import logger
 
@@ -45,9 +46,7 @@ class DiscEditDialog(QDialog):
             self.title_input.setText(self.disc.disc_title)
         form_layout.addRow("Title:", self.title_input)
 
-        for row in range(2):  # center each label on its taller field
-            label = form_layout.itemAt(row, QFormLayout.LabelRole).widget()
-            label.setMinimumHeight(form_layout.itemAt(row, QFormLayout.FieldRole).widget().sizeHint().height())
+        center_form_labels(form_layout)
         form_group.setLayout(form_layout)
         layout.addWidget(form_group)
 

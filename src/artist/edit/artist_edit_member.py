@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (
 )
 from sqlalchemy.exc import SQLAlchemyError
 
+from src.common.widgets.form_labels import center_form_labels
 from src.common.widgets.optional_int_edit import OptionalIntEdit
 from src.core.status_widget import show_status_message
 from src.foundation.logger_config import logger
@@ -137,6 +138,7 @@ class _EditMembershipDialog(QDialog):
         layout.addRow("Start Year", self.start_edit)
         layout.addRow("End Year", self.end_edit)
         layout.addRow("", self.current_check)
+        center_form_labels(layout)
 
         buttons = QHBoxLayout()
         buttons.addStretch()

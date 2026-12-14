@@ -2,6 +2,8 @@
 
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QFormLayout, QLineEdit, QMessageBox, QTextEdit
 
+from src.common.widgets.form_labels import center_form_labels
+
 
 class PlaylistCreateDialog(QDialog):
     """Dialog for entering new playlist details."""
@@ -19,6 +21,7 @@ class PlaylistCreateDialog(QDialog):
 
         layout.addRow("Playlist Name:", self.name_input)
         layout.addRow("Description:", self.desc_input)
+        center_form_labels(layout)
 
         # Create and Cancel buttons
         self.buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)

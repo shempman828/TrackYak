@@ -4,6 +4,7 @@ from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QComboBox, QDialog, QDialogButtonBox, QFormLayout, QLabel, QLineEdit, QMessageBox, QTextEdit, QVBoxLayout
 
 from src.award.award_common import ASSOCIATION_TYPES, RECIPIENT, YEAR_MAX, YEAR_MIN, award_display_text, parse_award_year
+from src.common.widgets.form_labels import center_form_labels
 from src.foundation.logger_config import logger
 
 
@@ -72,6 +73,7 @@ class AddAwardDialog(QDialog):
         self.load_parent_awards()
         form_layout.addRow("Parent Award:", self.parent_award_combo)
 
+        center_form_labels(form_layout)
         layout.addLayout(form_layout)
 
         self.button_box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)

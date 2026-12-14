@@ -1,6 +1,7 @@
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QFormLayout, QLineEdit, QMessageBox
 from sqlalchemy.exc import SQLAlchemyError
 
+from src.common.widgets.form_labels import center_form_labels
 from src.foundation.logger_config import logger
 
 
@@ -30,6 +31,7 @@ class RoleEditDialog(QDialog):
         # Role description field
         self.desc_input = QLineEdit()
         layout.addRow("Description:", self.desc_input)
+        center_form_labels(layout)
 
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         ok_btn = buttons.button(QDialogButtonBox.Ok)
@@ -63,14 +65,10 @@ class RoleEditDialog(QDialog):
 
         try:
             if self.role:  # Editing
-                self.controller.update.update_entity(
-                    "Role", self.role.role_id, role_name=name, role_description=description
-                )
+                self.controller.update.update_entity("Role", self.role.role_id, role_name=name, role_description=description)
                 self.result_role = self.role
             else:  # Creating
-                self.result_role = self.controller.add.add_entity(
-                    "Role", role_name=name, role_description=description
-                )
+                self.result_role = self.controller.add.add_entity("Role", role_name=name, role_description=description)
             self.accept()
         except SQLAlchemyError as e:
             logger.error(f"Error saving role: {e!s}")

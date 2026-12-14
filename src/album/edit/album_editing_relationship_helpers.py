@@ -6,6 +6,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from src.common.dialogs.credited_as_dialog import CreditedAsDialog
 from src.common.widgets.entity_completer_edit import register_cached_entity
+from src.common.widgets.form_labels import center_form_labels
 from src.core.status_widget import show_status_message
 from src.foundation.logger_config import logger
 from src.place.place_association_types import fetch_association_types, find_or_create_association_type
@@ -431,6 +432,7 @@ class AutocompleteDialog:
                 widget.setCompleter(completer)
             layout.addRow(config["label"], widget)
             widgets[config["name"]] = widget
+        center_form_labels(layout)
 
         button_box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         button_box.accepted.connect(dialog.accept)

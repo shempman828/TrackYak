@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from src.common.widgets.form_labels import center_form_labels
 from src.core.font_family_worker import FontFamilyWorker
 from src.core.status_widget import show_status_message
 from src.foundation.config_setup import Config
@@ -133,6 +134,7 @@ class ConfigDialog(QDialog):
         dir_layout.addWidget(self.browse_btn)
         layout.addRow("Music Library:", dir_layout)
 
+        center_form_labels(layout)
         return widget
 
     def _create_playback_tab(self):
@@ -152,6 +154,7 @@ class ConfigDialog(QDialog):
         self.queue_persist_check = QCheckBox("Remember queue between sessions")
         layout.addRow("Queue:", self.queue_persist_check)
 
+        center_form_labels(layout)
         return widget
 
     def _create_appearance_tab(self):
@@ -246,6 +249,7 @@ class ConfigDialog(QDialog):
             self.censor_words_check.toggled.connect(self.display_settings.set_censor_explicit_words)
         layout.addRow("", self.censor_words_check)
 
+        center_form_labels(layout)
         return widget
 
     def _create_audio_tab(self):
@@ -322,6 +326,7 @@ class ConfigDialog(QDialog):
         waveform_info_label.setProperty("textRole", "muted")
         layout.addRow(waveform_info_label)
 
+        center_form_labels(layout)
         return widget
 
     def _create_logging_tab(self):
@@ -350,6 +355,7 @@ class ConfigDialog(QDialog):
         self.backup_count_spin.setToolTip("How many old log files to keep before deleting the oldest.")
         layout.addRow("Log Backup Files:", self.backup_count_spin)
 
+        center_form_labels(layout)
         return widget
 
     # ------------------------------------------------------------------

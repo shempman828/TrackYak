@@ -9,6 +9,7 @@ from PySide6.QtGui import QDoubleValidator, QIntValidator
 from PySide6.QtWidgets import QCheckBox, QDoubleSpinBox, QFormLayout, QFrame, QHBoxLayout, QLabel, QLineEdit, QScrollArea, QSizePolicy, QSpinBox, QTextEdit, QVBoxLayout, QWidget
 
 from src.common.widgets.detail_card import DetailCard
+from src.common.widgets.form_labels import center_form_labels
 from src.common.widgets.nullable_numeric_field import create_nullable_float_field, create_nullable_int_field, nullable_field_value, set_nullable_field_value
 from src.db.db_mapping_tracks import TRACK_FIELDS
 from src.foundation.logger_config import logger
@@ -291,6 +292,9 @@ class FieldFormTab(_BaseTab):
             row = self._make_row_field(field_name, cfg)
             if row is not None:
                 form_for(cfg).addRow(*row)
+
+        for _card, form in cards.values():
+            center_form_labels(form)
 
         # Editable cards first, read-only details after them.
         ordered = sorted(cards.items(), key=lambda kv: kv[0] == "__readonly__")

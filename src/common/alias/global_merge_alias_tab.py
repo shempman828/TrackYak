@@ -23,6 +23,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from src.common.widgets.cell_widget_delegate import use_full_cell_widgets
 from src.common.widgets.entity_completer_edit import build_entity_search_widget
+from src.common.widgets.form_labels import center_form_labels
 from src.core.status_widget import show_status_message
 from src.foundation.logger_config import logger
 
@@ -52,6 +53,7 @@ class _MergeAliasEditDialog(QDialog):
             self.target_edit.setText(self._initial_target_text)
         form.addRow(f"Resolves To ({model_name}):", self.target_edit)
 
+        center_form_labels(form)
         layout.addLayout(form)
 
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)

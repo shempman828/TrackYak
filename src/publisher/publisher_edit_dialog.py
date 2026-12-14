@@ -27,6 +27,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from src.common.alias.entity_alias_tab import EntityAliasesTab
 from src.common.widgets.entity_completer_context import artist_context_map, place_context_map, publisher_context_map
 from src.common.widgets.entity_completer_edit import EntityCompleterEdit, find_or_create_by_name
+from src.common.widgets.form_labels import center_form_labels
 from src.foundation.logger_config import logger
 from src.place.place_association_types import fetch_association_types, find_or_create_association_type
 from src.publisher.publisher_hierarchy import get_descendant_publisher_ids
@@ -236,6 +237,7 @@ class PublisherEditDialog(QDialog):
         self.mbid_input.setPlaceholderText("MusicBrainz label ID")
         facts_form.addRow("MBID:", self.mbid_input)
 
+        center_form_labels(facts_form)
         infobox_layout.addLayout(facts_form)
 
         review_rule = QFrame()

@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
 from src.artist.artist_image_manager import move_to_artist_images_dir
 from src.artist.edit.artist_edit_types import ArtistTypesWidget
 from src.common.edit_dirty import value_changed
+from src.common.widgets.form_labels import center_form_labels
 from src.common.widgets.optional_int_edit import OptionalIntEdit
 from src.foundation.logger_config import logger
 from src.image.pixmap_with_fallback import load_pixmap_with_fallback
@@ -114,9 +115,7 @@ class BasicTab(QWidget):
         form.addRow("Sort Name:", self.sort_name_edit)
 
         self.disambiguation_edit = QLineEdit()
-        self.disambiguation_edit.setPlaceholderText(
-            "e.g. film composer — distinguishes from other artists with this name"
-        )
+        self.disambiguation_edit.setPlaceholderText("e.g. film composer — distinguishes from other artists with this name")
         form.addRow("Disambiguation:", self.disambiguation_edit)
 
         self.isgroup_check = SegmentedToggle("Person", "Group")
@@ -128,6 +127,7 @@ class BasicTab(QWidget):
         self.gender_combo.addItems(GENDERS)
         self._gender_label = QLabel("Gender:")
         form.addRow(self._gender_label, self.gender_combo)
+        center_form_labels(form)
 
         return grp
 
@@ -154,17 +154,11 @@ class BasicTab(QWidget):
         self.begin_day_edit = OptionalIntEdit("DD", min_value=1, max_value=31)
         self.begin_day_edit.setToolTip("Day (1-31)")
         self.begin_date_label = QLabel("Born / Founded:")
-        form.addRow(
-            self.begin_date_label,
-            self._build_date_row(self.begin_year_edit, self.begin_month_edit, self.begin_day_edit),
-        )
+        form.addRow(self.begin_date_label, self._build_date_row(self.begin_year_edit, self.begin_month_edit, self.begin_day_edit))
 
         # Active status toggle
         self.is_active_check = QCheckBox("Alive / Active")
-        self.is_active_check.setToolTip(
-            "Check this if the artist is still active. "
-            "Unchecking enables the end date fields below."
-        )
+        self.is_active_check.setToolTip("Check this if the artist is still active. Unchecking enables the end date fields below.")
         self.is_active_check.toggled.connect(self._on_active_toggled)
         form.addRow("Status:", self.is_active_check)
 
@@ -176,9 +170,7 @@ class BasicTab(QWidget):
         self.end_day_edit = OptionalIntEdit("DD", min_value=1, max_value=31)
         self.end_day_edit.setToolTip("Day (1-31)")
         self.end_date_label = QLabel("Died / Disbanded:")
-        self.end_date_row = self._build_date_row(
-            self.end_year_edit, self.end_month_edit, self.end_day_edit
-        )
+        self.end_date_row = self._build_date_row(self.end_year_edit, self.end_month_edit, self.end_day_edit)
         form.addRow(self.end_date_label, self.end_date_row)
 
         # Read-only computed stats: age, career span, track count
@@ -196,6 +188,7 @@ class BasicTab(QWidget):
         stats_row.addWidget(self.track_count_label)
         stats_row.addStretch()
         form.addRow("Stats:", stats_row)
+        center_form_labels(form)
 
         return grp
 
@@ -212,9 +205,7 @@ class BasicTab(QWidget):
         grid.setHorizontalSpacing(6)
         grid.setVerticalSpacing(2)
 
-        for col, (caption, edit) in enumerate(
-            (("Year", year_edit), ("Month", month_edit), ("Day", day_edit))
-        ):
+        for col, (caption, edit) in enumerate((("Year", year_edit), ("Month", month_edit), ("Day", day_edit))):
             caption_label = QLabel(caption)
             caption_label.setObjectName("DateFieldCaption")
             grid.addWidget(caption_label, 0, col, Qt.AlignHCenter)
@@ -315,9 +306,7 @@ class BasicTab(QWidget):
         self.career_span_label.setText(f"Career: {career_span}" if career_span else "Career: —")
 
         track_count = getattr(artist, "track_count", None)
-        self.track_count_label.setText(
-            f"Tracks: {track_count}" if track_count is not None else "Tracks: —"
-        )
+        self.track_count_label.setText(f"Tracks: {track_count}" if track_count is not None else "Tracks: —")
 
         # Wikipedia link is read-only here: display if present, otherwise
         # hide the section entirely. Nothing in this tab ever writes it.
@@ -347,11 +336,7 @@ class BasicTab(QWidget):
             "end_day": self.end_day_edit.get_value_or_none(),
             "profile_pic_path": self._pic_path or None,
         }
-        return {
-            field: new
-            for field, new in candidates.items()
-            if value_changed(getattr(self.artist, field, None), new)
-        }
+        return {field: new for field, new in candidates.items() if value_changed(getattr(self.artist, field, None), new)}
 
     def set_if_empty(self, values: dict):
         """Fill fields from a MusicBrainz enrichment dict, but only where
@@ -370,11 +355,7 @@ class BasicTab(QWidget):
         if "disambiguation" in values and not self.disambiguation_edit.text().strip():
             self.disambiguation_edit.setText(values["disambiguation"])
 
-        if (
-            "isgroup" in values
-            and getattr(self.artist, "isgroup", None) is None
-            and not self.isgroup_check.isChecked()
-        ):
+        if "isgroup" in values and getattr(self.artist, "isgroup", None) is None and not self.isgroup_check.isChecked():
             self.isgroup_check.setChecked(bool(values["isgroup"]))
             self._on_isgroup_changed(bool(values["isgroup"]))
 
@@ -396,10 +377,7 @@ class BasicTab(QWidget):
 
         # An end date implies the artist isn't active -- surface the end
         # date fields the same way toggling "Alive/Active" off would.
-        if (
-            any(k in values for k in ("end_year", "end_month", "end_day"))
-            and self.end_year_edit.get_value_or_none() is not None
-        ):
+        if any(k in values for k in ("end_year", "end_month", "end_day")) and self.end_year_edit.get_value_or_none() is not None:
             self.is_active_check.setChecked(False)
 
     # ── Internal slots ─────────────────────────────────────────────────────
@@ -438,18 +416,11 @@ class BasicTab(QWidget):
         if not start_dir or not Path(start_dir).is_dir():
             start_dir = ""
 
-        path, _ = QFileDialog.getOpenFileName(
-            self,
-            "Select Profile Picture",
-            start_dir,
-            "Images (*.png *.jpg *.jpeg *.webp *.bmp *.gif)",
-        )
+        path, _ = QFileDialog.getOpenFileName(self, "Select Profile Picture", start_dir, "Images (*.png *.jpg *.jpeg *.webp *.bmp *.gif)")
         if path:
             logger.debug(f"Profile picture selected for artist editor: {path}")
             self._settings.setValue(_SETTINGS_LAST_PIC_DIR, str(Path(path).parent))
-            managed_path = move_to_artist_images_dir(
-                self.artist.artist_id, self.artist.artist_name, path
-            )
+            managed_path = move_to_artist_images_dir(self.artist.artist_id, self.artist.artist_name, path)
             self._set_pic_path(managed_path)
 
     def _clear_pic(self):

@@ -2,6 +2,7 @@
 
 from PySide6.QtWidgets import QComboBox, QDialog, QDialogButtonBox, QFormLayout, QLabel
 
+from src.common.widgets.form_labels import center_form_labels
 from src.foundation.logger_config import logger
 
 
@@ -25,6 +26,7 @@ class CreditedAsDialog(QDialog):
                 selected_index = index
         self._combo.setCurrentIndex(selected_index)
         layout.addRow(QLabel("Credited as:"), self._combo)
+        center_form_labels(layout)
 
         button_box = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
         button_box.accepted.connect(self.accept)

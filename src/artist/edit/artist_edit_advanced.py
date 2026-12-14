@@ -2,17 +2,10 @@
 # Tab: Advanced
 # ══════════════════════════════════════════════════════════════════════════════
 
-from PySide6.QtWidgets import (
-    QCheckBox,
-    QFormLayout,
-    QHBoxLayout,
-    QLabel,
-    QLineEdit,
-    QPushButton,
-    QWidget,
-)
+from PySide6.QtWidgets import QCheckBox, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QWidget
 
 from src.common.edit_dirty import value_changed
+from src.common.widgets.form_labels import center_form_labels
 
 
 class AdvancedTab(QWidget):
@@ -54,6 +47,7 @@ class AdvancedTab(QWidget):
         self.artist_id_label = QLabel()
         self.artist_id_label.setProperty("textRole", "muted")
         form.addRow("Artist ID (read-only):", self.artist_id_label)
+        center_form_labels(form)
 
     def is_import_mode(self) -> bool:
         """True once an MBID is present -- the lookup button switches from
@@ -76,9 +70,7 @@ class AdvancedTab(QWidget):
         else:
             self.lookup_button.setText("🔍 Search MusicBrainz")
             self.lookup_button.setToolTip(
-                "Search MusicBrainz by artist name and fill in blank fields "
-                "(MBID, links, dates, gender) from the selected match. Never "
-                "overwrites fields you've already filled in."
+                "Search MusicBrainz by artist name and fill in blank fields (MBID, links, dates, gender) from the selected match. Never overwrites fields you've already filled in."
             )
 
     def load(self, artist):
@@ -98,11 +90,7 @@ class AdvancedTab(QWidget):
             "first_pass": 1 if self.first_pass_check.isChecked() else 0,
             "second_pass": 1 if self.second_pass_check.isChecked() else 0,
         }
-        return {
-            field: new
-            for field, new in candidates.items()
-            if value_changed(getattr(self.artist, field, None), new)
-        }
+        return {field: new for field, new in candidates.items() if value_changed(getattr(self.artist, field, None), new)}
 
     def set_if_empty(self, values: dict):
         """Fill MBID/link fields from a MusicBrainz enrichment dict, but only

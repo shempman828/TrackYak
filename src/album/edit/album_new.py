@@ -2,6 +2,7 @@
 
 from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QFormLayout, QLabel, QLineEdit, QMessageBox, QSpinBox, QVBoxLayout
 
+from src.common.widgets.form_labels import center_form_labels
 from src.foundation.logger_config import logger
 
 
@@ -45,9 +46,7 @@ class NewAlbumDialog(QDialog):
         self.compilation_check = QCheckBox("This is a compilation")
         form.addRow("", self.compilation_check)
 
-        for row in range(2):  # center each label on its taller field
-            label = form.itemAt(row, QFormLayout.LabelRole).widget()
-            label.setMinimumHeight(form.itemAt(row, QFormLayout.FieldRole).widget().sizeHint().height())
+        center_form_labels(form)
         layout.addLayout(form)
 
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)

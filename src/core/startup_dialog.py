@@ -5,6 +5,7 @@ from pathlib import Path
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QFileDialog, QFormLayout, QFrame, QHBoxLayout, QLabel, QMessageBox, QPushButton, QTextBrowser, QVBoxLayout
 
+from src.common.widgets.form_labels import center_form_labels
 from src.foundation.asset_paths import BASE_DIR, icon
 from src.foundation.config_setup import Config
 from src.foundation.logger_config import logger
@@ -55,6 +56,7 @@ class StartupDialog(QDialog):
         dir_row.addWidget(browse_btn)
 
         dir_layout.addRow("Select main music directory:", dir_row)
+        center_form_labels(dir_layout)
         layout.addWidget(dir_frame)
 
         # Theme selection -- shows stems, same as General Settings
@@ -75,6 +77,7 @@ class StartupDialog(QDialog):
             self.theme_combo.setEnabled(False)
 
         theme_layout.addRow("Preferred theme:", self.theme_combo)
+        center_form_labels(theme_layout)
         layout.addWidget(theme_frame)
 
         # License agreement

@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
 from sqlalchemy.exc import SQLAlchemyError
 
 from src.common.widgets.cell_widget_delegate import use_full_cell_widgets
+from src.common.widgets.form_labels import center_form_labels
 from src.core.status_widget import show_status_message
 from src.foundation.logger_config import logger
 
@@ -72,6 +73,7 @@ class EntityAliasEditDialog(QDialog):
                 self.extra_edit.setCompleter(completer)
             form.addRow(f"{extra_field_label}:", self.extra_edit)
 
+        center_form_labels(form)
         layout.addLayout(form)
 
         if extra_field_label and extra_hint:

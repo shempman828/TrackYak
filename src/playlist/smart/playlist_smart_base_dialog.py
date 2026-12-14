@@ -3,6 +3,7 @@
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QFormLayout, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QScrollArea, QTextEdit, QVBoxLayout, QWidget
 
+from src.common.widgets.form_labels import center_form_labels
 from src.foundation.logger_config import logger
 from src.playlist.smart.playlist_smart_criteria_widget import NO_VALUE_OPERATORS, CriteriaWidget
 
@@ -52,6 +53,7 @@ class BaseSmartPlaylistDialog(QDialog):
         # --- Auto-refresh toggle ---
         self.auto_refresh_check = QCheckBox("Refresh automatically when the app starts")
         form_layout.addRow("", self.auto_refresh_check)
+        center_form_labels(form_layout)
         layout.addLayout(form_layout)
 
         # --- Criteria section ---

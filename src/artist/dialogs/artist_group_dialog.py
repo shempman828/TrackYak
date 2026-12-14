@@ -1,21 +1,10 @@
 from typing import Any
 
-from PySide6.QtWidgets import (
-    QCheckBox,
-    QComboBox,
-    QDialog,
-    QFormLayout,
-    QHBoxLayout,
-    QLineEdit,
-    QMessageBox,
-    QPushButton,
-    QTabWidget,
-    QVBoxLayout,
-    QWidget,
-)
+from PySide6.QtWidgets import QCheckBox, QComboBox, QDialog, QFormLayout, QHBoxLayout, QLineEdit, QMessageBox, QPushButton, QTabWidget, QVBoxLayout, QWidget
 from sqlalchemy.exc import SQLAlchemyError
 
 from src.artist.artist_sort import artist_sort_key
+from src.common.widgets.form_labels import center_form_labels
 from src.common.widgets.optional_int_edit import OptionalIntEdit
 from src.foundation.logger_config import logger
 
@@ -71,6 +60,7 @@ class AddMemberDialog(QDialog):
         layout.addRow("Start Year", self.start_year)
         layout.addRow("End Year", self.end_year)
         layout.addRow("", self.current_checkbox)
+        center_form_labels(layout)
 
         # Buttons
         buttons = QHBoxLayout()
@@ -115,16 +105,8 @@ class AddMemberDialog(QDialog):
 
             new_membership = self.controller.add.add_entity("GroupMembership", **membership_data)
             if new_membership is None:
-                logger.warning(
-                    f"Could not add member {artist_id} to group "
-                    f"{self.group.artist_name}: already a member, or the add failed"
-                )
-                QMessageBox.warning(
-                    self,
-                    "Could Not Add Member",
-                    "This artist is already a member of the group, or the "
-                    "membership could not be saved.",
-                )
+                logger.warning(f"Could not add member {artist_id} to group {self.group.artist_name}: already a member, or the add failed")
+                QMessageBox.warning(self, "Could Not Add Member", "This artist is already a member of the group, or the membership could not be saved.")
                 return
 
             self.accept()
@@ -158,6 +140,7 @@ class AddGroupDialog(QDialog):
         self.name_edit = QLineEdit()
         self.name_edit.setPlaceholderText("e.g. Sonic Youth")
         new_layout.addRow("Group Name", self.name_edit)
+        center_form_labels(new_layout)
         self.tab_widget.addTab(new_group_tab, "Create New Group")
 
         # Tab 2: Convert Existing Artist
@@ -166,6 +149,7 @@ class AddGroupDialog(QDialog):
         self.artist_combo = QComboBox()
         self._load_artists()
         convert_layout.addRow("Artist", self.artist_combo)
+        center_form_labels(convert_layout)
         self.tab_widget.addTab(convert_tab, "Convert Existing Artist")
 
         # Same label width on both tabs, so the field does not move when the tab changes.

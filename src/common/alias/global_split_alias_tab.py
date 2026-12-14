@@ -22,6 +22,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from src.common.widgets.cell_widget_delegate import use_full_cell_widgets
 from src.common.widgets.entity_completer_edit import build_entity_search_widget, find_or_create_by_name, get_cached_entities, register_cached_entity
+from src.common.widgets.form_labels import center_form_labels
 from src.core.status_widget import show_status_message
 from src.foundation.logger_config import logger
 
@@ -46,6 +47,7 @@ class _SplitAliasEditDialog(QDialog):
         self.targets_edit.setText(";".join(target_names))
         form.addRow("Splits Into:", self.targets_edit)
 
+        center_form_labels(form)
         layout.addLayout(form)
         hint = QLabel("<small><i>Separate 2+ names with a semicolon.</i></small>")
         layout.addWidget(hint)

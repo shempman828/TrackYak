@@ -1,18 +1,7 @@
-from PySide6.QtWidgets import (
-    QCheckBox,
-    QDialog,
-    QDialogButtonBox,
-    QFormLayout,
-    QGroupBox,
-    QHBoxLayout,
-    QLineEdit,
-    QTabWidget,
-    QTextEdit,
-    QVBoxLayout,
-    QWidget,
-)
+from PySide6.QtWidgets import QCheckBox, QDialog, QDialogButtonBox, QFormLayout, QGroupBox, QHBoxLayout, QLineEdit, QTabWidget, QTextEdit, QVBoxLayout, QWidget
 from sqlalchemy.exc import SQLAlchemyError
 
+from src.common.widgets.form_labels import center_form_labels
 from src.foundation.logger_config import logger
 from src.mood.mood_track_view_context import add_remove_from_mood_action
 from src.track.view.base_track_view import BaseTrackView  # Import the BaseTrackView
@@ -94,6 +83,7 @@ class MoodDialog(QDialog):
         self.mood_description_edit = QTextEdit()
         self.mood_description_edit.setPlaceholderText("Enter mood description")
         form_layout.addRow("Description:", self.mood_description_edit)
+        center_form_labels(form_layout)
         return form_group
 
     def _update_ok_enabled(self):
@@ -126,33 +116,22 @@ class MoodDialog(QDialog):
                     tracks = []
                     seen_track_ids = set()
                     for mood_id in all_mood_ids:
-                        associations = self.controller.get.get_all_entities(
-                            "MoodTrackAssociation", mood_id=mood_id
-                        )
+                        associations = self.controller.get.get_all_entities("MoodTrackAssociation", mood_id=mood_id)
                         for association in associations:
-                            if hasattr(association, "track"):
-                                track = association.track
-                            else:
-                                track = self.controller.get.get_entity_object(
-                                    "Track", track_id=association.track_id
-                                )
+                            track = association.track if hasattr(association, "track") else self.controller.get.get_entity_object("Track", track_id=association.track_id)
                             if track is None or track.track_id in seen_track_ids:
                                 continue
                             seen_track_ids.add(track.track_id)
                             tracks.append(track)
             else:
                 # Just get tracks for this specific mood
-                associations = self.controller.get.get_all_entities(
-                    "MoodTrackAssociation", mood_id=self.mood_id
-                )
+                associations = self.controller.get.get_all_entities("MoodTrackAssociation", mood_id=self.mood_id)
                 tracks = []
                 for association in associations:
                     if hasattr(association, "track"):
                         tracks.append(association.track)
                     else:
-                        track = self.controller.get.get_entity_object(
-                            "Track", track_id=association.track_id
-                        )
+                        track = self.controller.get.get_entity_object("Track", track_id=association.track_id)
                         if track:
                             tracks.append(track)
 
@@ -195,10 +174,7 @@ class MoodDialog(QDialog):
 
     def get_mood_data(self):
         """Return the mood data from the form"""
-        return {
-            "mood_name": self.mood_name_edit.text().strip(),
-            "mood_description": self.mood_description_edit.toPlainText().strip(),
-        }
+        return {"mood_name": self.mood_name_edit.text().strip(), "mood_description": self.mood_description_edit.toPlainText().strip()}
 
     def enhance_track_view_context_menu(self):
         """Add remove from mood option to the track view's context menu."""
@@ -222,8 +198,7 @@ class MoodDialog(QDialog):
         reply = QMessageBox.question(
             self,
             "Remove Tracks",
-            f"Remove {len(selected_tracks)} track(s) from this mood?\n\n"
-            "Note: In recursive mode, tracks will only be removed from this specific mood.",
+            f"Remove {len(selected_tracks)} track(s) from this mood?\n\nNote: In recursive mode, tracks will only be removed from this specific mood.",
             QMessageBox.Yes | QMessageBox.No,
             QMessageBox.No,
         )
@@ -238,12 +213,8 @@ class MoodDialog(QDialog):
             for track in selected_tracks:
                 # MoodTrackAssociation has a composite primary key (mood_id,
                 # track_id), not a surrogate id -- delete by that key directly.
-                associations = self.controller.get.get_entity_links(
-                    "MoodTrackAssociation", mood_id=self.mood_id, track_id=track.track_id
-                )
-                if associations and self.controller.delete.delete_entity(
-                    "MoodTrackAssociation", mood_id=self.mood_id, track_id=track.track_id
-                ):
+                associations = self.controller.get.get_entity_links("MoodTrackAssociation", mood_id=self.mood_id, track_id=track.track_id)
+                if associations and self.controller.delete.delete_entity("MoodTrackAssociation", mood_id=self.mood_id, track_id=track.track_id):
                     success_count += 1
                 else:
                     failed_tracks.append(track.track_name)
@@ -253,11 +224,7 @@ class MoodDialog(QDialog):
                 pass
             elif success_count > 0:
                 QMessageBox.warning(
-                    self,
-                    "Partial Success",
-                    f"Removed {success_count} of {len(selected_tracks)} track(s).\n"
-                    f"Failed to remove: {', '.join(failed_tracks[:5])}"
-                    f"{'...' if len(failed_tracks) > 5 else ''}",
+                    self, "Partial Success", f"Removed {success_count} of {len(selected_tracks)} track(s).\nFailed to remove: {', '.join(failed_tracks[:5])}{'...' if len(failed_tracks) > 5 else ''}"
                 )
             else:
                 QMessageBox.warning(self, "Failed", "Could not remove any tracks from the mood.")

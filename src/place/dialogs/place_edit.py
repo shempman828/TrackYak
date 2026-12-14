@@ -28,6 +28,7 @@ from src.common.cancellable_worker import CancellableWorker
 from src.common.widgets.detail_card import DetailCard
 from src.common.widgets.entity_completer_context import place_context_map
 from src.common.widgets.entity_completer_edit import EntityCompleterEdit
+from src.common.widgets.form_labels import center_form_labels
 from src.foundation.logger_config import logger
 from src.place.place_hierarchy import would_create_cycle
 
@@ -204,6 +205,7 @@ class PlaceEditDialog(QDialog):
         identity_form.addRow("Type", self.type_edit)
         identity_form.addRow("Parent", self.parent_edit)
         identity_form.addRow("", self.parent_error)
+        center_form_labels(identity_form)
         identity.body.addLayout(identity_form)
         layout.addWidget(identity)
 
@@ -235,6 +237,7 @@ class PlaceEditDialog(QDialog):
         coords_row.addWidget(self.lon_edit)
         location_form.addRow("Coordinates", coords_row)
         location_form.addRow("", self.coords_error)
+        center_form_labels(location_form)
         location.body.addLayout(location_form)
         layout.addWidget(location)
 
@@ -244,6 +247,7 @@ class PlaceEditDialog(QDialog):
         notes_form.addRow("Description", self.desc_edit)
         if not self.is_multi:
             notes_form.addRow("MBID", self.mbid_edit)
+        center_form_labels(notes_form)
         notes.body.addLayout(notes_form)
         layout.addWidget(notes)
         layout.addStretch(1)

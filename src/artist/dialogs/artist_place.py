@@ -1,19 +1,8 @@
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (
-    QComboBox,
-    QCompleter,
-    QDialog,
-    QFormLayout,
-    QHBoxLayout,
-    QLabel,
-    QListWidget,
-    QListWidgetItem,
-    QMessageBox,
-    QPushButton,
-    QVBoxLayout,
-)
+from PySide6.QtWidgets import QComboBox, QCompleter, QDialog, QFormLayout, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QMessageBox, QPushButton, QVBoxLayout
 from sqlalchemy.exc import SQLAlchemyError
 
+from src.common.widgets.form_labels import center_form_labels
 from src.foundation.logger_config import logger
 from src.place.place_association_types import fetch_association_types
 
@@ -62,6 +51,7 @@ class PlaceSelectionDialog(QDialog):
         form = QFormLayout()
         form.setContentsMargins(0, 8, 0, 0)
         form.addRow("Association type", self.type_combo)
+        center_form_labels(form)
         layout.addLayout(form)
 
         buttons = QHBoxLayout()
