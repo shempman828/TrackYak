@@ -255,3 +255,35 @@ def test_change_cancelled_leaves_queue_and_decisions_untouched(qapp, session, co
         assert len(store.load_queue()) == 1
     finally:
         dlg.deleteLater()
+
+
+def test_header_click_sorts_rows_and_keeps_cells_together(qapp, controller):
+    entries = [{"track_id": i, "place_name": "Bath", "place_id": 10} for i in range(10)]
+    entries += [{"track_id": 100 + i, "place_name": "Paris", "place_id": 20} for i in range(2)]
+    entries += [{"track_id": 200, "place_name": "Austin", "place_id": 30}]
+    store.enqueue(entries)
+
+    dlg = PlaceSongAboutReviewDialog(controller)
+    try:
+        table = dlg._table
+        assert table.isSortingEnabled()
+
+        def rows():
+            return [(table.item(r, 0).text(), table.item(r, 2).text()) for r in range(table.rowCount())]
+
+        table.sortByColumn(2, dialog_module.Qt.DescendingOrder)
+        assert rows() == [("Bath", "10"), ("Paris", "2"), ("Austin", "1")]
+
+        # A refresh (after a decision) keeps the user's chosen sort and row integrity.
+        dlg.refresh()
+        assert rows() == [("Bath", "10"), ("Paris", "2"), ("Austin", "1")]
+
+        table.sortByColumn(0, dialog_module.Qt.AscendingOrder)
+        assert rows() == [("Austin", "1"), ("Bath", "10"), ("Paris", "2")]
+
+        # The action buttons move with their row: Reject on row 1 rejects "Bath".
+        reject_btn = next(b for b in table.cellWidget(1, 3).findChildren(dialog_module.QPushButton) if b.text() == "Reject")
+        reject_btn.click()
+        assert [name for name, _ in rows()] == ["Austin", "Paris"]
+    finally:
+        dlg.deleteLater()

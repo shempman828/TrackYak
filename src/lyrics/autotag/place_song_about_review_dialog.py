@@ -13,6 +13,7 @@ resolves automatically -- without asking again -- on every later detection.
 
 from collections import defaultdict
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QDialog, QDialogButtonBox, QHBoxLayout, QHeaderView, QLabel, QMessageBox, QPushButton, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -106,6 +107,8 @@ class PlaceSongAboutReviewDialog(QDialog):
         header.setSectionResizeMode(QHeaderView.ResizeToContents)
         header.setSectionResizeMode(1, QHeaderView.Stretch)
         self._table.verticalHeader().setDefaultSectionSize(42)
+        self._table.setSortingEnabled(True)
+        self._table.sortByColumn(0, Qt.AscendingOrder)
         layout.addWidget(self._table)
 
         button_box = QDialogButtonBox(QDialogButtonBox.Close)
@@ -136,9 +139,14 @@ class PlaceSongAboutReviewDialog(QDialog):
         # user's place so each decision doesn't jump them back to row one.
         scroll_bar = self._table.verticalScrollBar()
         scroll_pos = scroll_bar.value()
+        # Sorting stays off while rows are inserted: with it on, each setItem
+        # re-sorts and moves the half-filled row, so later cells land on the
+        # wrong row. Turning it back on re-applies the user's header sort.
+        self._table.setSortingEnabled(False)
         self._table.setRowCount(0)
         for place_name in sorted(grouped.keys(), key=str.lower):
             self._add_row(place_name, grouped[place_name], places_by_name)
+        self._table.setSortingEnabled(True)
         scroll_bar.setValue(scroll_pos)
 
         count = len(grouped)
@@ -149,7 +157,10 @@ class PlaceSongAboutReviewDialog(QDialog):
         self._table.insertRow(row)
         self._table.setItem(row, 0, QTableWidgetItem(place_name))
         self._table.setItem(row, 1, self._build_match_item(place_name, entries, places_by_name))
-        self._table.setItem(row, 2, QTableWidgetItem(str(len(entries))))
+        # An int in the display role sorts numerically ("10" after "2").
+        count_item = QTableWidgetItem()
+        count_item.setData(Qt.DisplayRole, len(entries))
+        self._table.setItem(row, 2, count_item)
         cell = self._build_action_cell(place_name)
         self._table.setCellWidget(row, 3, cell)
 

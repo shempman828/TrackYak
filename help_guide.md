@@ -1184,7 +1184,8 @@ Genres & Moods, Places & Credits, Audio Profile, and Lyrics.
   shows which specific place (with its state/country, when known) the name
   resolved to, and warns — with a live count — when more than one place in
   your library shares that name, so you can tell whether Change is needed
-  before approving.
+  before approving. Click a column header to sort by place, match, or track
+  count; the sort stays in place after each decision.
 - **Artwork Conflicts…** — scans every album for tracks that disagree on
   their embedded cover art: some carrying a different picture than the
   others, or having none where the rest have one. Album art displayed
