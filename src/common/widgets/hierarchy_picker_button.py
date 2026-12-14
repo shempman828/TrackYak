@@ -2,14 +2,20 @@
 
 from PySide6.QtCore import Signal
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import QMenu, QSizePolicy, QToolButton, QWidgetAction
+from PySide6.QtWidgets import QMenu, QSizePolicy, QWidgetAction
 
 from src.common.widgets.entity_completer_edit import EntityCompleterEdit
 from src.common.widgets.entity_submenu import populate_entity_submenu
+from src.common.widgets.menu_field_button import MenuFieldButton
+from src.common.widgets.qt_text import esc_amp
 
 
-class HierarchyPickerButton(QToolButton):
-    """Button that opens a searchable, hierarchy-nested single-select popup."""
+class HierarchyPickerButton(MenuFieldButton):
+    """Button that opens a searchable, hierarchy-nested single-select popup.
+
+    A MenuFieldButton (QPushButton), not a QToolButton: only QPushButton honors
+    the QSS `text-align: left` that lines its text up with the other form fields.
+    """
 
     selection_changed = Signal()
 
@@ -23,7 +29,8 @@ class HierarchyPickerButton(QToolButton):
         self._entities: list = []
         self._selected_id = None
 
-        self.setPopupMode(QToolButton.InstantPopup)
+        # A QPushButton in a dialog is auto-default: Enter would open this popup, not accept the dialog.
+        self.setAutoDefault(False)
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)  # fill the form row like a combo box
         self._menu = QMenu(self)
         self.setMenu(self._menu)
@@ -104,6 +111,7 @@ class HierarchyPickerButton(QToolButton):
             return
         for e in self._entities:
             if getattr(e, self._id_attr) == self._selected_id:
-                self.setText(getattr(e, self._name_attr))
+                # Button text treats '&' as a mnemonic ("R&B" would show as "RB").
+                self.setText(esc_amp(getattr(e, self._name_attr)))
                 return
         self.setText(self._none_label)

@@ -3,6 +3,7 @@
 from PySide6.QtCore import QDate, QDateTime, Qt, Signal
 from PySide6.QtWidgets import QComboBox, QDateEdit, QDateTimeEdit, QDoubleSpinBox, QHBoxLayout, QLabel, QLineEdit, QMenu, QPushButton, QSizePolicy, QSpinBox, QWidget
 
+from src.common.widgets.menu_field_button import MenuFieldButton
 from src.foundation.logger_config import logger
 from src.playlist.smart.playlist_smart_criteria_fields import CRITERIA_FIELDS, OPERATORS_BY_GROUP
 
@@ -161,7 +162,7 @@ class CriteriaWidget(QWidget):
         # Field selector — a combo-like button whose popup menu groups fields
         # into a submenu per category, so picking a field is a two-click
         # "category -> field" drill-down instead of scrolling one long list.
-        self.field_button = QPushButton()
+        self.field_button = MenuFieldButton()
         self.field_button.setObjectName("CriteriaFieldButton")
         self.field_button.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self._field_name = None

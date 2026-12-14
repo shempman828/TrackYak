@@ -197,3 +197,48 @@ def test_selection_survives_set_options_when_still_present_and_resets_when_not(q
     button.set_options([jazz])
     assert button.selected_id() is None
     assert button.text() == "(No parent)"
+
+
+def test_button_text_is_left_aligned_like_a_combo_field_and_does_not_steal_enter(qapp):
+    from pathlib import Path
+
+    from PySide6.QtGui import QColor
+    from PySide6.QtWidgets import QPushButton
+
+    from src.foundation.asset_paths import resolve_theme_assets
+
+    session = _session()
+    button = _button(session)
+    # Only QPushButton honors the QSS `text-align: left` (QToolButton always centers).
+    assert isinstance(button, QPushButton)
+    assert not button.autoDefault()
+
+    previous = qapp.styleSheet()
+    qapp.setStyleSheet(resolve_theme_assets((Path(__file__).resolve().parents[2] / "themes" / "dark_mode.qss").read_text(encoding="utf-8")))
+    try:
+        button.resize(400, button.sizeHint().height())
+        image = button.grab().toImage()
+        background = QColor("#11121a")
+        text_columns = [
+            x
+            for x in range(image.width())
+            for y in range(4, image.height() - 4)
+            if (lambda c: abs(c.red() - background.red()) + abs(c.green() - background.green()) + abs(c.blue() - background.blue()) > 120)(image.pixelColor(x, y))
+        ]
+        # The label starts after the QSS left padding (10px + 1px border): not at the border, not centered.
+        assert text_columns and 8 <= min(text_columns) <= 20
+    finally:
+        qapp.setStyleSheet(previous)
+
+
+def test_ampersand_in_a_name_is_not_eaten_as_a_mnemonic(qapp):
+    session = _session()
+    rnb = Genre(genre_name="R&B")
+    session.add(rnb)
+    session.commit()
+
+    button = _button(session)
+    button.set_options([rnb])
+    button.set_selected_id(rnb.genre_id)
+
+    assert button.text() == "R&&B"  # shown as "R&B"

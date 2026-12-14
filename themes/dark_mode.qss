@@ -565,12 +565,24 @@ QComboBox {
     min-width: 80px;
 }
 
-/* Hierarchy picker (a QToolButton with a popup) looks like the combo-box field it replaces. */
+/* Hierarchy picker (a QPushButton with a menu) looks like the combo-box field it replaces. */
 HierarchyPickerButton {
     background-color: #11121a;
     border: 1px solid #2a2c3e;
     border-bottom: 2px solid rgba(133, 153, 234, 0.4);
-    padding: 5px 10px;
+    border-radius: 6px;
+    padding: 5px 28px 5px 10px;
+    font-weight: normal;
+    text-align: left;
+}
+
+HierarchyPickerButton::menu-indicator {
+    image: url(ASSETS_DIR_PLACEHOLDER/tree_branch_open.svg);
+    width: 10px;
+    height: 10px;
+    subcontrol-origin: padding;
+    subcontrol-position: right center;
+    right: 8px;
 }
 
 /* Multi-select filter (a QToolButton with a popup) looks like the combo boxes beside it. */
