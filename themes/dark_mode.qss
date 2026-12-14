@@ -432,11 +432,12 @@ QPushButton:disabled {
 }
 
 /* The default button (OK / Save of a dialog) is the one filled main action. */
+/* Pseudo-state button rules must not change font-weight, letter-spacing or
+   size: Qt sizes the button from its plain state, so wider text gets cut off. */
 QPushButton:default {
     background-color: #8599ea;
     color: #0b0c10;
     border-color: #8599ea;
-    font-weight: 600;
 }
 QPushButton:default:hover {
     background-color: #9badf5;
@@ -1140,8 +1141,9 @@ QMessageBox {
     color: #b8c0f0;
 }
 
+/* No min-width: Qt turns a QSS min-width into a fixed minimumWidth that the
+   layout shrinks to, below the text width, so long labels were cut off. */
 QMessageBox QPushButton {
-    min-width: 80px;
     padding: 6px 16px;
 }
 
@@ -1577,7 +1579,6 @@ QPushButton[danger="true"]:default {
     background-color: #EA8599;
     border-color: #EA8599;
     color: #0b0c10;
-    font-weight: 600;
 }
 
 QPushButton[danger="true"]:default:hover {
@@ -2305,7 +2306,6 @@ QPushButton[class="segToggleLeft"]:checked,
 QPushButton[class="segToggleRight"]:checked {
     background: palette(highlight);
     color: palette(highlighted-text);
-    font-weight: 600;
 }
 QPushButton[class="segToggleRight"] {
     border: 1px solid palette(mid);

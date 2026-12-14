@@ -21,7 +21,7 @@ def confirm_delete_with_file_option(
     btn_and_file = msg.addButton("Delete File(s) Too", QMessageBox.DestructiveRole)
     btn_cancel = msg.addButton("Cancel", QMessageBox.RejectRole)
     msg.setDefaultButton(btn_db_only)
-    msg.exec_()
+    msg.exec()
 
     clicked = msg.clickedButton()
     if clicked is None or clicked is btn_cancel:
