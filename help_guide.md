@@ -347,7 +347,9 @@ New Album, Add to Queue, Merge into another album, Delete, Delete Empty
 Albums, and Find Duplicate Albums. In the Find Duplicate Albums results, you
 can dismiss a pair that is not a true duplicate. YakTrack will not show that
 pair again. If a scan finds no pairs, or you dismiss all of them, the table
-shows "No duplicate albums found."
+shows "No duplicate albums found." The Match column color shows how strong the
+match is: green for a strong match (above 80%), blue for a possible match
+(above 60%), and pink for a weak match. Hover over the score to see its label.
 
 ## Artists
 

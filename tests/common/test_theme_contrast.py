@@ -53,3 +53,15 @@ def test_secondary_text_meets_aa_on_its_surfaces(selector, backgrounds):
     color = _rule_color(selector)
     for bg in backgrounds:
         assert _contrast(color, bg) >= _AA, f"{selector} {color} on {bg}: {_contrast(color, bg):.2f}:1"
+
+
+_SELECTED_TABLE_ROW = "#2e344e"  # rgba(133, 153, 234, 0.25) over the dialog surface
+
+
+@pytest.mark.parametrize("score", [0.95, 0.7, 0.3])
+def test_match_confidence_colors_meet_aa_on_table_surfaces(score):
+    from src.common.match_confidence import confidence_color
+
+    color = confidence_color(score).name()
+    for bg in (_BASE, _DIALOG, _DETAIL_CARD, _SELECTED_TABLE_ROW):
+        assert _contrast(color, bg) >= _AA, f"score {score} {color} on {bg}: {_contrast(color, bg):.2f}:1"

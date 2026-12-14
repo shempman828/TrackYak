@@ -23,6 +23,8 @@ from PySide6.QtWidgets import QLabel, QTableWidget
 from src.album import album_merge
 from src.album.album_merge import AlbumMergeList, _AlbumSnapshot, _DuplicateScanner, score_pair
 from src.common.dismissed_duplicates import dismiss_pair, load_dismissed_pairs
+from src.common.match_confidence import confidence_color, confidence_label
+from src.common.widgets.item_foreground_delegate import ItemForegroundDelegate
 
 
 def test_bucket_key_groups_edition_variant_with_original():
@@ -193,3 +195,17 @@ def test_empty_state_label_shows_only_after_a_scan_finds_no_pairs(qapp, tmp_path
     merge_list._albums_by_id = {1: album_a, 2: album_b}
     merge_list._on_scan_finished([(_AlbumSnapshot(1, "A", "X", 2000), _AlbumSnapshot(2, "A", "X", 2000), 0.95)])
     assert merge_list._empty_label.isHidden()
+
+
+def test_score_column_shows_theme_confidence_colors_through_the_qss(qapp, tmp_path, monkeypatch):
+    monkeypatch.setattr(album_merge, "DEFAULT_DISMISSED_DUPLICATES_PATH", tmp_path / "dismissed_duplicates.json")
+    merge_list = AlbumMergeList(controller=None)
+    # QSS `QTableWidget::item { color }` hides setForeground() unless this delegate paints the text.
+    assert isinstance(merge_list._table.itemDelegateForColumn(AlbumMergeList._COL_SCORE), ItemForegroundDelegate)
+
+    album = SimpleNamespace(album_id=1, album_name="A", album_artist_names="X", release_year=2000)
+    merge_list._populate_table([(album, album, 0.95), (album, album, 0.7), (album, album, 0.5)])
+    for row, score in enumerate((0.95, 0.7, 0.5)):
+        item = merge_list._table.item(row, AlbumMergeList._COL_SCORE)
+        assert item.foreground().color() == confidence_color(score)
+        assert item.toolTip() == confidence_label(score)

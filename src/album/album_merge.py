@@ -25,7 +25,9 @@ from sqlalchemy.exc import SQLAlchemyError
 from src.common.cancellable_worker import CancellableWorker
 from src.common.dialogs.base_merge_dialog import MergeDBDialog
 from src.common.dismissed_duplicates import DEFAULT_DISMISSED_DUPLICATES_PATH, dismiss_pair, load_dismissed_pairs, normalize_pair
+from src.common.match_confidence import confidence_color, confidence_label
 from src.common.widgets.cell_widget_delegate import use_full_cell_widgets
+from src.common.widgets.item_foreground_delegate import ItemForegroundDelegate
 from src.foundation.logger_config import logger
 
 # ---------------------------------------------------------------------------
@@ -349,6 +351,8 @@ class AlbumMergeList(QDialog):
         # --- Results table ---
         self._table = QTableWidget(0, 5)
         use_full_cell_widgets(self._table)
+        # dark_mode.qss sets `color` on QTableWidget::item, which hides setForeground() without this delegate.
+        self._table.setItemDelegateForColumn(self._COL_SCORE, ItemForegroundDelegate(self._table))
         self._table.setHorizontalHeaderLabels(["Merge?", "Album A", "Match", "Album B", ""])
         self._table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeToContents)
         self._table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Stretch)
@@ -494,10 +498,8 @@ class AlbumMergeList(QDialog):
             # Score
             score_item = QTableWidgetItem(f"{score:.0%}")
             score_item.setTextAlignment(Qt.AlignCenter)
-            if score >= 0.85:
-                score_item.setForeground(Qt.darkGreen)
-            elif score >= 0.70:
-                score_item.setForeground(Qt.darkBlue)
+            score_item.setForeground(confidence_color(score))
+            score_item.setToolTip(confidence_label(score))
             self._table.setItem(row, self._COL_SCORE, score_item)
 
             # Right album
