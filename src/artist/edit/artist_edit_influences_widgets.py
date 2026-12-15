@@ -234,14 +234,22 @@ class _AddInfluenceBar(QWidget):
 class _EditDescriptionDialog(QDialog):
     """Small modal for editing an existing influence relation's description."""
 
-    def __init__(self, description, parent=None):
+    def __init__(self, description, parent=None, influencer=None, influenced=None):
         super().__init__(parent)
         self.setWindowTitle("Edit Description")
 
         layout = QVBoxLayout(self)
-        title = QLabel("DESCRIPTION (OPTIONAL)")
-        title.setProperty("influenceSection", "true")
-        layout.addWidget(title)
+        layout.setSpacing(8)
+        header = QLabel(f"{influencer}  →  {influenced}" if influencer and influenced else "Edit Description")
+        font = header.font()
+        font.setPointSizeF(font.pointSizeF() * 1.2)
+        font.setBold(True)
+        header.setFont(font)
+        header.setWordWrap(True)
+        layout.addWidget(header)
+        caption = QLabel("Description (optional)")
+        caption.setProperty("textRole", "muted")
+        layout.addWidget(caption)
         self.desc_edit = QPlainTextEdit(description or "")
         self.desc_edit.setPlaceholderText("How did one artist influence the other?")
         self.desc_edit.setTabChangesFocus(True)
@@ -260,6 +268,7 @@ class _EditDescriptionDialog(QDialog):
         buttons.addWidget(save)
         layout.addLayout(buttons)
 
+        self.resize(self.fontMetrics().averageCharWidth() * 60, self.minimumSizeHint().height())
         self.desc_edit.setFocus()
         self.desc_edit.selectAll()
 

@@ -318,7 +318,9 @@ class InfluencesTab(QWidget):
         desc_item = self.table.item(row, 2)
         current_description = desc_item.text() if desc_item else ""
 
-        dialog = _EditDescriptionDialog(current_description, self)
+        name_item = self.table.item(row, 0)
+        names = (getattr(self.artist, "artist_name", None), name_item.text() if name_item else "")
+        dialog = _EditDescriptionDialog(current_description, self, *(names if direction == DIR_INFLUENCED else names[::-1]))
         if dialog.exec() != QDialog.Accepted:
             return
 

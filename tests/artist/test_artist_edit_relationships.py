@@ -242,7 +242,7 @@ class _FakeDescDialog:
 
     return_value = "New description"
 
-    def __init__(self, description, parent=None):
+    def __init__(self, description, parent=None, influencer=None, influenced=None):
         self.description = description
 
     def exec(self):
