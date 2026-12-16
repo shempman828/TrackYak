@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from PySide6.QtCore import QEvent, QStringListModel, Qt, Signal
-from PySide6.QtGui import QPalette
+from PySide6.QtGui import QFont, QPalette
 from PySide6.QtWidgets import QApplication, QCompleter, QLineEdit, QStyle, QStyledItemDelegate, QStyleOptionViewItem
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -62,23 +62,28 @@ def _current_segment(text: str) -> str:
 
 
 class ContextItemDelegate(QStyledItemDelegate):
-    """Paints a suggestion as its name plus a right-aligned, dimmed context string."""
+    """Paints a suggestion as its name plus a right-aligned, dimmed context string.
+
+    match_getter (optional) gives the typed text: its first match in the name shows in the accent color."""
 
     # The context comes from context_getter(name), not the model, so the model
     # value fed back into the line edit stays the bare name.
 
     _PAD = 6
 
-    def __init__(self, context_getter: Callable[[str], str], parent=None):
+    def __init__(self, context_getter: Callable[[str], str], parent=None, match_getter: Callable[[], str] | None = None):
         super().__init__(parent)
         self._context_getter = context_getter
+        self._match_getter = match_getter
 
     def paint(self, painter, option, index) -> None:
         opt = QStyleOptionViewItem(option)
         self.initStyleOption(opt, index)
         name = opt.text
         context = self._context_getter(name) or ""
-        if not context:
+        match = self._match_getter() if self._match_getter else ""
+        start = name.lower().find(match.lower()) if match else -1
+        if not context and start < 0:
             super().paint(painter, option, index)
             return
 
@@ -96,8 +101,21 @@ class ContextItemDelegate(QStyledItemDelegate):
         active_role = QPalette.ColorRole.HighlightedText if selected else QPalette.ColorRole.Text
 
         # The name is the value the user picks: it gets its full width, and the context elides.
-        painter.setPen(opt.palette.color(active_role))
-        painter.drawText(rect, Qt.AlignLeft | Qt.AlignVCenter, fm.elidedText(name, Qt.ElideRight, rect.width()))
+        if start < 0 or fm.horizontalAdvance(name) > rect.width():
+            painter.setPen(opt.palette.color(active_role))
+            painter.drawText(rect, Qt.AlignLeft | Qt.AlignVCenter, fm.elidedText(name, Qt.ElideRight, rect.width()))
+        else:
+            end, x = start + len(match), rect.left()
+            accent = opt.palette.color(active_role if selected else QPalette.ColorRole.Highlight)  # on a selected row the accent is the fill
+            accent.setAlphaF(1.0)  # QSS can give the selection fill a low alpha
+            plain, bold = QFont(painter.font()), QFont(painter.font())
+            bold.setBold(True)
+            for part, color in ((name[:start], None), (name[start:end], accent), (name[end:], None)):
+                painter.setFont(bold if color else plain)
+                painter.setPen(color or opt.palette.color(active_role))
+                painter.drawText(rect.adjusted(x - rect.left(), 0, 0, 0), Qt.AlignLeft | Qt.AlignVCenter, part)
+                x += painter.fontMetrics().horizontalAdvance(part)
+            painter.setFont(plain)
         rect.setLeft(rect.left() + fm.horizontalAdvance(name) + self._PAD * 2)
 
         dim = opt.palette.color(active_role)
