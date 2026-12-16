@@ -80,14 +80,13 @@ class _EditAssociationTypeDialog(QDialog):
 
         layout = QVBoxLayout(self)
         layout.setSpacing(6)
-        title = QLabel(artist or "Edit Relationship Type")
+        layout.addWidget(_muted_label("Edit relationship"))
+        title = QLabel("  \u2192  ".join(filter(None, (artist, place))) or "Edit Relationship Type")
         font = title.font()
         font.setPointSizeF(font.pointSizeF() * 1.2)
         font.setBold(True)
         title.setFont(font)
         layout.addWidget(title)
-        if place:
-            layout.addWidget(_muted_label(f"Linked to {place}"))
         layout.addSpacing(10)
 
         self.type_edit = QLineEdit(current_type or "")
