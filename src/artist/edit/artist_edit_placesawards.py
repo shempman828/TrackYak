@@ -91,12 +91,13 @@ class _EditAssociationTypeDialog(QDialog):
 
         self.type_edit = QLineEdit(current_type or "")
         self.type_edit.setPlaceholderText("e.g. Birthplace, Hometown")
+        self._current = (current_type or "").casefold()
         self._descriptions = {name.casefold(): desc or "" for name, desc in (known_types.items() if isinstance(known_types, dict) else dict.fromkeys(known_types, "").items())}
         completer = QCompleter(list(known_types), self.type_edit)
         completer.setCaseSensitivity(Qt.CaseInsensitive)
         completer.setFilterMode(Qt.MatchContains)
         completer.popup().setObjectName("CompleterPopup")
-        completer.popup().setItemDelegate(ContextItemDelegate(lambda name: self._descriptions.get(name.casefold(), ""), completer.popup(), completer.completionPrefix))
+        completer.popup().setItemDelegate(ContextItemDelegate(self._row_context, completer.popup(), completer.completionPrefix))
         self.type_edit.setCompleter(completer)
         layout.addWidget(_muted_label("Relationship"))
         layout.addWidget(self.type_edit)
@@ -124,6 +125,11 @@ class _EditAssociationTypeDialog(QDialog):
 
         self.type_edit.setFocus()
         self.type_edit.selectAll()
+
+    def _row_context(self, name):
+        """A list row's dimmed text: the type's description, marked Current for the saved type."""
+        desc = self._descriptions.get(name.casefold(), "")
+        return " \u00b7 ".join(filter(None, ("Current" if name.casefold() == self._current else "", desc)))
 
     def _sync(self, *_):
         """Save needs a type; the caption explains the type, or says that a new one is added."""
