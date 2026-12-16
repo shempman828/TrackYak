@@ -68,7 +68,9 @@ def _with_selected_row(parent_widget, table, fn):
 
 
 class _EditAssociationTypeDialog(QDialog):
-    """Small modal for editing an existing place association's relationship type."""
+    """Small modal for editing an existing place association's relationship type.
+
+    known_types: type names, or a mapping of type name to description (shown under the field)."""
 
     def __init__(self, current_type, known_types, parent=None, artist=None, place=None):
         super().__init__(parent)
@@ -88,13 +90,19 @@ class _EditAssociationTypeDialog(QDialog):
 
         self.type_edit = QLineEdit(current_type or "")
         self.type_edit.setPlaceholderText("e.g. Birthplace, Hometown")
-        completer = QCompleter(known_types, self.type_edit)
+        self._descriptions = {name.casefold(): desc or "" for name, desc in (known_types.items() if isinstance(known_types, dict) else dict.fromkeys(known_types, "").items())}
+        completer = QCompleter(list(known_types), self.type_edit)
         completer.setCaseSensitivity(Qt.CaseInsensitive)
         completer.setFilterMode(Qt.MatchContains)
         completer.popup().setObjectName("CompleterPopup")
         self.type_edit.setCompleter(completer)
         layout.addWidget(_muted_label("Relationship"))
         layout.addWidget(self.type_edit)
+        self.hint = _muted_label("")
+        font = self.hint.font()
+        font.setPointSizeF(font.pointSizeF() * 0.9)
+        self.hint.setFont(font)
+        layout.addWidget(self.hint)
         layout.addSpacing(12)
 
         buttons = QHBoxLayout()
@@ -102,18 +110,30 @@ class _EditAssociationTypeDialog(QDialog):
         cancel = QPushButton("Cancel")
         cancel.clicked.connect(self.reject)
         buttons.addWidget(cancel)
-        save = QPushButton("Save")
+        self.save = save = QPushButton("Save")
         save.setObjectName("PrimaryButton")
         save.setDefault(True)
         save.clicked.connect(self.accept)
         buttons.addWidget(save)
         layout.addLayout(buttons)
-        self.type_edit.textChanged.connect(lambda text: save.setEnabled(bool(text.strip())))
-        save.setEnabled(bool(self.value()))
+        self.type_edit.textChanged.connect(self._sync)
+        self._sync()
         self.resize(self.fontMetrics().averageCharWidth() * 48, self.minimumSizeHint().height())
 
         self.type_edit.setFocus()
         self.type_edit.selectAll()
+
+    def _sync(self, *_):
+        """Save needs a type; the caption explains the type, or says that a new one is added."""
+        name = self.value()
+        self.save.setEnabled(bool(name))
+        if not name:
+            hint = "Pick a type from the list, or type a new one"
+        elif name.casefold() in self._descriptions:
+            hint = self._descriptions[name.casefold()]
+        else:
+            hint = f"New type: Save adds “{name}” to the list"
+        self.hint.setText(hint)
 
     def value(self) -> str:
         return self.type_edit.text().strip()
@@ -325,7 +345,7 @@ class PlacesAwardsTab(QWidget):
         if assoc_id is None:
             return
         current_type = self.places_table.item(row, 1).text()
-        known_types = [t.type_name for t in fetch_association_types(self.controller)]
+        known_types = {t.type_name: t.type_description for t in fetch_association_types(self.controller)}
 
         place = self.places_table.item(row, 0).text()
         dialog = _EditAssociationTypeDialog(current_type, known_types, self, artist=self.artist.artist_name, place=place)
