@@ -162,6 +162,10 @@ class _EditMembershipDialog(QDialog):
         layout.addSpacing(8)
         layout.addWidget(_muted_label("Active years"))
         layout.addLayout(years)
+        self.year_error = QLabel("End year is before start year")
+        self.year_error.setProperty("textRole", "error")
+        self.year_error.hide()
+        layout.addWidget(self.year_error)
         layout.addSpacing(8)
 
         buttons = QHBoxLayout()
@@ -169,13 +173,15 @@ class _EditMembershipDialog(QDialog):
         cancel = QPushButton("Cancel")
         cancel.clicked.connect(self.reject)
         buttons.addWidget(cancel)
-        save = QPushButton("Save")
-        save.setObjectName("PrimaryButton")
-        save.setDefault(True)
-        save.clicked.connect(self.accept)
-        buttons.addWidget(save)
+        self.save = QPushButton("Save")
+        self.save.setObjectName("PrimaryButton")
+        self.save.setDefault(True)
+        self.save.clicked.connect(self.accept)
+        buttons.addWidget(self.save)
         layout.addSpacing(4)
         layout.addLayout(buttons)
+        for signal in (self.start_edit.textChanged, self.end_edit.textChanged, self.current_check.toggled):
+            signal.connect(self._check_years)
         self.resize(self.fontMetrics().averageCharWidth() * 48, self.minimumSizeHint().height())
 
     def _sync_end(self, current):
@@ -187,6 +193,15 @@ class _EditMembershipDialog(QDialog):
             self.end_edit.setText(getattr(self, "_end_text", ""))
         self.end_edit.setEnabled(not current)
         self.end_edit.setPlaceholderText("Present" if current else "YYYY")
+
+    def _check_years(self):
+        """Mark End Year and block Save while the end year is before the start year."""
+        start, end = self.start_edit.get_value_or_none(), self.end_edit.get_value_or_none()
+        bad = start is not None and end is not None and end < start
+        self.end_edit.setProperty("invalid", bad)
+        self.end_edit.style().polish(self.end_edit)
+        self.year_error.setVisible(bad)
+        self.save.setEnabled(not bad)
 
     def values(self):
         return {
