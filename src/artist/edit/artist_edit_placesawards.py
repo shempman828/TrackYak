@@ -69,6 +69,15 @@ def _with_selected_row(parent_widget, table, fn):
     fn(rows[0].row())
 
 
+def _caption(text):
+    """Caption step of the type scale: muted, 0.9x."""
+    label = _muted_label(text)
+    font = label.font()
+    font.setPointSizeF(font.pointSizeF() * 0.9)
+    label.setFont(font)
+    return label
+
+
 class _EditAssociationTypeDialog(QDialog):
     """Small modal for editing an existing place association's relationship type.
 
@@ -80,7 +89,7 @@ class _EditAssociationTypeDialog(QDialog):
 
         layout = QVBoxLayout(self)
         layout.setSpacing(6)
-        layout.addWidget(_muted_label("Edit relationship"))
+        layout.addWidget(_caption("Edit relationship"))
         title = QLabel("  \u2192  ".join(filter(None, (artist, place))) or "Edit Relationship Type")
         font = title.font()
         font.setPointSizeF(font.pointSizeF() * 1.2)
@@ -114,10 +123,7 @@ class _EditAssociationTypeDialog(QDialog):
         show_all.triggered.connect(lambda: (completer.setCompletionPrefix(""), completer.complete()))
         layout.addWidget(_muted_label("Relationship"))
         layout.addWidget(self.type_edit)
-        self.hint = _muted_label("")
-        font = self.hint.font()
-        font.setPointSizeF(font.pointSizeF() * 0.9)
-        self.hint.setFont(font)
+        self.hint = _caption("")
         layout.addWidget(self.hint)
         layout.addSpacing(12)
 
