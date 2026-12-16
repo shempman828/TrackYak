@@ -7,7 +7,6 @@ from PySide6.QtWidgets import (
     QAbstractItemView,
     QCompleter,
     QDialog,
-    QDialogButtonBox,
     QGroupBox,
     QHBoxLayout,
     QHeaderView,
@@ -23,6 +22,7 @@ from PySide6.QtWidgets import (
 )
 from sqlalchemy.exc import SQLAlchemyError
 
+from src.artist.edit.artist_edit_member import _muted_label
 from src.core.status_widget import show_status_message
 from src.foundation.logger_config import logger
 from src.place.place_association_types import fetch_association_types, find_or_create_association_type
@@ -70,23 +70,46 @@ def _with_selected_row(parent_widget, table, fn):
 class _EditAssociationTypeDialog(QDialog):
     """Small modal for editing an existing place association's relationship type."""
 
-    def __init__(self, current_type, known_types, parent=None):
+    def __init__(self, current_type, known_types, parent=None, artist=None, place=None):
         super().__init__(parent)
         self.setWindowTitle("Edit Relationship Type")
 
         layout = QVBoxLayout(self)
+        layout.setSpacing(6)
+        title = QLabel(artist or "Edit Relationship Type")
+        font = title.font()
+        font.setPointSizeF(font.pointSizeF() * 1.2)
+        font.setBold(True)
+        title.setFont(font)
+        layout.addWidget(title)
+        if place:
+            layout.addWidget(_muted_label(f"Linked to {place}"))
+        layout.addSpacing(10)
+
         self.type_edit = QLineEdit(current_type or "")
-        self.type_edit.setPlaceholderText("Relationship (e.g. Birthplace, Hometown)")
+        self.type_edit.setPlaceholderText("e.g. Birthplace, Hometown")
         completer = QCompleter(known_types, self.type_edit)
         completer.setCaseSensitivity(Qt.CaseInsensitive)
         completer.setFilterMode(Qt.MatchContains)
         self.type_edit.setCompleter(completer)
+        layout.addWidget(_muted_label("Relationship"))
         layout.addWidget(self.type_edit)
+        layout.addSpacing(12)
 
-        buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        buttons.accepted.connect(self.accept)
-        buttons.rejected.connect(self.reject)
-        layout.addWidget(buttons)
+        buttons = QHBoxLayout()
+        buttons.addStretch()
+        cancel = QPushButton("Cancel")
+        cancel.clicked.connect(self.reject)
+        buttons.addWidget(cancel)
+        save = QPushButton("Save")
+        save.setObjectName("PrimaryButton")
+        save.setDefault(True)
+        save.clicked.connect(self.accept)
+        buttons.addWidget(save)
+        layout.addLayout(buttons)
+        self.type_edit.textChanged.connect(lambda text: save.setEnabled(bool(text.strip())))
+        save.setEnabled(bool(self.value()))
+        self.resize(self.fontMetrics().averageCharWidth() * 48, self.minimumSizeHint().height())
 
         self.type_edit.setFocus()
         self.type_edit.selectAll()
@@ -303,7 +326,8 @@ class PlacesAwardsTab(QWidget):
         current_type = self.places_table.item(row, 1).text()
         known_types = [t.type_name for t in fetch_association_types(self.controller)]
 
-        dialog = _EditAssociationTypeDialog(current_type, known_types, self)
+        place = self.places_table.item(row, 0).text()
+        dialog = _EditAssociationTypeDialog(current_type, known_types, self, artist=self.artist.artist_name, place=place)
         if dialog.exec() != QDialog.Accepted:
             return
         new_type_name = dialog.value()
