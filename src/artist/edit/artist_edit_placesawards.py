@@ -130,9 +130,9 @@ class _EditAssociationTypeDialog(QDialog):
         self.type_edit.selectAll()
 
     def _row_context(self, name):
-        """A list row's dimmed text: the type's description, marked Current for the saved type."""
+        """A list row's dimmed text: the type's description, after a check mark for the saved type."""
         desc = self._descriptions.get(name.casefold(), "")
-        return " \u00b7 ".join(filter(None, ("Current" if name.casefold() == self._current else "", desc)))
+        return "  ".join(filter(None, ("\u2713" if name.casefold() == self._current else "", desc)))
 
     def _sync(self, *_):
         """Save needs a type; the caption explains the type, or says that a new one is added."""
