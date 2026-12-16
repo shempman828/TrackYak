@@ -342,6 +342,7 @@ class _FakeMembershipSelf:
     def __init__(self, controller, table):
         self.controller = controller
         self.table = table
+        self.artist = SimpleNamespace(artist_id=10, artist_name="Band")
         self.reload_calls = 0
 
     def _reload(self):
@@ -352,7 +353,7 @@ class _FakeEditDialog:
     """Stand-in for _EditMembershipDialog that skips real QDialog
     construction (which requires a genuine QWidget parent)."""
 
-    def __init__(self, role, start_year, end_year, is_current, parent=None):
+    def __init__(self, role, start_year, end_year, is_current, parent=None, member=None, group=None):
         self._values = {
             "role": role or None,
             "active_start_year": int(start_year) if start_year else None,

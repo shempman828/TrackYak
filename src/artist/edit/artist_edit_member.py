@@ -9,7 +9,6 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QCompleter,
     QDialog,
-    QFormLayout,
     QGroupBox,
     QHBoxLayout,
     QHeaderView,
@@ -25,7 +24,6 @@ from PySide6.QtWidgets import (
 )
 from sqlalchemy.exc import SQLAlchemyError
 
-from src.common.widgets.form_labels import center_form_labels
 from src.common.widgets.optional_int_edit import OptionalIntEdit
 from src.core.status_widget import show_status_message
 from src.foundation.logger_config import logger
@@ -114,31 +112,57 @@ def _attach_name_completer(line_edit):
     return completer
 
 
+def _muted_label(text):
+    label = QLabel(text)
+    label.setProperty("textRole", "muted")
+    return label
+
+
 class _EditMembershipDialog(QDialog):
     """Small modal for editing an existing membership's role/years/current flag."""
 
-    def __init__(self, role, start_year, end_year, is_current, parent=None):
+    def __init__(self, role, start_year, end_year, is_current, parent=None, member=None, group=None):
         super().__init__(parent)
         self.setWindowTitle("Edit Membership")
 
-        layout = QFormLayout(self)
+        layout = QVBoxLayout(self)
+        layout.setSpacing(6)
+        title = QLabel(member or "Edit Membership")
+        font = title.font()
+        font.setPointSizeF(font.pointSizeF() * 1.2)
+        font.setBold(True)
+        title.setFont(font)
+        layout.addWidget(title)
+        if group:
+            layout.addWidget(_muted_label(f"Member of {group}"))
+        layout.addSpacing(10)
 
         self.role_edit = QLineEdit(role or "")
         self.role_edit.setPlaceholderText("e.g. Guitarist")
+        self.role_edit.setCursorPosition(0)
         self.start_edit = OptionalIntEdit("YYYY", width=70)
         self.start_edit.set_from_db(start_year)
         self.end_edit = OptionalIntEdit("YYYY", width=70)
         self.end_edit.set_from_db(end_year)
-        self.current_check = QCheckBox("Current")
+        self._end_text = self.end_edit.text()
+        self.current_check = QCheckBox("Current member")
         self.current_check.toggled.connect(self._sync_end)
         self.current_check.setChecked(bool(is_current))
         self._sync_end(bool(is_current))
 
-        layout.addRow("Role", self.role_edit)
-        layout.addRow("Start Year", self.start_edit)
-        layout.addRow("End Year", self.end_edit)
-        layout.addRow("", self.current_check)
-        center_form_labels(layout)
+        years = QHBoxLayout()
+        years.addWidget(self.start_edit)
+        years.addWidget(QLabel("\u2013"))
+        years.addWidget(self.end_edit)
+        years.addSpacing(12)
+        years.addWidget(self.current_check)
+        years.addStretch()
+        layout.addWidget(_muted_label("Role"))
+        layout.addWidget(self.role_edit)
+        layout.addSpacing(8)
+        layout.addWidget(_muted_label("Active years"))
+        layout.addLayout(years)
+        layout.addSpacing(8)
 
         buttons = QHBoxLayout()
         buttons.addStretch()
@@ -150,10 +174,17 @@ class _EditMembershipDialog(QDialog):
         save.setDefault(True)
         save.clicked.connect(self.accept)
         buttons.addWidget(save)
-        layout.addRow(buttons)
+        layout.addSpacing(4)
+        layout.addLayout(buttons)
+        self.resize(self.fontMetrics().averageCharWidth() * 48, self.minimumSizeHint().height())
 
     def _sync_end(self, current):
-        """End Year does not apply to a current membership."""
+        """End Year does not apply to a current membership: show "Present", and give back the year on untick."""
+        if current:
+            self._end_text = self.end_edit.text() or getattr(self, "_end_text", "")
+            self.end_edit.clear()
+        else:
+            self.end_edit.setText(getattr(self, "_end_text", ""))
         self.end_edit.setEnabled(not current)
         self.end_edit.setPlaceholderText("Present" if current else "YYYY")
 
@@ -293,7 +324,9 @@ class _MembershipPanelBase(QWidget):
         end_year = self.table.item(row, 3).text() or None
         is_current = self.table.item(row, 4).text() == "Yes"
 
-        dialog = _EditMembershipDialog(role, start_year, end_year, is_current, self)
+        other = self.table.item(row, 0).text()
+        member, group = (other, self.artist.artist_name) if group_id == self.artist.artist_id else (self.artist.artist_name, other)
+        dialog = _EditMembershipDialog(role, start_year, end_year, is_current, self, member=member, group=group)
         if dialog.exec() != QDialog.Accepted:
             return
         success = self.controller.update.update_entity_by_filter("GroupMembership", {"group_id": group_id, "member_id": member_id}, **dialog.values())
