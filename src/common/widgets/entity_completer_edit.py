@@ -64,15 +64,17 @@ def _current_segment(text: str) -> str:
 class ContextItemDelegate(QStyledItemDelegate):
     """Paints a suggestion as its name plus a right-aligned, dimmed context string.
 
-    match_getter (optional) gives the typed text: its first match in the name shows in the accent color."""
+    match_getter (optional) gives the typed text: its first match in the name shows in the accent color.
+    context_column (optional) puts the context left-aligned at this x offset from the name, as a second column."""
 
     # The context comes from context_getter(name), not the model, so the model
     # value fed back into the line edit stays the bare name.
 
     _PAD = 6
 
-    def __init__(self, context_getter: Callable[[str], str], parent=None, match_getter: Callable[[], str] | None = None):
+    def __init__(self, context_getter: Callable[[str], str], parent=None, match_getter: Callable[[], str] | None = None, context_column: int | None = None):
         super().__init__(parent)
+        self._context_column = context_column
         self._context_getter = context_getter
         self._match_getter = match_getter
 
@@ -116,12 +118,13 @@ class ContextItemDelegate(QStyledItemDelegate):
                 painter.drawText(rect.adjusted(x - rect.left(), 0, 0, 0), Qt.AlignLeft | Qt.AlignVCenter, part)
                 x += painter.fontMetrics().horizontalAdvance(part)
             painter.setFont(plain)
-        rect.setLeft(rect.left() + fm.horizontalAdvance(name) + self._PAD * 2)
+        column = self._context_column
+        rect.setLeft(rect.left() + (fm.horizontalAdvance(name) + self._PAD * 2 if column is None else column))
 
         dim = opt.palette.color(active_role)
         dim.setAlphaF(0.55)
         painter.setPen(dim)
-        painter.drawText(rect, Qt.AlignRight | Qt.AlignVCenter, fm.elidedText(context, Qt.ElideRight, rect.width()))
+        painter.drawText(rect, (Qt.AlignRight if column is None else Qt.AlignLeft) | Qt.AlignVCenter, fm.elidedText(context, Qt.ElideRight, rect.width()))
         painter.restore()
 
     def sizeHint(self, option, index):

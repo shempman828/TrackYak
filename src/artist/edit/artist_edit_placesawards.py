@@ -2,7 +2,7 @@
 # Tab: Places & Awards
 # ══════════════════════════════════════════════════════════════════════════════
 from PySide6.QtCore import QStringListModel, Qt
-from PySide6.QtGui import QStandardItem, QStandardItemModel
+from PySide6.QtGui import QFont, QFontMetrics, QIcon, QPixmap, QStandardItem, QStandardItemModel
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QCompleter,
@@ -93,11 +93,21 @@ class _EditAssociationTypeDialog(QDialog):
         self.type_edit.setPlaceholderText("e.g. Birthplace, Hometown")
         self._current = (current_type or "").casefold()
         self._descriptions = {name.casefold(): desc or "" for name, desc in (known_types.items() if isinstance(known_types, dict) else dict.fromkeys(known_types, "").items())}
-        completer = QCompleter(list(known_types), self.type_edit)
+        model = QStandardItemModel(self)
+        blank = QPixmap(16, 16)
+        blank.fill(Qt.transparent)
+        for name in known_types:  # the saved type has a check in a leading column; a clear icon keeps the others aligned
+            model.appendRow(QStandardItem(icon("checkmark.svg") if name.casefold() == self._current else QIcon(blank), name))
+        completer = QCompleter(model, self.type_edit)
         completer.setCaseSensitivity(Qt.CaseInsensitive)
         completer.setFilterMode(Qt.MatchContains)
-        completer.popup().setObjectName("CompleterPopup")
-        completer.popup().setItemDelegate(ContextItemDelegate(self._row_context, completer.popup(), completer.completionPrefix))
+        popup = completer.popup()
+        popup.setObjectName("CompleterPopup")
+        popup.setIconSize(blank.size())
+        bold = QFont(popup.font())
+        bold.setBold(True)
+        column = max((QFontMetrics(bold).horizontalAdvance(name) for name in known_types), default=0) + 24
+        popup.setItemDelegate(ContextItemDelegate(self._row_context, popup, completer.completionPrefix, column))
         self.type_edit.setCompleter(completer)
         show_all = self.type_edit.addAction(icon("tree_branch_open.svg"), QLineEdit.TrailingPosition)
         show_all.setToolTip("Show all types")
@@ -124,15 +134,14 @@ class _EditAssociationTypeDialog(QDialog):
         layout.addLayout(buttons)
         self.type_edit.textChanged.connect(self._sync)
         self._sync()
-        self.resize(self.fontMetrics().averageCharWidth() * 48, self.minimumSizeHint().height())
+        self.resize(self.fontMetrics().averageCharWidth() * 60, self.minimumSizeHint().height())
 
         self.type_edit.setFocus()
         self.type_edit.selectAll()
 
     def _row_context(self, name):
-        """A list row's dimmed text: the type's description, after a check mark for the saved type."""
-        desc = self._descriptions.get(name.casefold(), "")
-        return "  ".join(filter(None, ("\u2713" if name.casefold() == self._current else "", desc)))
+        """A list row's dimmed text: the type's description."""
+        return self._descriptions.get(name.casefold(), "")
 
     def _sync(self, *_):
         """Save needs a type; the caption explains the type, or says that a new one is added."""
