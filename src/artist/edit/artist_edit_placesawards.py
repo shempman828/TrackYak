@@ -94,7 +94,7 @@ class _EditAssociationTypeDialog(QDialog):
         self._current = (current_type or "").casefold()
         self._descriptions = {name.casefold(): desc or "" for name, desc in (known_types.items() if isinstance(known_types, dict) else dict.fromkeys(known_types, "").items())}
         model = QStandardItemModel(self)
-        blank = QPixmap(16, 16)
+        blank = QPixmap(12, 12)
         blank.fill(Qt.transparent)
         for name in known_types:  # the saved type has a check in a leading column; a clear icon keeps the others aligned
             model.appendRow(QStandardItem(icon("checkmark.svg") if name.casefold() == self._current else QIcon(blank), name))

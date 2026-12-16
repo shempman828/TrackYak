@@ -686,6 +686,10 @@ QListView#CompleterPopup::item {
     border-radius: 4px;
 }
 
+QListView#CompleterPopup::item {
+    padding: 3px 8px;
+}
+
 QComboBox QAbstractItemView::item:hover,
 QListView#CompleterPopup::item:hover {
     background-color: rgba(234, 133, 153, 0.12);
