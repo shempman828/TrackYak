@@ -668,7 +668,8 @@ QComboBox::down-arrow {
     image: url(ASSETS_DIR_PLACEHOLDER/tree_branch_open.svg);
 }
 
-QComboBox QAbstractItemView {
+QComboBox QAbstractItemView,
+QListView#CompleterPopup {
     background-color: #1a1b26;
     border: 1px solid rgba(133, 153, 234, 0.4);
     border-radius: 6px;
@@ -679,12 +680,14 @@ QComboBox QAbstractItemView {
     outline: none;
 }
 
-QComboBox QAbstractItemView::item {
+QComboBox QAbstractItemView::item,
+QListView#CompleterPopup::item {
     padding: 6px 10px;
     border-radius: 4px;
 }
 
-QComboBox QAbstractItemView::item:hover {
+QComboBox QAbstractItemView::item:hover,
+QListView#CompleterPopup::item:hover {
     background-color: rgba(234, 133, 153, 0.12);
     color: #EA8599;
 }

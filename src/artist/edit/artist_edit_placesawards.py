@@ -91,6 +91,7 @@ class _EditAssociationTypeDialog(QDialog):
         completer = QCompleter(known_types, self.type_edit)
         completer.setCaseSensitivity(Qt.CaseInsensitive)
         completer.setFilterMode(Qt.MatchContains)
+        completer.popup().setObjectName("CompleterPopup")
         self.type_edit.setCompleter(completer)
         layout.addWidget(_muted_label("Relationship"))
         layout.addWidget(self.type_edit)
