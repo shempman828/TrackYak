@@ -440,8 +440,8 @@ QPushButton:default {
     border-color: #8599ea;
 }
 QPushButton:default:hover {
-    background-color: #9badf5;
-    border-color: #9badf5;
+    background-color: #b3c0fa;
+    border-color: #b3c0fa;
     color: #0b0c10;
 }
 QPushButton:default:disabled {
@@ -480,8 +480,7 @@ QToolButton:checked {
 /* ── LINE EDITS ──────────────────────────────────────────────────────────────── */
 QLineEdit {
     background-color: #11121a;
-    border: 1px solid #2a2c3e;
-    border-bottom: 2px solid rgba(133, 153, 234, 0.4);
+    border: 1px solid #34374d;
     color: #b8c0f0;
     padding: 6px 10px;
     border-radius: 6px;
@@ -490,21 +489,19 @@ QLineEdit {
 }
 
 QLineEdit:hover {
-    border-bottom: 2px solid rgba(133, 153, 234, 0.7);
+    border-color: #4a4f6e;
     background-color: #13141e;
 }
 
 QLineEdit:focus {
     outline: none;
-    border: 1px solid rgba(133, 153, 234, 0.5);
-    border-bottom: 2px solid #8599ea;
+    border-color: #8599ea;
     background-color: #1a1b26;
 }
 
 QLineEdit:disabled {
     color: #333a52;
     border-color: #1a1b26;
-    border-bottom-color: #1a1b26;
     background-color: #0d0e13;
 }
 
@@ -655,7 +652,6 @@ QComboBox:focus {
 QComboBox:disabled {
     color: #333a52;
     border-color: #1a1b26;
-    border-bottom-color: #1a1b26;
     background-color: #0d0e13;
 }
 
