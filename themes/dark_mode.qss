@@ -691,7 +691,7 @@ QListView#CompleterPopup::item {
 }
 
 QListView#CompleterPopup::item:selected {
-    background-color: rgba(133, 153, 234, 0.25);
+    background-color: rgba(133, 153, 234, 0.4);
 }
 
 QComboBox QAbstractItemView::item:hover,
