@@ -89,17 +89,21 @@ class ContextItemDelegate(QStyledItemDelegate):
         style.drawControl(QStyle.ControlElement.CE_ItemViewItem, opt, painter, opt.widget)
 
         painter.save()
-        rect = opt.rect.adjusted(self._PAD, 0, -self._PAD, 0)
+        margin = style.pixelMetric(QStyle.PixelMetric.PM_FocusFrameHMargin, None, opt.widget) + 1  # as Qt's own item text
+        rect = style.subElementRect(QStyle.SubElement.SE_ItemViewItemText, opt, opt.widget).adjusted(margin, 0, -margin, 0)
         fm = painter.fontMetrics()
         selected = bool(opt.state & QStyle.StateFlag.State_Selected)
         active_role = QPalette.ColorRole.HighlightedText if selected else QPalette.ColorRole.Text
 
-        painter.setPen(opt.palette.color(QPalette.ColorGroup.Disabled, active_role))
-        painter.drawText(rect, Qt.AlignRight | Qt.AlignVCenter, context)
-        rect.setRight(rect.right() - fm.horizontalAdvance(context) - self._PAD * 2)
-
+        # The name is the value the user picks: it gets its full width, and the context elides.
         painter.setPen(opt.palette.color(active_role))
         painter.drawText(rect, Qt.AlignLeft | Qt.AlignVCenter, fm.elidedText(name, Qt.ElideRight, rect.width()))
+        rect.setLeft(rect.left() + fm.horizontalAdvance(name) + self._PAD * 2)
+
+        dim = opt.palette.color(active_role)
+        dim.setAlphaF(0.55)
+        painter.setPen(dim)
+        painter.drawText(rect, Qt.AlignRight | Qt.AlignVCenter, fm.elidedText(context, Qt.ElideRight, rect.width()))
         painter.restore()
 
     def sizeHint(self, option, index):

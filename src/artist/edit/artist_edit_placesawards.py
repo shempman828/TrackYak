@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
 from sqlalchemy.exc import SQLAlchemyError
 
 from src.artist.edit.artist_edit_member import _muted_label
+from src.common.widgets.entity_completer_edit import ContextItemDelegate
 from src.core.status_widget import show_status_message
 from src.foundation.logger_config import logger
 from src.place.place_association_types import fetch_association_types, find_or_create_association_type
@@ -95,6 +96,7 @@ class _EditAssociationTypeDialog(QDialog):
         completer.setCaseSensitivity(Qt.CaseInsensitive)
         completer.setFilterMode(Qt.MatchContains)
         completer.popup().setObjectName("CompleterPopup")
+        completer.popup().setItemDelegate(ContextItemDelegate(lambda name: self._descriptions.get(name.casefold(), ""), completer.popup()))
         self.type_edit.setCompleter(completer)
         layout.addWidget(_muted_label("Relationship"))
         layout.addWidget(self.type_edit)
