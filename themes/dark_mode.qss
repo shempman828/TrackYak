@@ -400,7 +400,7 @@ QTableWidget::item:selected:!active {
 QPushButton {
     background-color: #11121a;
     color: #b8c0f0;
-    border: 1px solid rgba(133, 153, 234, 0.5);
+    border: 1px solid #34374d;
     border-radius: 8px;
     padding: 6px 14px;
     font-weight: 500;
@@ -409,8 +409,8 @@ QPushButton {
 
 QPushButton:hover {
     background-color: #1a1b26;
-    color: #EAD685;
-    border-color: #EAD685;
+    color: #dfe3fb;
+    border-color: #4a4f6e;
 }
 
 QPushButton:pressed {
