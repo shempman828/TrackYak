@@ -25,6 +25,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from src.artist.edit.artist_edit_member import _muted_label
 from src.common.widgets.entity_completer_edit import ContextItemDelegate
 from src.core.status_widget import show_status_message
+from src.foundation.asset_paths import icon
 from src.foundation.logger_config import logger
 from src.place.place_association_types import fetch_association_types, find_or_create_association_type
 
@@ -99,6 +100,9 @@ class _EditAssociationTypeDialog(QDialog):
         completer.popup().setObjectName("CompleterPopup")
         completer.popup().setItemDelegate(ContextItemDelegate(self._row_context, completer.popup(), completer.completionPrefix))
         self.type_edit.setCompleter(completer)
+        show_all = self.type_edit.addAction(icon("tree_branch_open.svg"), QLineEdit.TrailingPosition)
+        show_all.setToolTip("Show all types")
+        show_all.triggered.connect(lambda: (completer.setCompletionPrefix(""), completer.complete()))
         layout.addWidget(_muted_label("Relationship"))
         layout.addWidget(self.type_edit)
         self.hint = _muted_label("")
