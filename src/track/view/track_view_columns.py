@@ -7,6 +7,7 @@ from PySide6.QtWidgets import QHeaderView, QMenu, QTableView
 from src.foundation.config_setup import app_config
 from src.foundation.logger_config import logger
 from src.track.view.track_columns import ColumnCustomizationDialog
+from src.track.view.track_table import RIGHT_ALIGNED_COLUMNS
 
 # Hidden by default in addition to the "Technical" category.
 _HIDDEN_BY_DEFAULT = frozenset({"file_size", "bit_rate", "sample_rate", "track_id", "track_file_path"})
@@ -37,6 +38,10 @@ class TrackViewColumnsMixin:
         """Configure the model columns, header, selection and drag behavior."""
         self.model.setColumnCount(len(self.columns))
         self.model.setHorizontalHeaderLabels(list(self.columns.values()))
+        # Headers sit over their data: right for number columns (stars are drawn from the left).
+        for i, key in enumerate(self.columns):
+            if key != "user_rating" and (key in RIGHT_ALIGNED_COLUMNS or getattr(self.track_fields.get(key), "type", str) in (int, float)):
+                self.model.setHeaderData(i, Qt.Horizontal, Qt.AlignRight | Qt.AlignVCenter, Qt.TextAlignmentRole)
 
         self.table.setSortingEnabled(False)  # We handle sorting ourselves
 
