@@ -3074,6 +3074,11 @@ TrackTable {
     qproperty-ratingColor: #EAD685;
 }
 
+TrackTable QHeaderView::section {
+    color: #7a82a8;
+    font-size: 11px;
+}
+
 QLabel#TrackListSummary {
     color: #9aa2cc;
     font-size: 12px;

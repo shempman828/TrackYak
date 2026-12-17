@@ -7,8 +7,8 @@ from PySide6.QtCore import Property, QRect, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath
 from PySide6.QtWidgets import QStyle, QStyledItemDelegate, QStyleOptionViewItem, QTableView
 
-# Columns drawn in the primary text color; every other column recedes.
-PRIMARY_COLUMNS = frozenset({"track_name", "primary_artist_names"})
+# The one column drawn in the primary text color (the focal point); every other column recedes.
+PRIMARY_COLUMNS = frozenset({"track_name"})
 
 # Numeric columns whose display text isn't a plain int/float but still
 # reads best right-aligned.
