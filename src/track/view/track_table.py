@@ -3,7 +3,7 @@
 
 from pathlib import Path
 
-from PySide6.QtCore import Property, QRect, QRectF, Qt
+from PySide6.QtCore import Property, QRect, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath
 from PySide6.QtWidgets import QStyle, QStyledItemDelegate, QStyleOptionViewItem, QTableView
 
@@ -22,6 +22,8 @@ _CELL_PADDING = 8
 class TrackTable(QTableView):
     """QTableView with themable row-semantics colors and now-playing state."""
 
+    resized = Signal()
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setObjectName("TrackTable")
@@ -33,6 +35,10 @@ class TrackTable(QTableView):
         self._rating_color = QColor("#EAD685")
         self._now_playing_path: str | None = None
         self.setMouseTracking(True)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.resized.emit()
 
     # ── Now playing ───────────────────────────────────────────────────────
 

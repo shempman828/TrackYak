@@ -1,6 +1,6 @@
 """Column setup, visibility, ordering and saved state for the track views."""
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QHeaderView, QMenu, QTableView
 
@@ -43,8 +43,8 @@ class TrackViewColumnsMixin:
         # Interactive resizing so users can drag column edges
         header = self.table.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.Interactive)
-        # The last column takes the free width, so the table always fills the view.
-        header.setStretchLastSection(True)
+        # Columns fit the view: _fit_columns_to_width runs after each resize and load.
+        header.setResizeContentsPrecision(0)  # content hints measure the visible rows only
         header.setDefaultAlignment(Qt.AlignLeft | Qt.AlignVCenter)
         self.table.setShowGrid(False)
         # Give a sensible default width; saved widths will override this
@@ -68,6 +68,31 @@ class TrackViewColumnsMixin:
         self.table.startDrag = self.startDrag
 
         self._set_initial_column_visibility()
+
+        self._fit_timer = QTimer(self)
+        self._fit_timer.setSingleShot(True)
+        self._fit_timer.setInterval(30)
+        self._fit_timer.timeout.connect(self._fit_columns_to_width)
+        self.table.resized.connect(self._fit_timer.start)
+        self.model.modelReset.connect(self._fit_timer.start)
+        self.model.rowsInserted.connect(lambda *_: self._fit_timer.start())
+
+    def _fit_columns_to_width(self):
+        """Fit the visible columns to the view: number and date columns take their content width,
+        text columns share the rest in proportion to their content, so nothing scrolls sideways."""
+        header = self.table.horizontalHeader()
+        keys = list(self.columns)
+        visible = [i for i in range(header.count()) if not header.isSectionHidden(i)]
+        content = {i: max(header.sectionSizeHint(i), self.table.sizeHintForColumn(i) + 16) for i in visible}
+        text = [i for i in visible if getattr(self.track_fields.get(keys[i]), "type", str) is str]
+        fixed = [i for i in visible if i not in text]
+        for i in fixed:
+            header.resizeSection(i, content[i])
+        room = self.table.viewport().width() - sum(content[i] for i in fixed)
+        need = sum(content[i] for i in text)
+        floor = self.table.fontMetrics().horizontalAdvance("M" * 6)
+        for i in text:
+            header.resizeSection(i, max(floor, room * content[i] // need) if need else floor)
 
     def _set_initial_column_visibility(self):
         """Hide the default-hidden columns."""
@@ -160,6 +185,7 @@ class TrackViewColumnsMixin:
                 action.setChecked(True)  # hiding the last column would leave no header to right-click
                 return
             self.table.setColumnHidden(i, not action.isChecked())
+            self._fit_timer.start()
             self.save_column_state()
 
     def show_column_customization(self):
