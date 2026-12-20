@@ -1644,6 +1644,13 @@ QPushButton[queueTool="true"]:pressed {
     border-color: #8599ea;
 }
 
+/* The app's one disabled look (as QPushButton:disabled), which these id and property rules would hide. */
+QPushButton[queueTool="true"]:disabled,
+QPushButton#QueueRemoveButton:disabled {
+    color: #6a7296;
+    border-color: #2a2c3e;
+}
+
 /* ── PLAYER DOCK TRANSPORT BUTTONS (previous/play/pause/stop/next) ──────────── */
 QPushButton[playerCtrlBtn="true"] {
     border: none;
