@@ -262,6 +262,12 @@ class PlayerUI(PlayerContextMenuMixin, QWidget):
         self.media_vol_down_shortcut = _shortcut(Qt.Key_VolumeDown, player.decrease_volume, app_wide=True)
         self.media_mute_shortcut = _shortcut(Qt.Key_VolumeMute, self._toggle_mute, app_wide=True)
 
+    def _shuffle_library(self):
+        """Idle action: replace the queue with the whole library, shuffled, and play."""
+        from src.track.track_shuffle import play_tracks
+
+        play_tracks(self, self.controller, self.controller.get.get_all_entities("Track"), shuffle=True)
+
     def _toggle_mute(self):
         """Toggle mute: set volume to 0 or restore previous level."""
         player = self.controller.mediaplayer
@@ -417,6 +423,7 @@ class PlayerUI(PlayerContextMenuMixin, QWidget):
             self.waveform.seek_requested.connect(self._on_seek_released)
             self.repeat_button.clicked.connect(self._on_repeat_clicked)
             self.mute_button.clicked.connect(self._toggle_mute)
+            self.track_info_widget.shuffle_library_requested.connect(self._shuffle_library)
 
             # Connect PLAYER signals to UI updates
             self.player.position_changed.connect(self.update_position)

@@ -1,5 +1,5 @@
-from PySide6.QtCore import QSize, Qt, QTimer
-from PySide6.QtWidgets import QLabel, QVBoxLayout, QWidget
+from PySide6.QtCore import QSize, Qt, QTimer, Signal
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 from sqlalchemy.exc import SQLAlchemyError
 
 from src.foundation.censor import censor_text
@@ -161,6 +161,8 @@ class TrackInfoWidget(QWidget):
     - Album name  → muted text (#7a82a8), clickable → opens AlbumEditor
     """
 
+    shuffle_library_requested = Signal()
+
     def __init__(self, controller, parent=None):
         super().__init__(parent)
         self.controller = controller
@@ -187,9 +189,25 @@ class TrackInfoWidget(QWidget):
         self.album_label.setAlignment(Qt.AlignCenter)
         self.album_label.setObjectName("PlayerAlbumLabel")
 
+        # Idle row: a hint and the one action, as the shared EmptyState has
+        self.idle_row = QWidget()
+        idle_layout = QHBoxLayout(self.idle_row)
+        idle_layout.setContentsMargins(0, 0, 0, 0)
+        idle_layout.setSpacing(8)
+        hint = QLabel("Double-click a track, or")
+        hint.setProperty("textRole", "muted")
+        shuffle = QPushButton("Shuffle library", objectName="EmptyStateAction", cursor=Qt.PointingHandCursor)
+        shuffle.clicked.connect(self.shuffle_library_requested)
+        idle_layout.addStretch()
+        idle_layout.addWidget(hint)
+        idle_layout.addWidget(shuffle)
+        idle_layout.addStretch()
+        self.idle_row.hide()
+
         layout.addWidget(self.title_label)
         layout.addWidget(self.artist_label)
         layout.addWidget(self.album_label)
+        layout.addWidget(self.idle_row)
 
     # ── Public API ────────────────────────────────────────────────────────────
 
@@ -234,14 +252,13 @@ class TrackInfoWidget(QWidget):
         self._current_track = None
         self._set_idle(True)
         self.title_label.setText("Nothing playing")
-        self.artist_label.setText("Double-click a track to play it")
-        self.artist_label.show()
-        self.album_label.setText("")
-        self.album_label.hide()
+        for label in (self.artist_label, self.album_label):
+            label.setText("")
+            label.hide()
 
     def _set_idle(self, idle: bool):
-        """Switch the labels between the track look and the muted idle look (QSS [idle])."""
+        """Switch between the track labels and the idle row; QSS [idle] mutes the title."""
         self.setProperty("idle", idle)
-        for label in (self.title_label, self.artist_label):
-            label.style().unpolish(label)
-            label.style().polish(label)
+        self.idle_row.setVisible(idle)
+        self.title_label.style().unpolish(self.title_label)
+        self.title_label.style().polish(self.title_label)

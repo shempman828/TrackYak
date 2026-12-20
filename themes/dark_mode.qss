@@ -1342,8 +1342,9 @@ QLabel#PlayerTrackLabel {
     color: #9aa2cc;
 }
 
-#PlayerTrackInfo[idle="true"] QLabel#PlayerArtistLabel {
-    color: #7a82a8;
+/* The idle action shares the 102px dock with the transport: one text line high */
+#PlayerTrackInfo QPushButton#EmptyStateAction {
+    padding: 0 12px;
 }
 
 QLabel#PlayerArtistLabel {
