@@ -42,6 +42,7 @@ class _DockHarness(QWidget):
     update_position = PlayerUI.update_position
     _on_seek_pressed = PlayerUI._on_seek_pressed
     _on_seek_released = PlayerUI._on_seek_released
+    _set_times = PlayerUI._set_times
     format_time = staticmethod(PlayerUI.format_time)
 
     seek_requested = Signal(int)
@@ -54,6 +55,7 @@ class _DockHarness(QWidget):
         self.waveform = WaveformSeekBar()
         self.waveform.setGeometry(0, 0, 400, 40)
         self.position_label = QLabel()
+        self.duration_label = QLabel()
 
 
 @pytest.fixture

@@ -166,6 +166,7 @@ class TrackInfoWidget(QWidget):
         self.controller = controller
         self._current_track = None
 
+        self.setObjectName("PlayerTrackInfo")
         layout = QVBoxLayout(self)
         layout.setSpacing(1)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -198,6 +199,7 @@ class TrackInfoWidget(QWidget):
         if track is None:
             self.clear()
             return
+        self._set_idle(False)
 
         title = getattr(track, "track_name", "") or "Unknown Title"
         self.title_label.setText(censor_text(title))
@@ -228,7 +230,18 @@ class TrackInfoWidget(QWidget):
         self.album_label.setVisible(bool(album_name))
 
     def clear(self):
+        """Show the idle message: what plays here, and how to start."""
         self._current_track = None
-        self.title_label.setText("")
-        self.artist_label.setText("")
+        self._set_idle(True)
+        self.title_label.setText("Nothing playing")
+        self.artist_label.setText("Double-click a track to play it")
+        self.artist_label.show()
         self.album_label.setText("")
+        self.album_label.hide()
+
+    def _set_idle(self, idle: bool):
+        """Switch the labels between the track look and the muted idle look (QSS [idle])."""
+        self.setProperty("idle", idle)
+        for label in (self.title_label, self.artist_label):
+            label.style().unpolish(label)
+            label.style().polish(label)

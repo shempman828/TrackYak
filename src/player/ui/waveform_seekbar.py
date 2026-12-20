@@ -148,7 +148,8 @@ class WaveformSeekBar(QWidget):
 
         pal = self.palette()
         played_col = pal.color(QPalette.Highlight)
-        unplayed_col = pal.color(QPalette.Mid)
+        unplayed_col = QColor(played_col)
+        unplayed_col.setAlpha(70)
         head_col = pal.color(QPalette.Text)
         if not self.isEnabled():
             played_col = _dim(played_col)
@@ -172,7 +173,7 @@ class WaveformSeekBar(QWidget):
         if self._duration_ms > 0:
             head_x = self._x_at_ms(self._played_ms())
             painter.setPen(head_col)
-            painter.drawLine(int(head_x), 0, int(head_x), h)
+            painter.drawLine(int(head_x), _V_PAD, int(head_x), h - _V_PAD)
 
         painter.end()
 

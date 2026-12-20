@@ -1334,8 +1334,16 @@ QDockWidget#PlayerDock > QWidget {
 
 QLabel#PlayerTrackLabel {
     color: #b8c0f0;
-    font-style: italic;
     font-size: 15px;
+    font-weight: 600;
+}
+
+#PlayerTrackInfo[idle="true"] QLabel#PlayerTrackLabel {
+    color: #9aa2cc;
+}
+
+#PlayerTrackInfo[idle="true"] QLabel#PlayerArtistLabel {
+    color: #7a82a8;
 }
 
 QLabel#PlayerArtistLabel {
@@ -1349,7 +1357,8 @@ QLabel#PlayerAlbumLabel {
 }
 
 QLabel#PlayerPositionLabel {
-    font-size: 14px;
+    color: #7a82a8;
+    font-size: 12px;
 }
 
 /* ── SPECIAL: Mini Player ─────────────────────────────────────────────────────── */

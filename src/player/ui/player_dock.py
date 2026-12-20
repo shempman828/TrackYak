@@ -113,11 +113,13 @@ class PlayerUI(PlayerContextMenuMixin, QWidget):
         self.waveform = WaveformSeekBar()
         self.waveform.setEnabled(False)
 
-        # Position label
-        self.position_label = QLabel("0:00 / 0:00")
-        self.position_label.setAlignment(Qt.AlignCenter)
-        self.position_label.setFixedWidth(100)
-        self.position_label.setObjectName("PlayerPositionLabel")
+        # Elapsed time at the left of the waveform, total time at the right
+        self.position_label = QLabel()
+        self.duration_label = QLabel()
+        for label, align in ((self.position_label, Qt.AlignRight), (self.duration_label, Qt.AlignLeft)):
+            label.setAlignment(align | Qt.AlignVCenter)
+            label.setFixedWidth(44)
+            label.setObjectName("PlayerPositionLabel")
 
         # Main horizontal layout
         layout = QHBoxLayout(self)
@@ -143,8 +145,10 @@ class PlayerUI(PlayerContextMenuMixin, QWidget):
 
         # Progress row
         progress_row = QHBoxLayout()
-        progress_row.addWidget(self.waveform)
+        progress_row.setSpacing(10)
         progress_row.addWidget(self.position_label)
+        progress_row.addWidget(self.waveform)
+        progress_row.addWidget(self.duration_label)
 
         center_layout.addLayout(info_row)
         center_layout.addLayout(progress_row)
@@ -161,7 +165,9 @@ class PlayerUI(PlayerContextMenuMixin, QWidget):
         rating_layout = QHBoxLayout(rating_container)
         rating_layout.setSpacing(4)
         rating_layout.setContentsMargins(0, 0, 0, 0)
-        rating_layout.addWidget(QLabel("Rating:"))
+        rating_caption = QLabel("Rating")
+        rating_caption.setProperty("textRole", "muted")
+        rating_layout.addWidget(rating_caption)
         rating_layout.addWidget(self.rating_stars)
         rating_container.hide()
         self.rating_container = rating_container
@@ -256,7 +262,7 @@ class PlayerUI(PlayerContextMenuMixin, QWidget):
         """
         # Reset position display immediately on every track change
         self.waveform.set_position(0)
-        self.position_label.setText("0:00 / 0:00")
+        self._set_times(0, 0)
 
         try:
             if file_path:
@@ -467,24 +473,30 @@ class PlayerUI(PlayerContextMenuMixin, QWidget):
 
         if mediaplayer.duration > 0 and not self.waveform.is_dragging:
             self.waveform.set_position(position)
-        self.position_label.setText(f"{self.format_time(position)} / {self.format_time(mediaplayer.duration)}")
+        self._set_times(position, mediaplayer.duration)
 
     def update_duration(self, duration: int):
         """Update duration label and enable the waveform bar."""
         if duration > 0:
             self.waveform.setEnabled(True)
             self.waveform.set_duration(duration)
-            self.position_label.setText(f"0:00 / {self.format_time(duration)}")
         else:
             self.waveform.setEnabled(False)
             self.waveform.set_duration(0)
-            self.position_label.setText("0:00 / 0:00")
+        self._set_times(0, duration)
+
+    def _set_times(self, position: int, duration: int):
+        """Show elapsed and total time; hide both when there is no track."""
+        self.position_label.setText(self.format_time(position))
+        self.duration_label.setText(self.format_time(duration))
+        for label in (self.position_label, self.duration_label):
+            label.setVisible(duration > 0)
 
     @staticmethod
     def format_time(ms: int) -> str:
-        """Convert milliseconds to MM:SS format."""
+        """Convert milliseconds to M:SS format."""
         minutes, seconds = divmod(ms // 1000, 60)
-        return f"{minutes:02}:{seconds:02}"
+        return f"{minutes}:{seconds:02}"
 
     def handle_state_change(self, state: str):
         """Update UI button states based on player state."""
