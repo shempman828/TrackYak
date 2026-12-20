@@ -1666,6 +1666,18 @@ QPushButton[playerCtrlBtn="true"] {
     background: transparent;
 }
 
+/* Repeat: a ring like the transport buttons, in its icon's color */
+QPushButton#PlayerRepeatButton {
+    background: transparent;
+    border: 2px solid rgba(214, 133, 234, 0.75);
+    border-radius: 22px;
+    padding: 0;
+}
+
+QPushButton#PlayerRepeatButton:hover {
+    background: rgba(214, 133, 234, 0.12);
+}
+
 /* ── "NOW PLAYING" TAB BAR (lyrics/credits/about) ──────────────────────────── */
 /* Text-only tabs; the active tab gets an accent underline. */
 QPushButton[npTab="true"] {

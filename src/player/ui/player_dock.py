@@ -92,13 +92,27 @@ class PlayerUI(PlayerContextMenuMixin, QWidget):
         self.stop_button = self._create_button("stop_button.svg", "Stop")
         self.next_button = self._create_button("next_button.svg", "Next Track")
         self.pause_button.hide()
+        # Play/Pause is the main control: the largest ring
+        for btn in (self.play_button, self.pause_button):
+            btn.setFixedSize(64, 64)
+            btn.setIconSize(QSize(54, 54))
 
         # Repeat button
         self.repeat_button = QPushButton()
         self.repeat_button.setCheckable(True)
         self._update_repeat_button()
-        self.repeat_button.setFixedSize(48, 48)
-        self.repeat_button.setIconSize(QSize(32, 32))
+        self.repeat_button.setObjectName("PlayerRepeatButton")
+        self.repeat_button.setFixedSize(44, 44)
+        self.repeat_button.setIconSize(QSize(24, 24))
+
+        # Speaker button before the volume slider: click to mute or unmute
+        self.mute_button = QPushButton()
+        self.mute_button.setIcon(QIcon(icon("volume.svg")))
+        self.mute_button.setIconSize(QSize(20, 20))
+        self.mute_button.setFixedSize(28, 28)
+        self.mute_button.setProperty("playerCtrlBtn", True)
+        self.mute_button.setCursor(Qt.PointingHandCursor)
+        self.mute_button.setToolTip("Mute")
 
         # Volume slider
         self.volume_slider = QSlider(Qt.Horizontal)
@@ -178,6 +192,7 @@ class PlayerUI(PlayerContextMenuMixin, QWidget):
 
         right_layout.addWidget(rating_container)
         right_layout.addSpacing(16)
+        right_layout.addWidget(self.mute_button)
         right_layout.addWidget(self.volume_slider)
         right_layout.addWidget(self.repeat_button)
         layout.addWidget(right_widget)
@@ -188,9 +203,9 @@ class PlayerUI(PlayerContextMenuMixin, QWidget):
         """Helper to create a fixed-size button with scaled icon."""
         btn = QPushButton()
         btn.setIcon(QIcon(icon(icon_file)))
-        btn.setIconSize(QSize(48, 48))  # <-- scale icon inside button
+        btn.setIconSize(QSize(42, 42))
         btn.setToolTip(tooltip)
-        btn.setFixedSize(64, 64)
+        btn.setFixedSize(52, 52)
         btn.setProperty("playerCtrlBtn", True)
         btn.setCursor(Qt.PointingHandCursor)
         return btn
@@ -397,6 +412,7 @@ class PlayerUI(PlayerContextMenuMixin, QWidget):
             self.waveform.scrub_started.connect(self._on_seek_pressed)
             self.waveform.seek_requested.connect(self._on_seek_released)
             self.repeat_button.clicked.connect(self._on_repeat_clicked)
+            self.mute_button.clicked.connect(self._toggle_mute)
 
             # Connect PLAYER signals to UI updates
             self.player.position_changed.connect(self.update_position)
