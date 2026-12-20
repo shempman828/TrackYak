@@ -20,6 +20,7 @@ from src.player.ui.track_info_widget import TrackInfoWidget
 from src.player.ui.waveform_seekbar import WaveformSeekBar
 
 _ART_SIZE = 56
+_NO_ART = "♪"  # the album grid's no-art glyph
 
 
 class PlayerUI(PlayerContextMenuMixin, QWidget):
@@ -152,6 +153,8 @@ class PlayerUI(PlayerContextMenuMixin, QWidget):
         # Album cover of the playing track: an empty tile when nothing plays
         self.art_label = QLabel(objectName="PlayerArt")
         self.art_label.setFixedSize(_ART_SIZE, _ART_SIZE)
+        self.art_label.setAlignment(Qt.AlignCenter)
+        self.art_label.setText(_NO_ART)
         layout.addWidget(self.art_label)
         layout.addSpacing(8)
 
@@ -335,7 +338,7 @@ class PlayerUI(PlayerContextMenuMixin, QWidget):
         self.rating_stars.set_current_file(None)
         self.rating_stars.set_rating(0.0)
         self.track_info_widget.clear()
-        self.art_label.clear()
+        self.art_label.setText(_NO_ART)
         self.current_track_info = ""
 
     def _show_art(self, track):
@@ -344,7 +347,7 @@ class PlayerUI(PlayerContextMenuMixin, QWidget):
         cache = get_artwork_cache()
         pixmap = cache.get_pixmap(album, "front", bool(getattr(album, "art_is_explicit", False))) if cache and album else QPixmap()
         if pixmap.isNull():
-            self.art_label.clear()
+            self.art_label.setText(_NO_ART)
             return
         ratio = self.devicePixelRatioF()
         side = round(_ART_SIZE * ratio)

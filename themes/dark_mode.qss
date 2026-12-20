@@ -1360,6 +1360,8 @@ QLabel#PlayerAlbumLabel {
 QLabel#PlayerArt {
     background-color: #1a1b26;
     border-radius: 8px;
+    color: #555e7a;
+    font-size: 24px;
 }
 
 QLabel#PlayerPositionLabel {
