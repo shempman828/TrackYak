@@ -22,7 +22,7 @@ from src.foundation.config_setup import app_config
 from src.player.core.waveform_cache import N_BUCKETS
 
 _MIN_WIDTH = 200
-_HEIGHT = 40
+_HEIGHT = 50
 _V_PAD = 4  # px above/below the envelope
 _TRACK_H = 6  # fallback progress-bar thickness
 _LOG_K = 9.0  # companding strength for the perceptual display mode

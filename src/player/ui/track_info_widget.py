@@ -136,6 +136,7 @@ class _ElidingLabel(QLabel):
     def setText(self, text):
         self._full_text = text or ""
         self._apply_elision()
+        self.updateGeometry()  # the size hint follows the full text
 
     def text(self):
         return self._full_text
@@ -151,10 +152,15 @@ class _ElidingLabel(QLabel):
     def minimumSizeHint(self):
         return QSize(0, super().minimumSizeHint().height())
 
+    def sizeHint(self):
+        """Ask for the full text width; the layout gives less and the text elides."""
+        self.ensurePolished()  # the QSS font sets the width
+        return QSize(self.fontMetrics().horizontalAdvance(self._full_text) + 2, super().sizeHint().height())
+
 
 class TrackInfoWidget(QWidget):
     """
-    A small three-line display showing track name, artist, and album.
+    A two-line display: track name, then "artist · album (year)".
 
     - Track name  → text-primary color (#b8c0f0), scrolls if too long
     - Artist name → accent blue-purple (#8599ea), clickable → opens ArtistEditor
@@ -204,9 +210,18 @@ class TrackInfoWidget(QWidget):
         idle_layout.addStretch()
         self.idle_row.hide()
 
+        # Artist and album share one line under the title: "Artist · Album (Year)"
+        self.album_separator = QLabel("·")
+        self.album_separator.setProperty("textRole", "muted")
+        byline = QHBoxLayout()
+        byline.setSpacing(6)
+        byline.addStretch()
+        for widget in (self.artist_label, self.album_separator, self.album_label):
+            byline.addWidget(widget)
+        byline.addStretch()
+
         layout.addWidget(self.title_label)
-        layout.addWidget(self.artist_label)
-        layout.addWidget(self.album_label)
+        layout.addLayout(byline)
         layout.addWidget(self.idle_row)
 
     # ── Public API ────────────────────────────────────────────────────────────
@@ -246,6 +261,7 @@ class TrackInfoWidget(QWidget):
             album_display = censored_album_name
         self.album_label.setText(album_display)
         self.album_label.setVisible(bool(album_name))
+        self.album_separator.setVisible(bool(artist_name and album_name))
 
     def clear(self):
         """Show the idle message: what plays here, and how to start."""
@@ -255,6 +271,7 @@ class TrackInfoWidget(QWidget):
         for label in (self.artist_label, self.album_label):
             label.setText("")
             label.hide()
+        self.album_separator.hide()
 
     def _set_idle(self, idle: bool):
         """Switch between the track labels and the idle row; QSS [idle] mutes the title."""
