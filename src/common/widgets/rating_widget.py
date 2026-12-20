@@ -1,4 +1,4 @@
-"""Interactive 0-10 rating shown as five stars (one star = 2 points), in 0.5 steps."""
+"""Interactive 0-10 rating shown as ten stars (one star = 1 point), in half-star steps."""
 
 import math
 
@@ -8,20 +8,20 @@ from PySide6.QtWidgets import QWidget
 
 _MAX_RATING = 10.0
 _STEP = 0.5
-_STARS = 5  # as the track list draws user_rating
+_STARS = 10  # one star per rating point
 _PER_STAR = _MAX_RATING / _STARS
 _OFF_COLOR = QColor(122, 130, 168, 90)  # track list: muted text at 35%
 _ON_COLOR = QColor("#EAD685")  # track list ratingColor (gold)
 
 
 class RatingStarsWidget(QWidget):
-    """Interactive 0-10 rating as five stars, in 0.5 steps (mouse or keyboard)."""
+    """Interactive 0-10 rating as ten stars, in half-star steps (mouse or keyboard)."""
 
     rating_changed = Signal(float)  # Emits new rating
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setMinimumWidth(100)
+        self.setMinimumWidth(160)
         self.setMinimumHeight(30)
         self.setFocusPolicy(Qt.StrongFocus)
         self.setMouseTracking(True)  # hover preview without a pressed button
@@ -105,7 +105,7 @@ class RatingStarsWidget(QWidget):
 
     def _star_geometry(self):
         """Return (star_size, spacing, start_x, start_y) shared by painting and hit-testing."""
-        star_size = max(1, min(self.height() - 4, 16))
+        star_size = max(1, min(self.height() - 4, 13))
         spacing = star_size * 0.25
         total_width = _STARS * star_size + (_STARS - 1) * spacing
         start_x = max(0, (self.width() - total_width) / 2)
@@ -152,7 +152,7 @@ class RatingStarsWidget(QWidget):
         painter.restore()
 
     def _calculate_rating_from_pos(self, pos) -> float:
-        """Return rating based on mouse position, snapped to 0.5 steps (quarter stars)."""
+        """Return rating based on mouse position, snapped to half stars."""
         star_size, spacing, start_x, _ = self._star_geometry()
         cell = star_size + spacing
         rel_x = pos.x() - start_x
@@ -167,8 +167,8 @@ class RatingStarsWidget(QWidget):
         # The zones use the star's drawn width, not the wider cell, so the
         # click zone matches how _draw_star fills it.
         pos_in_star = min(1.0, (rel_x - star_index * cell) / star_size)
-        quarters = max(1, math.ceil(pos_in_star * 4))
-        return self._clamp(star_index * _PER_STAR + quarters * _STEP)
+        halves = max(1, math.ceil(pos_in_star * 2))
+        return self._clamp(star_index * _PER_STAR + halves * _STEP * _PER_STAR)
 
     def sizeHint(self):
         """Provide sensible default size."""

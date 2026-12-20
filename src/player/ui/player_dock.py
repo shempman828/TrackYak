@@ -2,25 +2,20 @@ from contextlib import suppress
 from pathlib import Path
 
 from PySide6.QtCore import QSize, Qt, QThreadPool, QTimer, Signal
-from PySide6.QtGui import QIcon, QKeySequence, QPixmap, QShortcut
+from PySide6.QtGui import QIcon, QKeySequence, QShortcut
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QSlider, QVBoxLayout, QWidget
 from sqlalchemy.exc import SQLAlchemyError
 
-from src.album.view.album_widget import rounded_pixmap
 from src.common.widgets.rating_widget import RatingStarsWidget
 from src.foundation.asset_paths import icon
 from src.foundation.config_setup import app_config
 from src.foundation.logger_config import logger
 from src.foundation.status_utility import StatusManager
-from src.image.artwork_cache import get_artwork_cache
 from src.player.core.track_display_formatter import format_track_display
 from src.player.core.waveform_cache import WaveformWorker, waveform_cache
 from src.player.ui.player_context_menu import PlayerContextMenuMixin
 from src.player.ui.track_info_widget import TrackInfoWidget
 from src.player.ui.waveform_seekbar import WaveformSeekBar
-
-_ART_SIZE = 56
-_NO_ART = "♪"  # the album grid's no-art glyph
 
 
 class PlayerUI(PlayerContextMenuMixin, QWidget):
@@ -148,14 +143,6 @@ class PlayerUI(PlayerContextMenuMixin, QWidget):
         # Section 1: Playback controls
         for btn in [self.previous_button, self.play_button, self.pause_button, self.stop_button, self.next_button]:
             layout.addWidget(btn)
-        layout.addSpacing(8)
-
-        # Album cover of the playing track: an empty tile when nothing plays
-        self.art_label = QLabel(objectName="PlayerArt")
-        self.art_label.setFixedSize(_ART_SIZE, _ART_SIZE)
-        self.art_label.setAlignment(Qt.AlignCenter)
-        self.art_label.setText(_NO_ART)
-        layout.addWidget(self.art_label)
         layout.addSpacing(8)
 
         # Section 2: Track info and progress
@@ -320,7 +307,6 @@ class PlayerUI(PlayerContextMenuMixin, QWidget):
 
                     # Update the rich track info widget (title + artist + album)
                     self.track_info_widget.update_track(track)
-                    self._show_art(track)
                     # Also keep the plain-text fallback for anything that reads it
                     self.current_track_info = format_track_display(track)
                 else:
@@ -338,22 +324,7 @@ class PlayerUI(PlayerContextMenuMixin, QWidget):
         self.rating_stars.set_current_file(None)
         self.rating_stars.set_rating(0.0)
         self.track_info_widget.clear()
-        self.art_label.setText(_NO_ART)
         self.current_track_info = ""
-
-    def _show_art(self, track):
-        """Show the album's cached front cover, rounded; an empty tile when there is none."""
-        album = getattr(track, "album", None)
-        cache = get_artwork_cache()
-        pixmap = cache.get_pixmap(album, "front", bool(getattr(album, "art_is_explicit", False))) if cache and album else QPixmap()
-        if pixmap.isNull():
-            self.art_label.setText(_NO_ART)
-            return
-        ratio = self.devicePixelRatioF()
-        side = round(_ART_SIZE * ratio)
-        pixmap = pixmap.scaled(side, side, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation).copy(0, 0, side, side)
-        pixmap.setDevicePixelRatio(ratio)
-        self.art_label.setPixmap(rounded_pixmap(pixmap, 8))
 
     def setup_timers(self):
         """Set up periodic UI updates and auto-hide timer."""
