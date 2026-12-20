@@ -164,8 +164,10 @@ class PlayerUI(PlayerContextMenuMixin, QWidget):
         progress_row.addWidget(self.waveform)
         progress_row.addWidget(self.duration_label)
 
+        center_layout.addStretch()  # the stretches keep the idle block together and centered
         center_layout.addLayout(info_row)
         center_layout.addLayout(progress_row)
+        center_layout.addStretch()
         layout.addWidget(center_widget, 1)  # Stretch factor
 
         # Section 3: Rating and volume
@@ -517,11 +519,11 @@ class PlayerUI(PlayerContextMenuMixin, QWidget):
         self._set_times(0, duration)
 
     def _set_times(self, position: int, duration: int):
-        """Show elapsed and total time; hide both when there is no track."""
+        """Show elapsed and total time; hide them and the waveform when there is no track."""
         self.position_label.setText(self.format_time(position))
         self.duration_label.setText(self.format_time(duration))
-        for label in (self.position_label, self.duration_label):
-            label.setVisible(duration > 0)
+        for widget in (self.position_label, self.duration_label, self.waveform):
+            widget.setVisible(duration > 0)
 
     @staticmethod
     def format_time(ms: int) -> str:
