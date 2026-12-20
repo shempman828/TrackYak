@@ -4,9 +4,9 @@
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import QMenu, QPushButton
+from PySide6.QtWidgets import QMenu, QVBoxLayout
 
-from src.charts.ui.chart_table_placeholder import install_empty_placeholder
+from src.common.widgets.empty_state import EmptyState
 from src.foundation.logger_config import logger
 from src.track.view.track_table import RIGHT_ALIGNED_COLUMNS, TrackRowDelegate
 from src.track.view.track_toolbar import SelectionBar, TrackToolbar
@@ -143,18 +143,12 @@ class TrackViewToolbarMixin:
         header.setContextMenuPolicy(Qt.CustomContextMenu)
         header.customContextMenuRequested.connect(lambda _pos: self.show_column_menu())
 
-        self._empty_placeholder = install_empty_placeholder(self.table, self._empty_library_text)
-        # Offered under a scoped no-match message: widen the search instead
-        # of leaving the user at a dead end.
-        self._empty_action = QPushButton("", self.table.viewport())
-        self._empty_action.setObjectName("EmptyStateAction")
-        self._empty_action.setCursor(Qt.PointingHandCursor)
-        self._empty_action.clicked.connect(self._on_empty_action)
-        self._empty_action.hide()
-        viewport_layout = self.table.viewport().layout()
-        viewport_layout.insertStretch(0)
-        viewport_layout.addWidget(self._empty_action, 0, Qt.AlignHCenter)
-        viewport_layout.addStretch()
+        # Over the viewport, so it shows only where no rows are painted. Its action
+        # clears or widens a search, so a no-match is not a dead end.
+        self._empty_state = EmptyState(parent=self.table.viewport())
+        self._empty_state.action.clicked.connect(self._on_empty_action)
+        self._empty_state.hide()
+        QVBoxLayout(self.table.viewport()).addWidget(self._empty_state)
 
         play_next, queue, edit, delete = self._selection_bar_actions()
         self.selection_bar = SelectionBar(play_next, queue, edit, delete, self.table.clearSelection, self)
@@ -209,28 +203,24 @@ class TrackViewToolbarMixin:
         bar.show()
 
     def _sync_empty_state(self):
-        """Show the right empty-state message (loading, no match, empty library)."""
-        placeholder = getattr(self, "_empty_placeholder", None)
-        if placeholder is None:
+        """Show the right empty state (loading, no match, empty library)."""
+        state = getattr(self, "_empty_state", None)
+        if state is None:
             return
-        scoped_no_match = self._filter_active and not self._filtered_tracks and self._search_field_name != SEARCH_ALL
-        self._empty_action.setVisible(self._filter_active and not self._filtered_tracks)
-        self._empty_action.setText("Search All Columns" if scoped_no_match else "Clear Search")
         if not getattr(self, "_tracks_loaded", True):
-            placeholder.setText("Loading library…")
-            placeholder.show()
-            return
-        if self._filter_active:
-            if self._filtered_tracks:
-                placeholder.hide()
-                return
-            text = f"No tracks match “{self.search_bar.text().strip()}”"
-            text += f" in {self._search_field_label}." if scoped_no_match else "."
-            placeholder.setText(text)
-            placeholder.show()
-            return
-        placeholder.setText(self._empty_library_text)
-        placeholder.setVisible(not self._all_tracks)
+            state.set_content(title="Loading library…")
+        elif self._filter_active:
+            scoped = self._search_field_name != SEARCH_ALL
+            state.set_content(
+                "search.svg",
+                f"No tracks match “{self.search_bar.text().strip()}”" + (f" in {self._search_field_label}" if scoped else ""),
+                "Search all columns to find it in other fields." if scoped else "Check the spelling, or try fewer words.",
+                "Search All Columns" if scoped else "Clear Search",
+            )
+        else:
+            title, _, hint = self._empty_library_text.partition("\n")
+            state.set_content("toggle_queue.svg", title, hint)
+        state.setVisible(not getattr(self, "_tracks_loaded", True) or not self._visible_source())
 
     # ── Status line ───────────────────────────────────────────────────────
 

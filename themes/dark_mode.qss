@@ -1498,13 +1498,6 @@ QListView#QueueListView QScrollBar::sub-line:vertical {
     height: 0;
 }
 
-QLabel#QueueEmptyLabel {
-    background: #0b0c10;
-    color: #9aa2cc;
-    font-size: 12px;
-    padding: 32px 24px;
-}
-
 QPushButton#QueueRemoveButton {
     background: transparent;
     color: #9aa2cc;
@@ -3148,17 +3141,46 @@ QToolButton#SelectionBarClose {
     color: #9aa2cc;
 }
 
+/* ── EMPTY STATE (src/common/widgets/empty_state.py): icon tile, title, hint, action ── */
+QWidget#EmptyState,
+QLabel#EmptyStateTitle,
+QLabel#EmptyStateHint {
+    background: transparent;
+}
+
+QLabel#EmptyStateIcon {
+    color: #8599ea;
+    background-color: rgba(133, 153, 234, 0.12);
+    border-radius: 28px;
+    min-width: 56px;
+    max-width: 56px;
+    min-height: 56px;
+    max-height: 56px;
+}
+
+QLabel#EmptyStateTitle {
+    color: #b8c0f0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+QLabel#EmptyStateHint {
+    color: #7a82a8;
+    font-size: 13px;
+}
+
 QPushButton#EmptyStateAction {
     background-color: transparent;
     color: #8599ea;
     border: 1px solid rgba(133, 153, 234, 0.35);
     border-radius: 6px;
-    padding: 4px 12px;
+    padding: 5px 14px;
 }
 
 QPushButton#EmptyStateAction:hover {
-    color: #EAD685;
-    border-color: #EAD685;
+    color: #b8c0f0;
+    background-color: rgba(133, 153, 234, 0.12);
+    border-color: #8599ea;
 }
 
 /* ── TRACK EDIT DIALOG ───────────────────────────────────────────────────────── */

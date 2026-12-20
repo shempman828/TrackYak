@@ -13,6 +13,7 @@ from src.album.view.album_context_menu import AlbumContextMenuMixin
 from src.album.view.album_filtering import AlbumFilteringMixin
 from src.album.view.album_sorting import AlbumSortingMixin
 from src.album.view.album_widget import AlbumWidget
+from src.common.widgets.empty_state import EmptyState
 from src.common.widgets.flow_layout import ChipArea, FlowLayout
 from src.common.widgets.layout_utils import clear_layout
 from src.db.db_tables import Album, AlbumRoleAssociation
@@ -265,6 +266,11 @@ class AlbumView(AlbumContextMenuMixin, AlbumFilteringMixin, AlbumSortingMixin, Q
         self.grid_layout = FlowLayout(self.scroll_content)
         self.scroll_content.setLayout(self.grid_layout)
         self.scroll_area.setWidget(self.scroll_content)
+        # Over the viewport (above the empty grid), shown when no album matches.
+        self._empty_state = EmptyState("search.svg", "No albums match your filters", "Change the search or the filters, or clear them to see all albums.", "Clear Filters", self.scroll_area.viewport())
+        self._empty_state.action.clicked.connect(self._clear_filters)
+        self._empty_state.hide()
+        QVBoxLayout(self.scroll_area.viewport()).addWidget(self._empty_state)
 
         self.scroll_area.verticalScrollBar().valueChanged.connect(self._check_scroll_position)
         self.scroll_area.setContextMenuPolicy(Qt.CustomContextMenu)
@@ -302,13 +308,9 @@ class AlbumView(AlbumContextMenuMixin, AlbumFilteringMixin, AlbumSortingMixin, Q
     def _refresh_album_widgets(self):
         """Rebuild the grid from scratch up to display_count."""
         clear_layout(self.grid_layout)
-        if not self.filtered_albums:
-            empty_label = QLabel("No albums match your filters.")
-            empty_label.setProperty("textRole", "placeholder")
-            self.grid_layout.addWidget(empty_label)
-        else:
-            for album in self.filtered_albums[: self.display_count]:
-                self._add_album_widget(album)
+        self._empty_state.setVisible(not self.filtered_albums)
+        for album in self.filtered_albums[: self.display_count]:
+            self._add_album_widget(album)
         self.scroll_content.updateGeometry()
         self.grid_layout.update()
 

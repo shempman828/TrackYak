@@ -6,6 +6,7 @@ from PySide6.QtCore import QAbstractListModel, QModelIndex, Qt, QTimer, Signal
 from PySide6.QtGui import QAction, QColor, QFont
 from PySide6.QtWidgets import QAbstractItemView, QFrame, QHBoxLayout, QLabel, QListView, QMenu, QPushButton, QSizePolicy, QVBoxLayout, QWidget
 
+from src.common.widgets.empty_state import EmptyState
 from src.foundation.logger_config import logger
 from src.player.ui.track_info_widget import _ElidingLabel
 from src.track.edit.track_edit import MultiTrackEditDialog, TrackEditDialog
@@ -275,10 +276,7 @@ class QueueDockWidget(QWidget):
 
         root.addWidget(self._list_view)
 
-        self._empty_label = QLabel("No upcoming tracks.\nAdd tracks from the library to fill the queue.")
-        self._empty_label.setObjectName("QueueEmptyLabel")
-        self._empty_label.setAlignment(Qt.AlignHCenter | Qt.AlignTop)
-        self._empty_label.setWordWrap(True)
+        self._empty_label = EmptyState("toggle_queue.svg", "No upcoming tracks", "Add tracks from the library to fill the queue.")
         root.addWidget(self._empty_label, 1)
 
         # ── Remove-selected footer ────────────────────────────────────────
