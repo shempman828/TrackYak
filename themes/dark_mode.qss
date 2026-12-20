@@ -1352,7 +1352,7 @@ QLabel#PlayerArtistLabel {
 }
 
 QLabel#PlayerAlbumLabel {
-    color: #EAD685;
+    color: #7a82a8;
     font-size: 12px;
 }
 
@@ -1669,9 +1669,14 @@ QPushButton[playerCtrlBtn="true"] {
 /* Repeat: a ring like the transport buttons, in its icon's color */
 QPushButton#PlayerRepeatButton {
     background: transparent;
-    border: 2px solid rgba(214, 133, 234, 0.75);
+    border: 2px solid #34374d;
     border-radius: 22px;
     padding: 0;
+}
+
+QPushButton#PlayerRepeatButton[repeatOn="true"] {
+    border-color: #d685ea;
+    background: rgba(214, 133, 234, 0.14);
 }
 
 QPushButton#PlayerRepeatButton:hover {

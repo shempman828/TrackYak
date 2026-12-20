@@ -158,7 +158,7 @@ class TrackInfoWidget(QWidget):
 
     - Track name  → text-primary color (#b8c0f0), scrolls if too long
     - Artist name → accent blue-purple (#8599ea), clickable → opens ArtistEditor
-    - Album name  → gold (#EAD685), clickable → opens AlbumEditor
+    - Album name  → muted text (#7a82a8), clickable → opens AlbumEditor
     """
 
     def __init__(self, controller, parent=None):

@@ -214,6 +214,10 @@ class PlayerUI(PlayerContextMenuMixin, QWidget):
         """Update the repeat button icon and tooltip based on current mode."""
         self.repeat_button.setIcon(QIcon(icon(self.repeat_icons[self.repeat_mode])))
         self.repeat_button.setToolTip(self.repeat_labels[self.repeat_mode])
+        # QSS [repeatOn]: a bright ring only while a repeat mode is on
+        self.repeat_button.setProperty("repeatOn", self.repeat_mode != 0)
+        self.repeat_button.style().unpolish(self.repeat_button)
+        self.repeat_button.style().polish(self.repeat_button)
 
     def setup_keyboard_shortcuts(self):
         """
