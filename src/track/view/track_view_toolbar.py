@@ -145,7 +145,8 @@ class TrackViewToolbarMixin:
 
         # Over the viewport, so it shows only where no rows are painted. Its action
         # clears or widens a search, so a no-match is not a dead end.
-        self._empty_state = EmptyState(parent=self.table.viewport())
+        listed = [getattr(self, name, None) for name in ("play_button", "shuffle_button")]  # they act on the listed tracks
+        self._empty_state = EmptyState(parent=self.table.viewport(), needs_content=[b for b in listed if b is not None])
         self._empty_state.action.clicked.connect(self._on_empty_action)
         self._empty_state.hide()
         QVBoxLayout(self.table.viewport()).addWidget(self._empty_state)

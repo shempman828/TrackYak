@@ -12,10 +12,12 @@ class EmptyState(QWidget):
 
     Style: QSS #EmptyState, #EmptyStateIcon (tile; its `color` tints the icon), #EmptyStateTitle,
     #EmptyStateHint, #EmptyStateAction. Connect `action.clicked` for the action.
+    `needs_content`: the host's controls that cannot act on an empty list; they are disabled while this shows.
     """
 
-    def __init__(self, icon_name: str = "", title: str = "", hint: str = "", action: str = "", parent=None):
+    def __init__(self, icon_name: str = "", title: str = "", hint: str = "", action: str = "", parent=None, needs_content=()):
         super().__init__(parent)
+        self.needs_content = list(needs_content)
         self.setObjectName("EmptyState")
         self.icon = QLabel(objectName="EmptyStateIcon", alignment=Qt.AlignCenter)
         self.title = QLabel(objectName="EmptyStateTitle", alignment=Qt.AlignCenter, wordWrap=True)
@@ -31,6 +33,11 @@ class EmptyState(QWidget):
             layout.addSpacing(gap)
         layout.addStretch(3)
         self.set_content(icon_name, title, hint, action)
+
+    def setVisible(self, visible: bool) -> None:
+        super().setVisible(visible)
+        for widget in self.needs_content:
+            widget.setEnabled(not visible)
 
     def set_content(self, icon_name: str = "", title: str = "", hint: str = "", action: str = "") -> None:
         """Show these parts; a part with no value is hidden."""

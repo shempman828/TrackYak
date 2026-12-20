@@ -276,8 +276,7 @@ class QueueDockWidget(QWidget):
 
         root.addWidget(self._list_view)
 
-        self._empty_label = EmptyState("toggle_queue.svg", "No upcoming tracks", "Add tracks from the library to fill the queue.")
-        root.addWidget(self._empty_label, 1)
+
 
         # ── Remove-selected footer ────────────────────────────────────────
         footer = QWidget()
@@ -294,6 +293,10 @@ class QueueDockWidget(QWidget):
         footer_layout.addStretch()
 
         root.addWidget(footer)
+
+        # Below the list; Clear and Remove Selected have nothing to act on while it shows.
+        self._empty_label = EmptyState("toggle_queue.svg", "No upcoming tracks", "Add tracks from the library to fill the queue.", needs_content=[self._clear_btn, self._remove_btn])
+        root.insertWidget(root.indexOf(self._list_view) + 1, self._empty_label, 1)
 
         # ── Context menu actions ──────────────────────────────────────────
         self._ctx_edit_single = QAction("Edit Track", self)
