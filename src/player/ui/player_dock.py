@@ -169,6 +169,10 @@ class PlayerUI(PlayerContextMenuMixin, QWidget):
         rating_caption.setProperty("textRole", "muted")
         rating_layout.addWidget(rating_caption)
         rating_layout.addWidget(self.rating_stars)
+        # Keep the slot when hidden, so the center column does not move between states
+        size_policy = rating_container.sizePolicy()
+        size_policy.setRetainSizeWhenHidden(True)
+        rating_container.setSizePolicy(size_policy)
         rating_container.hide()
         self.rating_container = rating_container
 
