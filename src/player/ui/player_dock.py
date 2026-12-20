@@ -566,6 +566,7 @@ class PlayerUI(PlayerContextMenuMixin, QWidget):
         self.play_button.setVisible(not is_playing)
         self.pause_button.setVisible(is_playing)
         self.stop_button.setEnabled(state != "stopped")
+        self.waveform.set_paused(state == "paused")
         self._update_nav_buttons()
 
         # Auto-show when playback starts if auto-hide is enabled

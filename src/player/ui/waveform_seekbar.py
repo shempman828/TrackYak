@@ -50,6 +50,7 @@ class WaveformSeekBar(QWidget):
         self._peaks: np.ndarray | None = None
         self._dragging: bool = False
         self._drag_ms: int = 0
+        self._paused: bool = False
 
         self.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
         self.setMinimumWidth(_MIN_WIDTH)
@@ -74,6 +75,11 @@ class WaveformSeekBar(QWidget):
         """Attach (or clear, with ``None``) the min/max envelope for the
         current track. Clearing selects the plain-bar render."""
         self._peaks = peaks if self._peaks_usable(peaks) else None
+        self.update()
+
+    def set_paused(self, paused: bool) -> None:
+        """Fade the played part while playback is paused."""
+        self._paused = paused
         self.update()
 
     def clear(self) -> None:
@@ -150,6 +156,9 @@ class WaveformSeekBar(QWidget):
         played_col = pal.color(QPalette.Highlight)
         unplayed_col = QColor(played_col)
         unplayed_col.setAlpha(70)
+        if self._paused:
+            played_col = QColor(played_col)
+            played_col.setAlpha(140)
         head_col = pal.color(QPalette.Text)
         if not self.isEnabled():
             played_col = _dim(played_col)
