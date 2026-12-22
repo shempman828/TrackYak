@@ -52,9 +52,7 @@ def _click_track(bpm, accents, duration=30.0, noise=0.01, click_ms=10, sr=SR):
     return audio
 
 
-def _compound_click_track(
-    bpm, pulse_accents, sub_amp=0.5, duration=30.0, noise=0.01, click_ms=10, sr=SR
-):
+def _compound_click_track(bpm, pulse_accents, sub_amp=0.5, duration=30.0, noise=0.01, click_ms=10, sr=SR):
     """`len(pulse_accents)` main pulses per measure, each subdividing into 3
     (compound meter) -- e.g. [1.0, 0.5] encodes 6/8's two dotted-quarter beats."""
     beat_period = 60.0 / bpm
@@ -189,9 +187,7 @@ def test_run_all_and_safe_defaults_include_time_signature_fields():
     result = ac.run_all()
     assert "primary_time_signature" in result
     assert "time_signature_confidence" in result
-    assert result["primary_time_signature"] is None or isinstance(
-        result["primary_time_signature"], str
-    )
+    assert result["primary_time_signature"] is None or isinstance(result["primary_time_signature"], str)
     assert isinstance(result["time_signature_confidence"], float)
 
 
@@ -206,12 +202,7 @@ def session():
 
 
 def _make_track(session, **overrides):
-    track = Track(
-        track_name="Test Track",
-        bpm=120.0,
-        primary_time_signature="4/4",
-        time_signature_confidence=0.8,
-    )
+    track = Track(track_name="Test Track", bpm=120.0, primary_time_signature="4/4", time_signature_confidence=0.8)
     for field, value in overrides.items():
         setattr(track, field, value)
     session.add(track)
@@ -228,9 +219,7 @@ def test_needs_analysis_true_when_time_signature_confidence_missing(session):
     assert "primary_time_signature" not in REQUIRED_ANALYSIS_FIELDS
     assert "time_signature_confidence" in REQUIRED_ANALYSIS_FIELDS
 
-    track = _make_track(
-        session, primary_time_signature=None, time_signature_confidence=None
-    )
+    track = _make_track(session, primary_time_signature=None, time_signature_confidence=None)
     for field in REQUIRED_ANALYSIS_FIELDS:
         if field != "time_signature_confidence":
             setattr(track, field, 1.0)
@@ -243,9 +232,7 @@ def test_needs_analysis_false_once_confidently_unconfident(session):
     # primary_time_signature=None (not confident enough to guess) -- that
     # must not perpetually re-queue it, as long as time_signature_confidence
     # itself is set (the real, low-but-nonzero confidence value).
-    track = _make_track(
-        session, primary_time_signature=None, time_signature_confidence=0.08
-    )
+    track = _make_track(session, primary_time_signature=None, time_signature_confidence=0.08)
     for field in REQUIRED_ANALYSIS_FIELDS:
         if field != "time_signature_confidence":
             setattr(track, field, 1.0)
@@ -255,9 +242,7 @@ def test_needs_analysis_false_once_confidently_unconfident(session):
 
 # AC11 ------------------------------------------------------------------------
 def test_manual_override_of_time_signature_confidence_clears_needs_analysis(session):
-    track = _make_track(
-        session, primary_time_signature=None, time_signature_confidence=None
-    )
+    track = _make_track(session, primary_time_signature=None, time_signature_confidence=None)
     for field in REQUIRED_ANALYSIS_FIELDS:
         if field != "time_signature_confidence":
             setattr(track, field, 1.0)
@@ -289,8 +274,14 @@ def test_confident_only_toggle_excludes_low_confidence_tracks(session):
 
 # AC13 ------------------------------------------------------------------------
 def test_metadata_tag_mapping_covers_time_signature_confidence():
-    assert VORBIS_TRACK_MAPPINGS["TIMESIGNATURECONFIDENCE"] == {
-        "field": "time_signature_confidence",
-        "type": float,
-        "entity": "Track",
-    }
+    assert VORBIS_TRACK_MAPPINGS["TIMESIGNATURECONFIDENCE"] == {"field": "time_signature_confidence", "type": float, "entity": "Track"}
+
+
+def test_finished_analysis_without_a_meter_reports_minimum_confidence():
+    # A finished analysis must never store 0.0: track_needs_analysis treats 0
+    # as "not analysed" and would queue the track again on every scan.
+    silent = _FakeAudioCalculations(np.zeros(int(SR * 30), dtype=np.float32))
+    assert silent.calculate_time_signature(bpm=120.0, tempo_confidence=0.5) == (None, 0.01)
+
+    too_short = _FakeAudioCalculations(_click_track(120.0, accents=[1.0, 0.3, 0.5, 0.3], duration=3.0))
+    assert too_short.calculate_time_signature(bpm=120.0, tempo_confidence=0.5) == (None, 0.01)

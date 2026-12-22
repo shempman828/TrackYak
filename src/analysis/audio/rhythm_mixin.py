@@ -59,6 +59,11 @@ _COMMON_METERS = ("4/4", "3/4", "2/4")
 # the confidence but no label (run_all and scripts/backfill_rhythm_analysis.py).
 TIME_SIGNATURE_LABELS_ENABLED = False
 
+# Lowest confidence of a finished meter analysis. 0.0 is kept for "not
+# analysed" (invalid input, load or calculation failure): track_needs_analysis
+# treats 0 as missing, so a finished analysis must never store it.
+_MIN_METER_CONFIDENCE = 0.01
+
 _METER_MARGIN = 0.15
 _METER_FLOOR = 0.15
 _MIN_BEATS_FOR_METER = 8
@@ -264,11 +269,11 @@ class AudioRhythmMixin:
 
             beat_period = envelope_sr * 60.0 / bpm
             if beat_period < 2.0:
-                return None, 0.0
+                return None, _MIN_METER_CONFIDENCE
 
             n_beats = int(len(envelope) / beat_period)
             if n_beats < _MIN_BEATS_FOR_METER:
-                return None, 0.0
+                return None, _MIN_METER_CONFIDENCE
 
             # Bin edges from the cumulative (fractional) beat position, not a
             # fixed rounded-integer width — a fixed width's sub-frame
@@ -281,7 +286,7 @@ class AudioRhythmMixin:
             beat_ac = self._normalized_autocorr(accent)
             fine_ac = self._normalized_autocorr(envelope)
             if beat_ac is None or fine_ac is None:
-                return None, 0.0
+                return None, _MIN_METER_CONFIDENCE
 
             def grouping_fit(pulses: int) -> float:
                 if pulses >= len(beat_ac):
@@ -348,7 +353,7 @@ class AudioRhythmMixin:
             else:
                 chosen = baseline_label
 
-            confidence = float(np.clip(raw_scores[chosen] * tempo_confidence, 0.0, 1.0))
+            confidence = float(np.clip(raw_scores[chosen] * tempo_confidence, _MIN_METER_CONFIDENCE, 1.0))
 
             # Final, universal gate: applies even to a "common" 4/4/3/4
             # outcome, not just uncommon-meter candidates. Real-file testing
