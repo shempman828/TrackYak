@@ -3,6 +3,9 @@ from pathlib import Path
 import tempfile
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+# The offscreen platform has no GL. With PySide6 6.12, Chromium's in-process GPU thread
+# stops the run (SIGTRAP) when a second QWebEngineView starts after one was destroyed.
+os.environ.setdefault("QTWEBENGINE_CHROMIUM_FLAGS", "--disable-gpu")
 
 # Point every user-data directory at a temporary folder before any src module is imported.
 # Without this, tests that save Config, the play queue or other user files write to the user's real
