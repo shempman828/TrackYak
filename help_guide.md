@@ -316,6 +316,16 @@ disc). Right-click or double-click a disc row for the same actions.
 numbers have no gap. In the list, F2 or Enter edits the selected tracks and
 Delete deletes them. An open track editor stays open when the list reloads.
 
+To play from the Tracks tab, double-click a track. The track goes into the
+queue at the current position and starts at once. The interrupted track goes
+to the history, so **Previous** brings it back, and the upcoming tracks stay
+in the queue. Right-click a track for **Play Next** (after the current track)
+or **Add to End of Queue**. These actions use all the selected tracks, in the
+order the list shows. Virtual tracks play too. **Edit Track** is also in this
+menu, because a double-click no longer opens the track editor. **⤮ Shuffle**
+clears the queue, adds all the album's tracks in random order, and starts
+playback.
+
 The Genres and Track Credits tabs show what's common to *every* track on the
 album, and editing them there applies the change to all of the album's
 tracks. The Publishers & Places tab works the same way for places: below the

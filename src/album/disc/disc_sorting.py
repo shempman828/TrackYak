@@ -1,4 +1,6 @@
-"""Track tree for the album Tracks tab: disc/side grouping, drag-and-drop, edit, delete and renumber."""
+"""Track tree for the album Tracks tab: disc/side grouping, drag-and-drop, play, queue, edit, delete and renumber."""
+
+from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtGui import QAction, QPalette
@@ -9,6 +11,7 @@ from src.album.release_type_utils import is_single
 from src.common.dialogs.delete_confirmation import confirm_delete_with_file_option
 from src.core.status_widget import show_status_message
 from src.foundation.logger_config import logger
+from src.track.track_shuffle import play_tracks
 
 # Column 0: int track_id on track rows, Disc (or None) on group rows.
 _TRACK_ID_ROLE = Qt.UserRole
@@ -83,6 +86,8 @@ class TrackSortingDisplay(QTreeWidget):
         self._tracks_by_id = {track.track_id: track for track in self.physical_tracks}
         self.is_single = is_single(release_type, len(self.physical_tracks), len(self.discs))
         self.all_track_items = self._prepare_track_items()
+        # Physical and virtual tracks alike, for play and queue actions.
+        self._playable_by_id = {item["track"].track_id: item["track"] for item in self.all_track_items}
         self.grouped_tracks = self._organize_tracks()
         self.populate_tree()
 
@@ -170,7 +175,9 @@ class TrackSortingDisplay(QTreeWidget):
         self.setAlternatingRowColors(True)
         self.setExpandsOnDoubleClick(False)
         self.setAccessibleName("Album tracks by disc")
-        self.setToolTip("Drag tracks to reorder them or move them to another disc. Right-click, F2 or Enter edits; Delete removes.")
+        self.setToolTip(
+            "Double-click a track to play it now. Drag tracks to reorder them or move them to another disc. Right-click for queue actions and Edit Track. F2 or Enter edits; Delete removes."
+        )
 
         self.setContextMenuPolicy(Qt.CustomContextMenu)
         self.customContextMenuRequested.connect(self.show_context_menu)
@@ -291,6 +298,16 @@ class TrackSortingDisplay(QTreeWidget):
 
         menu = QMenu(self)
 
+        # Play actions take physical and virtual rows; a right-click outside the selection acts on that row only.
+        play_ids = self._selected_play_ids() if item in self.selectedItems() else [track_id]
+        play_next_action = QAction("⏭  Play Next", self)
+        play_next_action.triggered.connect(lambda checked=False, ids=play_ids: self.queue_tracks(ids, insert_next=True))
+        menu.addAction(play_next_action)
+        queue_action = QAction("➕  Add to End of Queue", self)  # noqa: RUF001
+        queue_action.triggered.connect(lambda checked=False, ids=play_ids: self.queue_tracks(ids, insert_next=False))
+        menu.addAction(queue_action)
+        menu.addSeparator()
+
         if physical_ids:
             count = len(physical_ids)
             label = "✏️  Edit Track" if count == 1 else f"✏️  Edit {count} Tracks"
@@ -328,10 +345,9 @@ class TrackSortingDisplay(QTreeWidget):
         menu.exec(self.viewport().mapToGlobal(position))
 
     def _on_item_double_clicked(self, item, _column):
-        """Double-click edits the disc of a group row or the physical track of a track row."""
+        """Double-click plays a track row now, or edits the disc of a group row."""
         if _is_track_row(item):
-            if not item.data(1, _VIRTUAL_ROLE):
-                self._edit_track([item.data(0, _TRACK_ID_ROLE)])
+            self.play_now(item.data(0, _TRACK_ID_ROLE))
             return
         disc = item.data(0, _TRACK_ID_ROLE)
         if disc is not None:
@@ -350,6 +366,69 @@ class TrackSortingDisplay(QTreeWidget):
                 (self.remove_disc_requested if key == Qt.Key_Delete else self.edit_disc_requested).emit(disc)
                 return
         super().keyPressEvent(event)
+
+    # -------------------------------------------------------------------------
+    # Play and queue
+    # -------------------------------------------------------------------------
+
+    def _selected_play_ids(self):
+        """Return the selected track IDs (physical and virtual) in display order."""
+        return [row.data(0, _TRACK_ID_ROLE) for group in self._group_items() for row in (group.child(i) for i in range(group.childCount())) if row.isSelected()]
+
+    def _queue_manager(self, controller):
+        """Return the playback queue manager, telling the user when there is none."""
+        queue_manager = getattr(controller, "queue_manager", None) or getattr(getattr(controller, "mediaplayer", None), "queue_manager", None)
+        if queue_manager is None:
+            show_status_message(self, "Could not access the playback queue.")
+        return queue_manager
+
+    def _playable_tracks(self, track_ids):
+        """Return the Track objects for track_ids, skipping IDs that are no longer shown."""
+        return [self._playable_by_id[tid] for tid in track_ids if tid in self._playable_by_id]
+
+    def play_now(self, track_id):
+        """Put the track at the current queue position and play it; the interrupted track goes to history."""
+        controller = self._require_controller("play the track")
+        tracks = self._playable_tracks([track_id])
+        if controller is None or not tracks:
+            return
+        queue_manager = self._queue_manager(controller)
+        if queue_manager is None:
+            return
+        had_current = queue_manager.get_current_track() is not None
+        queue_manager.insert_tracks_next(tracks)
+        if had_current:
+            queue_manager.advance_queue()
+        try:
+            if controller.mediaplayer.load_track(Path(tracks[0].track_file_path)):
+                controller.mediaplayer.play()
+            else:
+                show_status_message(self, f"Could not load '{tracks[0].track_name}'.")
+        except (AttributeError, OSError, RuntimeError, TypeError) as e:
+            logger.error(f"Error playing track {track_id}: {e}")
+            show_status_message(self, "Could not start playback. See the log for details.")
+
+    def queue_tracks(self, track_ids, insert_next):
+        """Insert the tracks after the current track, or add them to the end of the queue."""
+        controller = self._require_controller("queue the tracks")
+        tracks = self._playable_tracks(track_ids)
+        if controller is None or not tracks:
+            return
+        queue_manager = self._queue_manager(controller)
+        if queue_manager is None:
+            return
+        if insert_next:
+            queue_manager.insert_tracks_next(tracks)
+        else:
+            queue_manager.add_tracks_to_queue(tracks)
+        where = "to play next" if insert_next else "to the end of the queue"
+        show_status_message(self, f"Added {len(tracks)} track{'s' if len(tracks) != 1 else ''} {where}.")
+
+    def shuffle_all(self):
+        """Replace the queue with every shown track (physical and virtual) in random order and play."""
+        controller = self._require_controller("shuffle the album")
+        if controller is not None:
+            play_tracks(self, controller, list(self._playable_by_id.values()), shuffle=True)
 
     # -------------------------------------------------------------------------
     # Track edit and delete

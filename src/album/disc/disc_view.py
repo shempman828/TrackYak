@@ -49,6 +49,12 @@ class DiscTabView(QWidget):
 
         action_layout = QHBoxLayout()
 
+        self.shuffle_btn = QPushButton("⤮  Shuffle")
+        self.shuffle_btn.setToolTip("Clear the queue, add all tracks of this album in random order, and start playback.")
+        self.shuffle_btn.clicked.connect(lambda: self.track_display.shuffle_all())
+        self.shuffle_btn.setEnabled(False)
+        action_layout.addWidget(self.shuffle_btn)
+
         self.add_disc_btn = QPushButton("➕ Add Disc")  # noqa: RUF001
         self.add_disc_btn.setToolTip("Add a new disc to this album.")
         self.add_disc_btn.clicked.connect(lambda: self.add_disc())
@@ -160,6 +166,7 @@ class DiscTabView(QWidget):
         has_target = len(self.discs) == 1 or (bool(self.discs) and self.track_display.selected_disc() is not None)
         self.edit_disc_btn.setEnabled(has_target)
         self.remove_disc_btn.setEnabled(has_target)
+        self.shuffle_btn.setEnabled(bool(self.physical_tracks or self.virtual_tracks))
 
     def update_stats(self):
         """Update the track/disc/unassigned counts."""
