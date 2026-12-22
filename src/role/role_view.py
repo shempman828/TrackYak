@@ -9,7 +9,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from src.common.dialogs.base_split_dialog import SplitDBDialog
 from src.common.hierarchy_ops import handle_insert_as_new_relative, is_hierarchy_descendant, render_hierarchy_as_text
 from src.common.widgets.entity_submenu import populate_entity_submenu
-from src.common.widgets.hierarchy_tree_style import collect_expanded_ids, configure_hierarchy_tree, filter_tree_widget, restore_expanded_ids_or_expand_all
+from src.common.widgets.hierarchy_tree_style import ExpansionMemory, configure_hierarchy_tree, filter_tree_widget
 from src.core.status_widget import show_status_message
 from src.foundation.logger_config import logger
 from src.role.role_detail_tab import RoleDetailTab
@@ -116,6 +116,7 @@ class RoleView(QWidget):
         left_layout.setContentsMargins(0, 0, 0, 0)
 
         self.role_tree = self._create_role_tree()
+        self._expansion = ExpansionMemory(self.role_tree, "roles/expanded_ids", is_active=lambda: not self.flat_view)
         left_layout.addWidget(self.role_tree, 1)
         self.empty_label = QLabel("No roles match the filter.")
         self.empty_label.setProperty("textRole", "placeholder")
@@ -252,11 +253,6 @@ class RoleView(QWidget):
         track_counts = self._track_counts
         recursive_counts = self._recursive_counts
 
-        # Remember which roles were expanded so the rebuild doesn't collapse
-        # everything the user had opened.
-        expanded_ids = collect_expanded_ids(self.role_tree)
-        is_initial_load = self.role_tree.topLevelItemCount() == 0
-
         self.role_tree.clear()
 
         if not all_roles:
@@ -283,8 +279,8 @@ class RoleView(QWidget):
         else:
             root_count = self.tree_builder.build_role_tree(None, children_map, role_map, 0, self.role_tree, album_counts, track_counts, recursive_counts)
 
-        # Restore expansion state, or expand everything on first build
-        restore_expanded_ids_or_expand_all(self.role_tree, expanded_ids, is_initial_load)
+        # Restore the remembered expansion state, or expand everything the first time
+        self._expansion.restore()
 
         # Reapply any active search filter, since the tree was just rebuilt
         # from scratch and the new items default to visible.

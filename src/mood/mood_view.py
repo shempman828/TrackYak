@@ -4,7 +4,7 @@ from PySide6.QtWidgets import QGroupBox, QHBoxLayout, QHeaderView, QLabel, QLine
 from sqlalchemy.exc import SQLAlchemyError
 
 from src.common.hierarchy_ops import is_hierarchy_descendant
-from src.common.widgets.hierarchy_tree_style import collect_expanded_ids, configure_hierarchy_tree, filter_tree_widget, icon_for_depth, restore_expanded_ids_or_expand_all
+from src.common.widgets.hierarchy_tree_style import ExpansionMemory, configure_hierarchy_tree, filter_tree_widget, icon_for_depth
 from src.core.status_widget import show_status_message
 from src.foundation.logger_config import logger
 from src.mood.mood_view_actions import MoodActionsMixin
@@ -73,6 +73,7 @@ class MoodView(MoodActionsMixin, QWidget):
         # Moods tree
         self.mood_tree = QTreeWidget()
         configure_hierarchy_tree(self.mood_tree)
+        self._expansion = ExpansionMemory(self.mood_tree, "moods/expanded_ids", is_active=lambda: not self.flat_view)
 
         # Second column keeps track counts out of the name text, mirroring
         # PlaylistView/GenreView, so the tree reads as "name ... count"
@@ -178,9 +179,6 @@ class MoodView(MoodActionsMixin, QWidget):
 
     def build_mood_tree(self):
         """Build hierarchical tree from flat moods list with color coding"""
-        root = self.mood_tree.invisibleRootItem()
-        had_items = root.childCount() > 0
-        expanded_ids = collect_expanded_ids(self.mood_tree)
         self.mood_tree.clear()
 
         # Get own and recursive track counts for all moods
@@ -223,8 +221,8 @@ class MoodView(MoodActionsMixin, QWidget):
 
                 add_children(item, mood, 1)
 
-        # Restore expansion state, or expand everything on first build
-        restore_expanded_ids_or_expand_all(self.mood_tree, expanded_ids, not had_items)
+        # Restore the remembered expansion state, or expand everything the first time
+        self._expansion.restore()
         self._update_empty_state()
 
     def _update_empty_state(self):

@@ -475,7 +475,9 @@ track carrying any given genre.
 carry it directly, plus a second number for tracks pulled in from its
 subgenres if it has any — the "Tracks (Own · Recursive)" column header names
 which number is which. Right-click → View Tracks (with a Recursive toggle
-to include those subgenre tracks too, or not).
+to include those subgenre tracks too, or not). The tree remembers which
+genres you opened and closed, also after you restart the app. The first time,
+all genres are open.
 
 **Building out the hierarchy**: New Genre to add one from scratch — pick a
 parent right there in the dialog, or leave it top-level — or right-click an
@@ -642,7 +644,8 @@ Guitar, Electric Guitar, Producer, and so on — organized the same
 hierarchical way as Genres.
 
 Search and sort (alphabetically, or by how often a role is actually used) in
-the tree on the left; select one to see its details on the right. The status
+the tree on the left; select one to see its details on the right. The tree
+remembers which roles you opened and closed, also after you restart the app. The status
 bar at the bottom gives you a running total of how many roles are mixed
 track/album use, track-only, album-only, or not assigned to anything yet —
 useful for spotting roles nobody's using.
@@ -682,6 +685,8 @@ Genres and Roles, and searchable the same way.
 
 Each mood shows how many tracks carry it directly, plus a second number for
 tracks pulled in from its sub-moods if it has any — same as the Genres tree.
+The tree remembers which moods you opened and closed, also after you restart
+the app.
 Click into an existing mood's Edit dialog and you get an "Associated Tracks"
 tab for browsing (and removing tracks from) that mood directly, with a
 Recursive toggle to also pull in tracks tagged with any of its child moods.

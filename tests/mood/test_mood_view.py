@@ -184,9 +184,7 @@ def test_recursive_get_tracks_for_mood_dedupes_multilevel_track(qapp):
 
     # Non-recursive path for the child is unaffected.
     child_tracks = view.get_tracks_for_mood(upbeat.mood_id, include_children=False)
-    assert sorted(t.track_id for t in child_tracks) == sorted(
-        {shared_track.track_id, child_only_track.track_id}
-    )
+    assert sorted(t.track_id for t in child_tracks) == sorted({shared_track.track_id, child_only_track.track_id})
 
     session.close()
 
@@ -471,3 +469,42 @@ def test_add_remove_from_mood_action_is_added_once_and_wired(qapp):
     assert [action.text() for action in menu.actions()].count("Remove from This Mood") == 1
     menu.actions()[-1].trigger()
     assert calls == [1]
+
+
+# ---- expansion state persists across sessions --------------------------------
+# Regression test: the mood tree must reopen with the same items open and
+# closed as when the app was closed, not expanded all again.
+
+
+def test_mood_tree_expansion_survives_restart(qapp):
+    engine = create_engine("sqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    session = sessionmaker(bind=engine)()
+    controller = _Controller_nn(session)
+
+    happy = Mood(mood_name="Happy")
+    sad = Mood(mood_name="Sad")
+    session.add_all([happy, sad])
+    session.flush()
+    session.add_all([Mood(mood_name="Joyful", parent_id=happy.mood_id), Mood(mood_name="Gloomy", parent_id=sad.mood_id)])
+    session.commit()
+
+    def top_items(view):
+        return {view.mood_tree.topLevelItem(i).text(0).split()[0]: view.mood_tree.topLevelItem(i) for i in range(view.mood_tree.topLevelItemCount())}
+
+    first = MoodView(controller)
+    assert all(item.isExpanded() for item in top_items(first).values())  # no saved state: expand all
+    top_items(first)["Sad"].setExpanded(False)
+    qapp.processEvents()  # the save runs from a zero-delay timer
+
+    # Flat view must not erase the saved state of the nested tree
+    first.flat_view = True
+    first.build_mood_tree()
+    first.flat_view = False
+
+    second = MoodView(controller)  # a new session reads the saved state
+    items = top_items(second)
+    assert items["Happy"].isExpanded()
+    assert not items["Sad"].isExpanded()
+
+    session.close()

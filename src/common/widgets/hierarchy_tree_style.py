@@ -1,8 +1,9 @@
 """Shared depth-based visual styling and expand/filter helpers for hierarchical QTreeWidgets."""
 
+from collections.abc import Callable
 from functools import lru_cache
 
-from PySide6.QtCore import QPointF, QSize, Qt
+from PySide6.QtCore import QPointF, QSettings, QSize, Qt, QTimer
 from PySide6.QtGui import QBrush, QColor, QIcon, QPainter, QPen, QPixmap, QRadialGradient
 from PySide6.QtWidgets import QTreeWidget
 
@@ -139,3 +140,60 @@ def restore_expanded_ids_or_expand_all(tree: QTreeWidget, expanded_ids: set, is_
         restore_expanded_ids(tree, expanded_ids, id_role=id_role)
     else:
         tree.expandAll()
+
+
+class ExpansionMemory:
+    """Keeps a hierarchy tree's expanded item IDs in QSettings so they survive a restart.
+
+    Call restore() after each rebuild of the tree. The saved state is only read
+    and written while is_active() is true, so a flat view (where no item has
+    children) does not erase the state of the nested view.
+    """
+
+    def __init__(self, tree: QTreeWidget, settings_key: str, *, id_role: int = Qt.UserRole, is_active: Callable[[], bool] = lambda: True) -> None:
+        self._tree = tree
+        self._key = settings_key
+        self._id_role = id_role
+        self._is_active = is_active
+        self._settings = QSettings()
+        # None means no state was saved yet: the first build then expands all.
+        self._ids: set | None = self._load()
+        self._restoring = False
+        # Expand All sends one signal per item; the timer saves once for all of them.
+        self._save_timer = QTimer(tree)
+        self._save_timer.setSingleShot(True)
+        self._save_timer.setInterval(0)
+        self._save_timer.timeout.connect(self._capture)
+        tree.itemExpanded.connect(self._schedule_capture)
+        tree.itemCollapsed.connect(self._schedule_capture)
+
+    def _load(self) -> set | None:
+        if not self._settings.contains(self._key):
+            return None
+        raw = self._settings.value(self._key, "", type=str)
+        return {int(part) for part in raw.split(",") if part.strip().lstrip("-").isdigit()}
+
+    def _schedule_capture(self, _item) -> None:
+        if not self._restoring and self._is_active():
+            self._save_timer.start()
+
+    def _capture(self) -> None:
+        if not self._is_active():
+            return
+        self._ids = {i for i in collect_expanded_ids(self._tree, id_role=self._id_role) if isinstance(i, int)}
+        self._settings.setValue(self._key, ",".join(str(i) for i in sorted(self._ids)))
+
+    def restore(self) -> None:
+        """Apply the remembered state to the rebuilt tree, or expand all if there is none."""
+        if not self._is_active():
+            return
+        self._restoring = True
+        try:
+            if self._ids is None:
+                self._tree.expandAll()
+            else:
+                restore_expanded_ids(self._tree, self._ids, id_role=self._id_role)
+        finally:
+            self._restoring = False
+        if self._ids is None:
+            self._capture()

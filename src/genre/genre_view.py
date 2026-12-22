@@ -8,7 +8,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from src.common.dialogs.base_split_dialog import SplitDBDialog
 from src.common.hierarchy_ops import handle_insert_as_new_relative, is_hierarchy_descendant, render_hierarchy_as_text
-from src.common.widgets.hierarchy_tree_style import collect_expanded_ids, configure_hierarchy_tree, filter_tree_widget, icon_for_depth, restore_expanded_ids_or_expand_all
+from src.common.widgets.hierarchy_tree_style import ExpansionMemory, configure_hierarchy_tree, filter_tree_widget, icon_for_depth
 from src.core.status_widget import show_status_message
 from src.foundation.logger_config import logger
 from src.genre.genre_edit import GenreEditDialog, GenreSetParentDialog, find_duplicate_genre_name
@@ -66,6 +66,7 @@ class GenreView(QWidget):
         # Tree widget configuration (created early so top-row buttons can reference it)
         self.tree = QTreeWidget()
         configure_hierarchy_tree(self.tree)
+        self._expansion = ExpansionMemory(self.tree, "genres/expanded_ids", is_active=lambda: not self.flat_view)
         # Visible two-column header ("Genre"/"Tracks (Own · Recursive)") with
         # native column-header-click sorting, matching PublisherTreeWidget --
         # overrides configure_hierarchy_tree's default hidden single-column
@@ -232,9 +233,7 @@ class GenreView(QWidget):
         direct_counts = self._direct_counts
         recursive_counts = self._recursive_counts
 
-        # Save which genre IDs are currently expanded, and the active sort
-        # column/order, so the rebuild doesn't reset either.
-        expanded_ids = collect_expanded_ids(self.tree)
+        # Save the active sort column/order so the rebuild doesn't reset it.
         is_initial_load = self.tree.topLevelItemCount() == 0
         header = self.tree.header()
         if is_initial_load:
@@ -269,7 +268,7 @@ class GenreView(QWidget):
         # the last click set) is what makes sort state survive a rebuild.
         self.tree.sortByColumn(sort_column, sort_order)
 
-        restore_expanded_ids_or_expand_all(self.tree, expanded_ids, is_initial_load)
+        self._expansion.restore()
 
         # Reapply any active search filter, since the tree was just
         # rebuilt from scratch.

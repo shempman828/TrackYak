@@ -28,7 +28,12 @@ def _redirect_user_dirs():
 
 _redirect_user_dirs()
 
+# QSettings (dock tabs, tree expansion) must not write to the user's real settings either.
+from PySide6.QtCore import QSettings  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
+
+for _fmt in (QSettings.NativeFormat, QSettings.IniFormat):
+    QSettings.setPath(_fmt, QSettings.UserScope, str(_TEST_USER_DIR / "qsettings"))
 import pytest  # noqa: E402
 
 
@@ -44,6 +49,12 @@ def _user_config_untouched():
     after = _real_config_snapshot()
     changed = sorted(n for n in before.keys() | after.keys() if before.get(n) != after.get(n))
     assert not changed, f"tests changed the user's real config files: {changed}"
+
+
+@pytest.fixture(autouse=True)
+def _qsettings_cleared():
+    """Start each test with empty QSettings, so saved view state from one test does not leak into the next."""
+    QSettings().clear()
 
 
 @pytest.fixture(autouse=True)
