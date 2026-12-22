@@ -11,100 +11,75 @@ from scipy import signal
 from src.foundation.logger_config import logger
 
 # ----------------------------------------------------------------------
-# Time signature candidates: (label, pulses_per_measure, subdivision).
-# subdivision is "simple" (duple, e.g. 4/4), "compound" (triple, e.g. 6/8),
-# or "direct" — additive/irregular meters (7/8, 11/8) that don't have a
-# uniform per-pulse subdivision the way 6/8 does, scored directly off the
-# finer sub-beat pulse envelope instead of via grouping x subdivision-fit.
-# Extension point for later additions (e.g. 5/8, 15/8) — not exhaustive.
-_METER_CANDIDATES: list[tuple[str, int, str]] = [
-    ("4/4", 4, "simple"),
-    ("3/4", 3, "simple"),
-    ("2/4", 2, "simple"),
-    ("6/8", 2, "compound"),
-    ("9/8", 3, "compound"),
-    ("12/8", 4, "compound"),
-    ("5/4", 5, "simple"),
-    ("7/4", 7, "simple"),
-    ("7/8", 7, "direct"),
-    ("11/8", 11, "direct"),
-]
-# 2/4 is grouped with 4/4/3/4 as "common," not treated as a rare claim
-# needing to clear MARGIN — a strong kick/snare backbeat is genuinely
-# period-2 at the beat level, and "2/4 feel" vs. "4/4 written as two 2/4
-# bars" is a benign, well-known notational ambiguity in real music, not a
-# meter an algorithm should need special justification to land on (real-file
-# testing showed plenty of ordinary backbeat-driven tracks scoring 2/4
-# highest, which is a reasonable reading, not a false positive to suppress).
-_COMMON_METERS = ("4/4", "3/4", "2/4")
-
-# Calibration targets — tune against real library files (see
-# calculate_transient_strength's crest-factor clip and calculate_liveness's
-# headroom ramp for precedent on how these get tightened from real data).
-# MARGIN: how much an uncommon meter's raw grouping/subdivision fit must
-# beat the best common-meter (4/4 or 3/4) candidate by before it's allowed
-# to win the "which label would we report" decision at all.
-# FLOOR: minimum bpm-confidence-discounted score required for the *final*
-# chosen label -- common or uncommon -- to actually be reported; below this,
-# calculate_time_signature returns None rather than a guess. Deliberately
-# strict: a live-library sample showed real tempo_confidence rarely clears
-# ~0.15-0.2 (median ~0.10), and even the "common baseline" (4/4/3/4) path
-# mislabeled known tracks (a 7/4 track, two waltzes) when left ungated in
-# testing -- raising this bar to also gate the common path, not just
-# uncommon-meter claims, is what actually fixed that.
-# The meter gate below was calibrated when tempo_confidence was mostly the
-# 0.1 fallback. With the fixed BPM estimate (confidence 0.3-0.9 for a steady
-# beat) most tracks pass it, and labels such as 12/8 for a 4/4 rock song
-# appear. Until the gate is calibrated again on real tracks, analyses store
-# the confidence but no label (run_all and scripts/backfill_rhythm_analysis.py).
-TIME_SIGNATURE_LABELS_ENABLED = False
+# Time signature  (see calculate_time_signature)
+#
+# Calibrated on the real recordings in scripts/time_signature_reference.py
+# (odd meters, 12/8 and 6/8 songs, waltzes and plain 4/4 anchors). Run that
+# script after a change here.
+# ----------------------------------------------------------------------
 
 # Lowest confidence of a finished meter analysis. 0.0 is kept for "not
 # analysed" (invalid input, load or calculation failure): track_needs_analysis
 # treats 0 as missing, so a finished analysis must never store it.
 _MIN_METER_CONFIDENCE = 0.01
 
-_METER_MARGIN = 0.15
-_METER_FLOOR = 0.15
-_MIN_BEATS_FOR_METER = 8
-# How much a multiple-of-a-smaller-candidate's grouping score must exceed
-# that smaller candidate by before it's trusted as genuinely stronger,
-# rather than an inflated harmonic of the true (smaller) period.
-_HARMONIC_TOLERANCE = 0.05
+# The track is analysed in overlapping windows, and each window votes for a
+# meter family. The first and last 5 % (intro, fade-out) are skipped, and at
+# most the centre 8 minutes are used.
+_METER_WINDOW_S = 30.0
+_METER_HOP_S = 15.0
+_METER_TRIM = 0.05
+_METER_MAX_SPAN_S = 480.0
+_METER_MIN_WINDOWS = 3
+
+# Analysis frames: about 86 per second at every sample rate.
+_METER_FRAME_RATE = 44100.0 / 512.0
+_METER_BANDS = 48
+_METER_FLUX_GROUPS = 8
+
+# Bar grouping (pulses per bar) -> meter family. Multiples of a bar (two or
+# four bars) map to the same family as the bar.
+_METER_FAMILY = {**dict.fromkeys((2, 4, 8, 16), "duple"), **dict.fromkeys((3, 6, 12), "triple"), **dict.fromkeys((5, 10, 15), "5"), **dict.fromkeys((7, 14), "7"), **{n: str(n) for n in (9, 11, 13)}}
+_COMMON_FAMILIES = ("duple", "triple")
+_COMMON_GROUPINGS = (2, 3, 4, 6, 8)
+
+# Width (in octaves) of the prior that keeps the pulse near the detected beat.
+_PULSE_PRIOR_OCTAVES = 0.5
+# A smaller grouping wins when its repetition score is this close to the best.
+_GROUPING_TOLERANCE = 0.03
+# An odd grouping (5, 7, 9, 11, 13) counts in a window only when its bar
+# repeats more clearly than the best 2/3/4/6/8 grouping of the same pulse, both
+# in rhythm and harmony together (_ODD_MARGIN) and in rhythm alone
+# (_ODD_RHYTHM_MARGIN). The rhythm-only test stops 4/4 songs with an odd-length
+# chord loop (Everlong, Jolene) from being called 7/4 or 5/4.
+_ODD_MARGIN = 0.08
+_ODD_RHYTHM_MARGIN = 0.03
+# Share of windows an odd family needs to be reported. Odd-meter songs often
+# have a long section in 4/4 (the solo in Money), so this is below half; the
+# highest share on a 4/4 reference track is about 0.23.
+_ODD_MIN_SHARE = 0.34
+# Shares of agreeing windows below which no label is reported. Most music is
+# in 4/4, so a triple meter needs a clear majority: slow jazz ballads in 4/4
+# (White Christmas, April in Paris) get 0.57-0.65 triple windows, and 13 of the
+# 14 reference waltzes 0.70 or more.
+_MIN_DUPLE_SHARE = 0.5
+_MIN_TRIPLE_SHARE = 0.66
+# A duple meter is reported as 12/8 when its beat divides in three: the onset
+# autocorrelation at 1/3 and 2/3 of the beat exceeds the one at 1/2 by this
+# much. Plain 4/4 reference tracks, shuffles included, are below -0.04.
+_COMPOUND_MARGIN = 0.03
+# ... and when that beat is at most this fast. Swing jazz leans toward
+# triplets too, but at 108-170 BPM (Freddie Freeloader, Flying Home); the 12/8
+# and 6/8 reference songs have their dotted-quarter beat at 60-95 BPM.
+_COMPOUND_MAX_BPM = 100.0
+# A 7-pulse bar is written 7/8 when its pulse is faster than this, else 7/4.
+_EIGHTH_PULSE_BPM = 200.0
 
 
 class AudioRhythmMixin:
     # ------------------------------------------------------------------
     # BPM  (onset-strength + multi-resolution autocorrelation)
     # ------------------------------------------------------------------
-
-    def _onset_envelope(self, seg: np.ndarray) -> tuple[np.ndarray, float]:
-        """
-        High-pass-filtered, rectified, ~200 Hz onset-strength envelope for a
-        given segment. Shared by calculate_bpm and calculate_time_signature —
-        both need the same rhythmic-pulse envelope, just autocorrelated over
-        different lag ranges/candidates.
-
-        Returns (envelope, envelope_sr).
-        """
-        # High-pass filter to suppress bass rumble
-        nyq = self.sr / 2.0
-        b, a = signal.butter(3, 80.0 / nyq, btype="high")
-        filtered = signal.filtfilt(b, a, seg)
-
-        # Rectified half-wave
-        half_wave = np.maximum(filtered, 0.0)
-
-        # Downsample to ~200 Hz for efficiency
-        hop = max(1, self.sr // 200)
-        frames = len(half_wave) // hop
-        envelope = np.abs(half_wave[: frames * hop]).reshape(frames, hop).max(axis=1)
-        envelope_sr = self.sr / hop  # sample rate of envelope
-
-        # Smooth to extract rhythmic pulses
-        smooth_win = max(3, int(envelope_sr * 0.05))
-        envelope = np.convolve(envelope, np.hanning(smooth_win) / np.sum(np.hanning(smooth_win)), mode="same")
-        return envelope, envelope_sr
 
     # Onset-curve frame hop in samples (~86 frames/s at 44.1 kHz)
     _ONSET_HOP = 512
@@ -216,8 +191,7 @@ class AudioRhythmMixin:
             return 120.0, 0.0
 
     # ------------------------------------------------------------------
-    # Time signature  (beat-grouping + subdivision autocorrelation, gated
-    # by a common-meter margin and discounted by BPM confidence)
+    # Time signature  (bar repetition -> pulse -> grouping, voted over windows)
     # ------------------------------------------------------------------
 
     @staticmethod
@@ -232,139 +206,292 @@ class AudioRhythmMixin:
         ac = ac[len(ac) // 2 :]
         return ac / (ac[0] + 1e-12)
 
+    @staticmethod
+    def _lag_similarity(rows: np.ndarray, max_lag: int) -> np.ndarray:
+        """
+        Autocorrelation summed over the rows of a feature matrix, for lags
+        0..max_lag-1: how similar the features are to themselves that many
+        frames later. Each lag is divided by its overlap length (so long lags
+        are not penalised) and the result by its lag-0 value.
+        """
+        rows = rows - rows.mean(axis=1, keepdims=True)
+        n = rows.shape[1]
+        nfft = 1 << int(np.ceil(np.log2(2 * n)))
+        spectrum = np.fft.rfft(rows, nfft, axis=1)
+        ac = np.fft.irfft((spectrum * spectrum.conj()).sum(axis=0), nfft)[:max_lag]
+        ac = ac / (n - np.arange(max_lag))
+        return ac / (ac[0] + 1e-12)
+
+    @staticmethod
+    def _peak_at(curve: np.ndarray, lags, width: int = 1) -> np.ndarray:
+        """Highest value of curve within ±width frames of each (fractional) lag."""
+        lags = np.asarray(lags, dtype=float)[..., None] + np.arange(-width, width + 1)
+        i = np.clip(np.floor(lags).astype(int), 0, len(curve) - 2)
+        frac = np.clip(lags - i, 0.0, 1.0)
+        return np.max(curve[i] * (1.0 - frac) + curve[i + 1] * frac, axis=-1)
+
+    def _repetition(self, sim: np.ndarray, periods: np.ndarray, beat: float, span: float) -> np.ndarray:
+        """
+        For each candidate period, how much more the music repeats at its
+        multiples (up to span frames) than one and two beats either side of
+        them. A real bar length stands out; a lag that is only "some beats
+        later" does not. NaN where no multiple fits.
+        """
+        periods = np.atleast_1d(np.asarray(periods, dtype=float))
+        multiples = np.arange(1, int(span // periods.min()) + 1)
+        x = periods[:, None] * multiples[None, :]
+        valid = x <= span
+        x = np.where(valid, x, periods[:, None])
+        hi = len(sim) - 3
+        nearby = (
+            self._peak_at(sim, np.maximum(x - 2 * beat, 1))
+            + self._peak_at(sim, np.maximum(x - beat, 1))
+            + self._peak_at(sim, np.minimum(x + beat, hi))
+            + self._peak_at(sim, np.minimum(x + 2 * beat, hi))
+        )
+        contrast = self._peak_at(sim, x) - 0.25 * nearby
+        counts = valid.sum(axis=1)
+        with np.errstate(invalid="ignore"):
+            return np.where(counts > 0, (contrast * valid).sum(axis=1) / np.maximum(counts, 1), np.nan)
+
+    def _meter_features(self) -> tuple[np.ndarray, np.ndarray, np.ndarray] | None:
+        """
+        Frame features of the analysed span (see _METER_TRIM and
+        _METER_MAX_SPAN_S), at _METER_FRAME_RATE:
+
+        * rhythm: rise of log energy in 8 frequency groups (where each
+          instrument hits), lightly smoothed;
+        * chroma: energy per pitch class, 55 Hz-4 kHz (where the chords change);
+        * onset: rise of log energy summed over all bands (the pulse).
+
+        The STFT is done in blocks so a long track does not need one large
+        spectrogram in memory. Returns None when the span is too short.
+        """
+        mono = self._mono()
+        trim = int(len(mono) * _METER_TRIM)
+        span = self._segment(mono[trim : len(mono) - trim], _METER_MAX_SPAN_S)
+        hop = max(1, round(self.sr / _METER_FRAME_RATE))
+        nfft = int(2 ** round(np.log2(2048 * self.sr / 44100.0)))
+        if len(span) < nfft + 4 * hop:
+            return None
+
+        # Bands and semitones are contiguous bin ranges [lo, hi): they are
+        # summed with a cumulative sum over bins, not a matrix product, so
+        # that the analysis worker processes do not each start BLAS threads.
+        freqs = np.fft.rfftfreq(nfft, 1.0 / self.sr)
+        edges = np.geomspace(30.0, min(16000.0, self.sr / 2.0 - 1.0), _METER_BANDS + 1)
+        band_lo = np.searchsorted(freqs, edges[:-1])
+        band_hi = np.searchsorted(freqs, edges[1:])
+        empty = band_hi <= band_lo
+        band_lo[empty] = np.minimum(band_lo[empty], len(freqs) - 1)
+        band_hi[empty] = band_lo[empty] + 1
+        pitched = np.flatnonzero((freqs >= 55.0) & (freqs <= 4000.0))
+        semitone = np.round(12.0 * np.log2(freqs[pitched] / 440.0)).astype(int)
+        starts = np.flatnonzero(np.diff(semitone, prepend=semitone[0] - 1))
+        semi_lo = pitched[starts]
+        semi_hi = np.append(pitched[starts[1:]], pitched[-1] + 1)
+        semi_class = semitone[starts] % 12
+
+        def range_sums(mag: np.ndarray, lo: np.ndarray, hi: np.ndarray) -> np.ndarray:
+            cumulative = np.vstack([np.zeros((1, mag.shape[1]), dtype=np.float64), np.cumsum(mag, axis=0, dtype=np.float64)])
+            return (cumulative[hi] - cumulative[lo]).astype(np.float32)
+
+        frames = np.lib.stride_tricks.sliding_window_view(span, nfft)[::hop]
+        window = np.hanning(nfft).astype(np.float32)
+        bands, chroma = [], []
+        for start in range(0, len(frames), 1024):
+            mag = np.abs(np.fft.rfft(frames[start : start + 1024] * window, axis=1)).astype(np.float32).T
+            bands.append(range_sums(np.log1p(100.0 * mag), band_lo, band_hi) / (band_hi - band_lo)[:, None])
+            per_semitone = range_sums(mag, semi_lo, semi_hi)
+            folded = np.zeros((12, mag.shape[1]), dtype=np.float32)
+            np.add.at(folded, semi_class, per_semitone)
+            chroma.append(folded)
+        bands = np.concatenate(bands, axis=1)
+        chroma = np.concatenate(chroma, axis=1)
+
+        rise = np.maximum(np.diff(bands, axis=1), 0.0)
+        onset = rise.sum(axis=0)
+        trend_win = max(1, int(_METER_FRAME_RATE))
+        onset = np.maximum(onset - np.convolve(onset, np.ones(trend_win) / trend_win, mode="same"), 0.0)
+        groups = np.array_split(np.arange(_METER_BANDS), _METER_FLUX_GROUPS)
+        rhythm = np.log1p(np.stack([rise[g].sum(axis=0) for g in groups]))
+        rhythm = signal.fftconvolve(rhythm, np.array([[0.25, 0.5, 0.25]]), mode="same", axes=1)
+        chroma = chroma[:, 1:] / (chroma[:, 1:].sum(axis=0, keepdims=True) + 1e-9)
+        return rhythm, chroma, onset
+
+    @staticmethod
+    def _refine_beat(onset_ac: np.ndarray, beat: float) -> float:
+        """The beat period (frames) refined to this window: the onset
+        autocorrelation peak near 8 beats (or fewer, if 8 do not fit), with
+        parabolic interpolation."""
+        for count in (8, 4, 2, 1):
+            lag = count * beat
+            if lag * 1.06 + 2 >= len(onset_ac):
+                continue
+            lo, hi = int(lag * 0.94), int(np.ceil(lag * 1.06))
+            i = lo + int(np.argmax(onset_ac[lo : hi + 1]))
+            if 0 < i < len(onset_ac) - 1:
+                y0, y1, y2 = onset_ac[i - 1], onset_ac[i], onset_ac[i + 1]
+                denom = y0 - 2.0 * y1 + y2
+                offset = 0.5 * (y0 - y2) / denom if denom < 0 else 0.0
+                return (i + offset) / count
+            break
+        return beat
+
+    def _window_meter(self, rhythm: np.ndarray, chroma: np.ndarray, onset: np.ndarray, beat0: float) -> dict | None:
+        """
+        Meter evidence of one window (all lengths in frames):
+
+        1. Bar length: the period whose multiples repeat best, in rhythm and
+           harmony together (_repetition), between 1 s and 6 s.
+        2. Pulse: the division of that period into n equal pulses that puts
+           onsets on every grid point, preferring pulses near the detected beat.
+        3. Grouping: how many pulses one bar has; when a smaller grouping
+           repeats almost as well, it is the bar (two bars of 3/4 are 3/4).
+
+        An odd grouping is kept only if it beats the best common grouping of
+        the same pulse (see _ODD_MARGIN). Returns the window's family, its
+        common fallback, the pulse and the beat subdivision (for 12/8).
+        """
+        fr = _METER_FRAME_RATE
+        if float(np.std(onset)) < 1e-6:  # silence: no onsets to find a meter in
+            return None
+        span = rhythm.shape[1]
+        max_lag = int(min(span * 0.6, fr * 16.0))
+        onset_ac = self._lag_similarity(onset[None, :], max_lag)
+        beat = self._refine_beat(onset_ac, beat0)
+        rhythm_sim = self._lag_similarity(rhythm, max_lag)
+        sim = rhythm_sim + self._lag_similarity(chroma, max_lag)
+        limit = max_lag - 2 * beat - 4
+        reach = min(24.0 * beat, limit)
+        periods = np.arange(max(1.0 * fr, 1.8 * beat), min(6.0 * fr, 14.5 * beat, reach / 2), 0.5)
+        if len(periods) == 0:
+            return None
+        repeat = self._repetition(sim, periods, beat, reach)
+        if np.all(np.isnan(repeat)):
+            return None
+        period = float(periods[int(np.nanargmax(repeat))])
+
+        best, pulses = -np.inf, None
+        for n in range(2, 17):
+            pulse = period / n
+            if not 0.18 * fr <= pulse <= 1.3 * fr:
+                continue
+            grid = float(np.mean(self._peak_at(onset_ac, np.arange(1, n) * pulse)))
+            score = grid * np.exp(-0.5 * (np.log2(pulse / beat) / _PULSE_PRIOR_OCTAVES) ** 2)
+            if score > best:
+                best, pulses = score, n
+        if pulses is None:
+            return None
+        pulse = period / pulses
+        reach = min(24.0 * pulse, limit)
+
+        def repeats(grouping: int, sim_curve: np.ndarray) -> float:
+            return float(self._repetition(sim_curve, [grouping * pulse], pulse, reach)[0])
+
+        scores = {m: repeats(m, sim) for m in range(2, pulses + 1) if pulses % m == 0 and m in _METER_FAMILY and 2 * m * pulse <= reach}
+        scores = {m: v for m, v in scores.items() if not np.isnan(v)}
+        if not scores:
+            return None
+        top = max(scores, key=scores.get)
+        grouping = min(m for m in scores if top % m == 0 and scores[m] >= scores[top] - _GROUPING_TOLERANCE)
+
+        family = _METER_FAMILY[grouping]
+        if family not in _COMMON_FAMILIES:
+            common = {m: repeats(m, sim) for m in _COMMON_GROUPINGS if 2 * m * pulse <= reach}
+            common = {m: v for m, v in common.items() if not np.isnan(v)}
+            if not common:
+                family = "duple"
+            else:
+                rival = max(common, key=common.get)
+                rhythm_rival = max(repeats(m, rhythm_sim) for m in common)
+                if scores[grouping] - common[rival] < _ODD_MARGIN or repeats(grouping, rhythm_sim) - rhythm_rival < _ODD_RHYTHM_MARGIN:
+                    family = _METER_FAMILY[rival]
+
+        halves = float(self._peak_at(onset_ac, pulse / 2.0))
+        thirds = 0.5 * float(self._peak_at(onset_ac, pulse / 3.0) + self._peak_at(onset_ac, 2.0 * pulse / 3.0))
+        return {"family": family, "pulse": pulse, "triplet_lean": thirds - halves}
+
     def calculate_time_signature(self, bpm: float, tempo_confidence: float) -> tuple[str | None, float]:
         """
-        Classify the track's primary time signature from the same
-        onset-strength envelope calculate_bpm uses, by scoring a fixed set of
-        meter candidates (_METER_CANDIDATES) on two axes — how many main
-        pulses repeat per measure, and whether each pulse subdivides in 2
-        (simple) or 3 (compound) — then picking the best-fitting candidate,
-        gated so an uncommon meter only wins over 4/4 or 3/4 if it clears
-        both a margin over them AND a bpm-confidence-discounted floor (a
-        shaky beat grid vetoes an odd-meter call even if the raw pattern
-        looks clean, since everything here is built on that same beat grid).
+        Classify the track's primary time signature.
 
-        Real-file testing (see the spec) showed onset-envelope-based meter
-        detection is unreliable on full-mix audio even for 4/4-vs-3/4 — and
-        real tempo_confidence rarely exceeds ~0.15-0.2 (median ~0.10 across
-        a live-library sample), since calculate_bpm's own beat detection is
-        itself none too sure on complex material. Rather than confidently
-        mislabel most of the library, the label itself is gated by the same
-        floor as the margin check: below it, this returns None (no guess),
-        not a guessed default — deliberately preferring an empty field over
-        a wrong one, even for the "common" candidates.
+        The track (without its first and last 5 %) is cut into 30 s windows
+        with 15 s overlap. In each window (see _window_meter) the bar length
+        is found from how the music repeats, the bar is divided into pulses
+        from the onsets, and the pulses per bar give a family: duple (2/4/8),
+        triple (3/6/12), or odd (5, 7, 9, 11, 13). The windows then vote:
 
-        Returns (label, confidence). label is None when nothing cleared the
-        confidence floor; confidence is always a real 0-1 number (never
-        faked to 0.0 just because label is None) reflecting how close the
-        best candidate came.
+        * an odd family wins with _ODD_MIN_SHARE of the windows: each odd
+          window has already passed a strict check against 4/4 and 3/4, and
+          odd-meter songs often have long sections in 4/4;
+        * otherwise the larger of duple and triple wins, with at least
+          _MIN_DUPLE_SHARE or _MIN_TRIPLE_SHARE of the windows (else no label);
+        * a duple meter whose beats divide in three, at a dotted-quarter tempo
+          of at most _COMPOUND_MAX_BPM, is 12/8, else 4/4;
+          a triple meter is 3/4. 2/4, 6/8 and 6/4 are not reported: on audio
+          they differ from 4/4, 12/8 and 3/4 mostly in notation.
+
+        bpm sets the starting beat for each window; each window refines it, so
+        a BPM that is a little off (or half or a third of the beat) still
+        works. tempo_confidence is not used as a gate: correct analyses of
+        real music (Take Five, Everything In Its Right Place) have tempo
+        confidences near 0.1. It only rejects a failed BPM (0).
+
+        Returns (label, confidence). confidence is the share of windows that
+        agree with the reported family (_MIN_METER_CONFIDENCE-1). label is None
+        when the track is too short for _METER_MIN_WINDOWS windows or the vote
+        is too split (see above). Known limits: additive meters such
+        as 9/8 as 2+2+2+3 (Blue Rondo a la Turk) and changing meters (Schism)
+        usually come out as 3/4 or 4/4, and a 12/8 ballad whose detected beat
+        is the triplet (At Last) comes out as 3/4.
         """
         if not self._ensure_loaded() or tempo_confidence <= 0.0 or bpm <= 0.0:
             return None, 0.0
 
         try:
-            mono = self._mono()
-            seg = self._segment(mono, 60.0)
-            envelope, envelope_sr = self._onset_envelope(seg)
+            features = self._meter_features()
+            if features is None:
+                return None, _MIN_METER_CONFIDENCE
+            rhythm, chroma, onset = features
+            beat = _METER_FRAME_RATE * 60.0 / bpm
+            smooth_win = int(beat / 2.0)
+            if smooth_win >= 2:
+                kernel = np.hanning(smooth_win + 2)[1:-1]
+                chroma = signal.fftconvolve(chroma, (kernel / kernel.sum())[None, :], mode="same", axes=1)
 
-            beat_period = envelope_sr * 60.0 / bpm
-            if beat_period < 2.0:
+            n = rhythm.shape[1]
+            width = int(_METER_WINDOW_S * _METER_FRAME_RATE)
+            step = int(_METER_HOP_S * _METER_FRAME_RATE)
+            starts = range(0, n - width + 1, step) if n > width else []
+            windows = [w for w in (self._window_meter(rhythm[:, s : s + width], chroma[:, s : s + width], onset[s : s + width], beat) for s in starts) if w]
+            if len(windows) < _METER_MIN_WINDOWS:
                 return None, _MIN_METER_CONFIDENCE
 
-            n_beats = int(len(envelope) / beat_period)
-            if n_beats < _MIN_BEATS_FOR_METER:
-                return None, _MIN_METER_CONFIDENCE
-
-            # Bin edges from the cumulative (fractional) beat position, not a
-            # fixed rounded-integer width — a fixed width's sub-frame
-            # rounding error compounds linearly across dozens of beats,
-            # aliasing into a spurious low-frequency amplitude modulation
-            # that can rival (or beat) the real per-measure accent pattern.
-            bin_edges = np.round(np.arange(n_beats + 1) * beat_period).astype(int)
-            accent = np.array([envelope[bin_edges[i] : bin_edges[i + 1]].max() if bin_edges[i + 1] > bin_edges[i] else 0.0 for i in range(n_beats)])
-
-            beat_ac = self._normalized_autocorr(accent)
-            fine_ac = self._normalized_autocorr(envelope)
-            if beat_ac is None or fine_ac is None:
-                return None, _MIN_METER_CONFIDENCE
-
-            def grouping_fit(pulses: int) -> float:
-                if pulses >= len(beat_ac):
-                    return 0.0
-                return float(np.clip(beat_ac[pulses], 0.0, 1.0))
-
-            def energy_at(divisor: float) -> float:
-                lag = round(beat_period / divisor)
-                if not (0 < lag < len(fine_ac)):
-                    return 0.0
-                return float(np.clip(fine_ac[lag], 0.0, 1.0))
-
-            # Subdivision is a single simple-vs-compound *comparison*, not a
-            # per-candidate multiplier: a plain beat-level pulse train with no
-            # audible sub-beat content at all (e.g. a bare click track, or
-            # sparse minimalist music) has near-zero energy at *both* the
-            # half-beat and third-beat lag — that must default to "simple"
-            # (the overwhelmingly common case), not zero out every simple
-            # candidate uniformly just because subdivision evidence happens
-            # to be absent. Compound only wins when its evidence is stronger.
-            is_compound = energy_at(3.0) > energy_at(2.0)
-
-            # "direct" candidates (7/8, 11/8) are scored on an assumed
-            # eighth-note-ish pulse (half the detected beat period) rather
-            # than the beat-grouping/subdivision two-step, since additive
-            # meters don't have a uniform per-beat subdivision to measure.
-            pulse_period = max(1, round(beat_period / 2.0))
-
-            def direct_fit(pulses: int) -> float:
-                lag = pulses * pulse_period
-                if not (0 < lag < len(fine_ac)):
-                    return 0.0
-                return float(np.clip(fine_ac[lag], 0.0, 1.0))
-
-            raw_scores: dict[str, float] = {}
-            for label, pulses, kind in _METER_CANDIDATES:
-                if kind == "direct":
-                    raw_scores[label] = direct_fit(pulses)
-                elif kind == "compound":
-                    raw_scores[label] = grouping_fit(pulses) if is_compound else 0.0
-                else:  # simple
-                    raw_scores[label] = 0.0 if is_compound else grouping_fit(pulses)
-
-            # A genuinely period-P accent pattern's autocorrelation scores
-            # just as high (sometimes marginally higher, from noise/edge
-            # truncation) at any exact multiple of P — the same octave
-            # ambiguity calculate_bpm already corrects for by preferring a
-            # canonical range. Here, deflate a multiple-of-P candidate back
-            # to 0 when it isn't clearly ahead of the smaller candidate it's
-            # built on, so e.g. a real 2-pulse pattern doesn't spuriously
-            # surface as its own 4-pulse harmonic (6/8 vs 12/8, 2/4 vs 4/4).
-            for kind_name in ("simple", "compound"):
-                members = [(label, pulses) for label, pulses, kind in _METER_CANDIDATES if kind == kind_name]
-                for label_b, pulses_b in members:
-                    for label_a, pulses_a in members:
-                        if pulses_a < pulses_b and pulses_b % pulses_a == 0 and raw_scores[label_b] <= raw_scores[label_a] + _HARMONIC_TOLERANCE:
-                            raw_scores[label_b] = 0.0
-
-            baseline_label = max(_COMMON_METERS, key=lambda label: raw_scores[label])
-            global_best = max(raw_scores, key=raw_scores.get)
-
-            if global_best in _COMMON_METERS or (raw_scores[global_best] - raw_scores[baseline_label] >= _METER_MARGIN and raw_scores[global_best] * tempo_confidence >= _METER_FLOOR):
-                chosen = global_best
-            else:
-                chosen = baseline_label
-
-            confidence = float(np.clip(raw_scores[chosen] * tempo_confidence, _MIN_METER_CONFIDENCE, 1.0))
-
-            # Final, universal gate: applies even to a "common" 4/4/3/4
-            # outcome, not just uncommon-meter candidates. Real-file testing
-            # showed the common-baseline path alone was still mislabeling
-            # tracks with weak underlying signal — raising the bar means
-            # never emitting a label at all below this floor, rather than
-            # only reserving it for gating rare-meter claims.
-            if confidence < _METER_FLOOR:
+            votes: dict[str, int] = {}
+            for w in windows:
+                votes[w["family"]] = votes.get(w["family"], 0) + 1
+            odd = [f for f in votes if f not in _COMMON_FAMILIES]
+            odd_family = max(odd, key=votes.get) if odd else None
+            family = "duple" if votes.get("duple", 0) >= votes.get("triple", 0) else "triple"
+            if odd_family and votes[odd_family] / len(windows) >= _ODD_MIN_SHARE:
+                family = odd_family
+            confidence = float(np.clip(votes.get(family, 0) / len(windows), _MIN_METER_CONFIDENCE, 1.0))
+            if (family == "duple" and confidence < _MIN_DUPLE_SHARE) or (family == "triple" and confidence < _MIN_TRIPLE_SHARE):
                 return None, confidence
 
-            return chosen, confidence
+            agreeing = [w for w in windows if w["family"] == family]
+            pulse_bpm = 60.0 * _METER_FRAME_RATE / float(np.median([w["pulse"] for w in agreeing]))
+            if family == "duple":
+                compound = np.median([w["triplet_lean"] for w in agreeing]) > _COMPOUND_MARGIN and pulse_bpm <= _COMPOUND_MAX_BPM
+                label = "12/8" if compound else "4/4"
+            elif family == "triple":
+                label = "3/4"
+            elif family == "7":
+                label = "7/8" if pulse_bpm > _EIGHTH_PULSE_BPM else "7/4"
+            else:
+                label = {"5": "5/4", "9": "9/8", "11": "11/8", "13": "13/8"}[family]
+            return label, confidence
 
         except (ValueError, ZeroDivisionError, IndexError) as e:
             logger.error(f"Time signature calculation failed: {e}")

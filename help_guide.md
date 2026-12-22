@@ -1141,6 +1141,14 @@ Genres & Moods, Places & Credits, Audio Profile, and Lyrics.
   86, a slow rap track as 150+). **Tempo confidence** tells how steady the
   beat is: about 0.5–0.9 for a steady beat, below 0.3 for speech or
   free-tempo music.
+  **Time signature** comes from how long the music takes to repeat (the
+  bar) and how many beats fit in it. It shows 4/4, 3/4, 12/8, 5/4, 7/4,
+  7/8, 9/8, 11/8 or 13/8; 2/4 shows as 4/4 and 6/8 as 12/8. The track must
+  be at least about 40 seconds long. **Time signature confidence** is the
+  share of the track's sections that agree. When the sections do not agree
+  (free tempo, a meter that changes often), the time signature stays empty.
+  Songs that change meter can show the meter of most of the song, and a
+  slow 12/8 ballad can show as 3/4.
 
 ## Tools Menu
 

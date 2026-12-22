@@ -12,7 +12,7 @@ from pydub.exceptions import PydubException
 from scipy import signal
 
 from src.analysis.audio.audiophile_mixin import AudiophileScoreMixin
-from src.analysis.audio.rhythm_mixin import TIME_SIGNATURE_LABELS_ENABLED, AudioRhythmMixin
+from src.analysis.audio.rhythm_mixin import AudioRhythmMixin
 from src.analysis.audio.spectral_mixin import AudioSpectralMixin
 from src.foundation.logger_config import logger
 
@@ -162,8 +162,6 @@ class AudioCalculations(AudioRhythmMixin, AudioSpectralMixin, AudiophileScoreMix
 
             bpm, tempo_confidence = self.calculate_bpm()
             primary_time_signature, time_signature_confidence = self.calculate_time_signature(bpm=bpm, tempo_confidence=tempo_confidence)
-            if not TIME_SIGNATURE_LABELS_ENABLED:
-                primary_time_signature = None
             key, mode, key_confidence = self.calculate_key()
             track_gain = self.calculate_track_gain()
             track_peak = self.calculate_track_peak()

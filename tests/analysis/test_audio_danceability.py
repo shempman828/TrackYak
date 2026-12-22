@@ -24,6 +24,11 @@ class _FakeAudioCalculations(AudioCalculations):
         self.sr = sr
         self._loaded = True
         self._mono_cache = None
+        self._onset_ac_cache = None
+
+    def calculate_fingerprint(self) -> tuple:
+        # The real one decodes self.audio_file_path, and there is no file.
+        return None, None
 
 
 def _four_on_the_floor(bpm=124.0, duration=40.0):
@@ -132,10 +137,7 @@ def test_bpm_on_silence_is_a_safe_fallback():
     assert confidence > 0.0
 
 
-def test_run_all_stores_no_time_signature_label_while_labels_are_off():
-    from src.analysis.audio import rhythm_mixin
-
-    assert rhythm_mixin.TIME_SIGNATURE_LABELS_ENABLED is False
+def test_run_all_stores_the_time_signature_fields():
     result = _FakeAudioCalculations(_beat_under_sustained_chord(120.0)).run_all()
-    assert result["primary_time_signature"] is None
-    assert isinstance(result["time_signature_confidence"], float)
+    assert result["primary_time_signature"] is None or isinstance(result["primary_time_signature"], str)
+    assert 0.0 < result["time_signature_confidence"] <= 1.0

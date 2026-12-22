@@ -9,9 +9,7 @@ on them:
     bpm, tempo_confidence, primary_time_signature, time_signature_confidence,
     danceability, valence
 
-The time-signature label is stored empty while
-TIME_SIGNATURE_LABELS_ENABLED is False (see rhythm_mixin.py); its confidence
-is stored. Valence uses the stored mode, key_confidence and spectral_centroid (they do
+Valence uses the stored mode, key_confidence and spectral_centroid (they do
 not change). No other analysis field is touched. Each changed track gets
 needs_tag_write = 1, so the next tag write puts the new values in its file.
 
@@ -46,7 +44,6 @@ def recalculate(row: tuple) -> tuple[int, dict | None, str | None]:
     """Worker process: new rhythm values for one track. Plain values only cross the process boundary."""
     track_id, path, mode, key_confidence, centroid = row
     from src.analysis.audio.calculations import AudioCalculations
-    from src.analysis.audio.rhythm_mixin import TIME_SIGNATURE_LABELS_ENABLED
 
     if not path or not Path(path).exists():
         return track_id, None, "file not found"
@@ -56,8 +53,6 @@ def recalculate(row: tuple) -> tuple[int, dict | None, str | None]:
             return track_id, None, "cannot decode"
         bpm, tempo_confidence = calc.calculate_bpm()
         time_signature, time_signature_confidence = calc.calculate_time_signature(bpm=bpm, tempo_confidence=tempo_confidence)
-        if not TIME_SIGNATURE_LABELS_ENABLED:
-            time_signature = None
         values = {
             "bpm": bpm,
             "tempo_confidence": tempo_confidence,

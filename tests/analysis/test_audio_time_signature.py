@@ -15,7 +15,7 @@ from src.db.db_tables.track import Track
 from src.metadata.readers.metadata_mapping import VORBIS_TRACK_MAPPINGS
 from src.statistics.stats.audio import AudioStats
 
-SR = 44100
+SR = 22050  # half rate keeps the synthetic songs fast; the analysis scales with sr
 
 
 class _FakeAudioCalculations(AudioCalculations):
@@ -29,151 +29,136 @@ class _FakeAudioCalculations(AudioCalculations):
         self.sr = sr
         self._loaded = True
         self._mono_cache = None
+        self._onset_ac_cache = None
+
+    def calculate_fingerprint(self) -> tuple:
+        # The real one decodes self.audio_file_path, and there is no file.
+        return None, None
 
 
-def _click_track(bpm, accents, duration=30.0, noise=0.01, click_ms=10, sr=SR):
-    """One click per beat, amplitude cycling through `accents` -- encodes a
-    simple-meter accent pattern with `len(accents)` pulses per measure."""
-    beat_period = 60.0 / bpm
-    n_samples = int(sr * duration)
+def _add(audio, t, sound):
+    start = round(t * SR)
+    end = min(len(audio), start + len(sound))
+    if end > start:
+        audio[start:end] += sound[: end - start]
+
+
+def _song(bpm, pattern, subdivisions=2, duration=90.0, chords=(0, 5, 7, 3)):
+    """
+    A small band: per beat of `pattern`, "K" is a kick, "S" a snare and "-"
+    nothing; a hi-hat plays `subdivisions` notes per beat (3 = triplets or
+    shuffle); a sustained chord starts every bar and its root cycles through
+    `chords` (semitones), so the harmony repeats every len(chords) bars.
+    The detector needs at least 3 overlapping 30 s windows, hence 90 s.
+    """
     rng = np.random.default_rng(0)
-    audio = rng.standard_normal(n_samples).astype(np.float32) * noise
-    click_len = int(sr * click_ms / 1000.0)
-    click = np.hanning(click_len).astype(np.float32)
-    t, i = 0.0, 0
-    while t < duration:
-        amp = accents[i % len(accents)]
-        start = round(t * sr)
-        end = min(n_samples, start + click_len)
-        if end > start:
-            audio[start:end] += click[: end - start] * amp
-        t += beat_period
-        i += 1
+    audio = (rng.standard_normal(int(SR * duration)) * 0.005).astype(np.float32)
+    beat = 60.0 / bpm
+    bar = beat * len(pattern)
+    t = np.arange(int(0.15 * SR)) / SR
+    kick = (np.sin(2 * np.pi * (50 + 80 * np.exp(-t * 30)) * t) * np.exp(-t * 20)).astype(np.float32)
+    t = np.arange(int(0.12 * SR)) / SR
+    snare = (rng.standard_normal(len(t)) * np.exp(-t * 30) * 0.6).astype(np.float32)
+    t = np.arange(int(0.03 * SR)) / SR
+    hat = (np.diff(rng.standard_normal(len(t) + 1)) * np.exp(-t * 150) * 0.15).astype(np.float32)
+    t = np.arange(int(bar * SR)) / SR
+    for i in range(int(np.ceil(duration / bar))):
+        bar_start = i * bar
+        root = 110.0 * 2 ** (chords[i % len(chords)] / 12)
+        chord = sum(np.sin(2 * np.pi * root * h * t) / h for h in (1, 1.5, 2, 2.5, 3)) * np.exp(-t * 1.5) * 0.15
+        _add(audio, bar_start, chord.astype(np.float32))
+        for b, hit in enumerate(pattern):
+            beat_start = bar_start + b * beat
+            if hit == "K":
+                _add(audio, beat_start, kick)
+            elif hit == "S":
+                _add(audio, beat_start, snare)
+            for k in range(subdivisions):
+                _add(audio, beat_start + k * beat / subdivisions, hat * (1.0 if k == 0 else 0.6))
     return audio
 
 
-def _compound_click_track(bpm, pulse_accents, sub_amp=0.5, duration=30.0, noise=0.01, click_ms=10, sr=SR):
-    """`len(pulse_accents)` main pulses per measure, each subdividing into 3
-    (compound meter) -- e.g. [1.0, 0.5] encodes 6/8's two dotted-quarter beats."""
-    beat_period = 60.0 / bpm
-    sub_period = beat_period / 3.0
-    n_samples = int(sr * duration)
-    rng = np.random.default_rng(0)
-    audio = rng.standard_normal(n_samples).astype(np.float32) * noise
-    click_len = int(sr * click_ms / 1000.0)
-    click = np.hanning(click_len).astype(np.float32)
-    t, i = 0.0, 0
-    while t < duration:
-        main_amp = pulse_accents[i % len(pulse_accents)]
-        for sub in range(3):
-            st = t + sub * sub_period
-            if st >= duration:
-                break
-            amp = main_amp if sub == 0 else sub_amp
-            start = round(st * sr)
-            end = min(n_samples, start + click_len)
-            if end > start:
-                audio[start:end] += click[: end - start] * amp
-        t += beat_period
-        i += 1
-    return audio
+def _detect(audio, bpm, tempo_confidence=0.9):
+    return _FakeAudioCalculations(audio).calculate_time_signature(bpm=bpm, tempo_confidence=tempo_confidence)
 
 
 # AC1 -------------------------------------------------------------------------
-@pytest.mark.parametrize("bpm", [90.0, 120.0, 150.0])
-def test_four_four_detected_at_multiple_tempos(bpm):
-    audio = _click_track(bpm, accents=[1.0, 0.3, 0.5, 0.3])
-    ac = _FakeAudioCalculations(audio)
-    label, confidence = ac.calculate_time_signature(bpm=bpm, tempo_confidence=0.9)
+@pytest.mark.parametrize("bpm, pattern", [(90.0, "KSKS"), (120.0, "K-S-"), (150.0, "KSKS")])
+def test_four_four_detected_at_multiple_tempos(bpm, pattern):
+    label, confidence = _detect(_song(bpm, pattern), bpm)
     assert label == "4/4"
-    assert confidence > 0.0
+    assert confidence >= 0.5
 
 
 # AC2 -------------------------------------------------------------------------
-def test_three_four_waltz_detected():
-    audio = _click_track(120.0, accents=[1.0, 0.3, 0.3])
-    ac = _FakeAudioCalculations(audio)
-    label, confidence = ac.calculate_time_signature(bpm=120.0, tempo_confidence=0.9)
+@pytest.mark.parametrize("bpm, pattern", [(90.0, "K-S"), (120.0, "K--"), (150.0, "KSS")])
+def test_three_four_waltz_detected(bpm, pattern):
+    label, confidence = _detect(_song(bpm, pattern), bpm)
     assert label == "3/4"
-    assert confidence > 0.0
+    assert confidence >= 0.66
 
 
 # AC3 -------------------------------------------------------------------------
-def test_six_eight_compound_detected():
-    # 133.6bpm avoids a known aliasing artifact where certain tempo/sub-pulse
-    # spacing ratios interact badly with the ~200Hz envelope hop rate
-    # (documented in the spec) -- picked empirically, same as other DSP
-    # metrics' calibration constants elsewhere in this codebase.
-    audio = _compound_click_track(133.6, pulse_accents=[1.0, 0.5])
-    ac = _FakeAudioCalculations(audio)
-    label, confidence = ac.calculate_time_signature(bpm=133.6, tempo_confidence=0.9)
-    assert label == "6/8"
-    assert confidence > 0.0
+def test_twelve_eight_detected_from_slow_triplet_beat():
+    # A slow 4-beat bar with every beat in three (a 12/8 ballad feel).
+    label, confidence = _detect(_song(60.0, "KSKS", subdivisions=3), 60.0)
+    assert label == "12/8"
+    assert confidence >= 0.5
+
+
+def test_fast_shuffle_stays_four_four():
+    # The same triplet split at 120 BPM is a shuffle or swing 4/4, not 12/8
+    # (see _COMPOUND_MAX_BPM): swing jazz and shuffles must not become 12/8.
+    label, _ = _detect(_song(120.0, "KSKS", subdivisions=3), 120.0)
+    assert label == "4/4"
 
 
 # AC4 -------------------------------------------------------------------------
-def test_near_tie_falls_back_to_common_meter():
-    # A near-3/4 accent pattern with only a marginal difference between beats
-    # 2 and 3 -- not clean enough for any uncommon candidate to clear MARGIN.
-    audio = _click_track(120.0, accents=[1.0, 0.3, 0.32])
-    ac = _FakeAudioCalculations(audio)
-    label, _ = ac.calculate_time_signature(bpm=120.0, tempo_confidence=0.9)
-    assert label in ("4/4", "3/4")
+@pytest.mark.parametrize("chords", [(0,), (0, 7), (0, 5, 7, 3)])
+def test_four_four_with_different_chord_loops_is_not_odd(chords):
+    # The harmony repeats every 1, 2 or 4 bars: none of these may turn the
+    # 4-beat bar into an odd or triple meter.
+    label, _ = _detect(_song(120.0, "KSKS", chords=chords), 120.0)
+    assert label == "4/4"
 
 
 # AC5 -------------------------------------------------------------------------
-def test_five_four_allowed_when_decisively_better():
-    audio = _click_track(120.0, accents=[1.0, 0.3, 0.3, 0.5, 0.3])
-    ac = _FakeAudioCalculations(audio)
-    label, confidence = ac.calculate_time_signature(bpm=120.0, tempo_confidence=0.9)
-    assert label == "5/4"
-    assert confidence > 0.0
+@pytest.mark.parametrize("pattern, expected", [("KSKKS", "5/4"), ("KSKSKS-", "7/4")])
+def test_odd_meters_detected(pattern, expected):
+    label, confidence = _detect(_song(120.0, pattern), 120.0)
+    assert label == expected
+    assert confidence >= 0.34
+
+
+def test_fast_seven_pulse_is_seven_eight():
+    # Seven pulses per bar at 300 pulses a minute are eighth notes.
+    label, _ = _detect(_song(300.0, "K-S-S--", subdivisions=1), 300.0)
+    assert label == "7/8"
 
 
 # AC6 -------------------------------------------------------------------------
-def test_low_tempo_confidence_vetoes_uncommon_meter():
-    # Identical waveform to test_five_four_allowed_when_decisively_better,
-    # but a shaky beat grid (low tempo_confidence) must veto the 5/4 call
-    # even though the raw grouping pattern is unchanged -- this is the
-    # user-requested "bpm confidence should also be taken into
-    # consideration" behavior. With the confidence floor now also gating
-    # the common-meter path (see docstring), a low enough tempo_confidence
-    # doesn't just fall back to 4/4/3/4 -- it returns no label at all.
-    audio = _click_track(120.0, accents=[1.0, 0.3, 0.3, 0.5, 0.3])
-    ac = _FakeAudioCalculations(audio)
-    label, confidence = ac.calculate_time_signature(bpm=120.0, tempo_confidence=0.1)
-    assert label is None
-    assert confidence < 0.15
+@pytest.mark.parametrize("bpm_factor", [0.5, 2.0 / 3.0, 1.03, 2.0])
+def test_meter_survives_a_half_double_or_slightly_wrong_bpm(bpm_factor):
+    # Each window refines the beat, so a BPM at half, two thirds or double
+    # the beat, or 3 % off, still gives the right meter.
+    assert _detect(_song(120.0, "KSKKS"), 120.0 * bpm_factor)[0] == "5/4"
+    assert _detect(_song(120.0, "KSKS"), 120.0 * bpm_factor)[0] == "4/4"
+
+
+def test_low_tempo_confidence_does_not_veto_the_meter():
+    # Real full mixes with a correct meter (Take Five) have tempo confidences
+    # near 0.1, so only a failed BPM (confidence 0) blocks the analysis.
+    assert _detect(_song(120.0, "KSKKS"), 120.0, tempo_confidence=0.1)[0] == "5/4"
+    assert _detect(_song(120.0, "KSKS"), 120.0, tempo_confidence=0.0) == (None, 0.0)
 
 
 # AC7 -------------------------------------------------------------------------
 def test_silence_returns_no_label():
-    audio = np.zeros(int(SR * 30), dtype=np.float32)
-    ac = _FakeAudioCalculations(audio)
-    label, confidence = ac.calculate_time_signature(bpm=120.0, tempo_confidence=0.0)
-    assert label is None
-    assert confidence == 0.0
+    assert _detect(np.zeros(int(SR * 90), dtype=np.float32), 120.0, tempo_confidence=0.5) == (None, 0.01)
 
 
 def test_zero_bpm_returns_no_label():
-    ac = _FakeAudioCalculations(np.zeros(int(SR * 5), dtype=np.float32))
-    label, confidence = ac.calculate_time_signature(bpm=0.0, tempo_confidence=0.9)
-    assert label is None
-    assert confidence == 0.0
-
-
-def test_low_confidence_real_style_signal_returns_no_label():
-    # Matches the real-file finding: a clean-ish 4/4 accent pattern but with
-    # tempo_confidence in the range actually typical of real full-mix audio
-    # (median ~0.10 across a live-library sample) must not be confidently
-    # labeled -- this is the "raise the bar" behavior chosen after real-file
-    # smoke testing showed the old, ungated common-meter path mislabeling
-    # known tracks (a 7/4 track, two waltzes).
-    audio = _click_track(120.0, accents=[1.0, 0.3, 0.5, 0.3])
-    ac = _FakeAudioCalculations(audio)
-    label, confidence = ac.calculate_time_signature(bpm=120.0, tempo_confidence=0.1)
-    assert label is None
-    assert confidence < 0.15
+    assert _detect(np.zeros(int(SR * 5), dtype=np.float32), 0.0) == (None, 0.0)
 
 
 # AC8 -------------------------------------------------------------------------
@@ -182,13 +167,9 @@ def test_run_all_and_safe_defaults_include_time_signature_fields():
     assert defaults["primary_time_signature"] is None
     assert defaults["time_signature_confidence"] == 0.0
 
-    audio = _click_track(120.0, accents=[1.0, 0.3, 0.5, 0.3])
-    ac = _FakeAudioCalculations(audio)
-    result = ac.run_all()
-    assert "primary_time_signature" in result
-    assert "time_signature_confidence" in result
-    assert result["primary_time_signature"] is None or isinstance(result["primary_time_signature"], str)
-    assert isinstance(result["time_signature_confidence"], float)
+    result = _FakeAudioCalculations(_song(120.0, "KSKS")).run_all()
+    assert result["primary_time_signature"] == "4/4"
+    assert 0.0 < result["time_signature_confidence"] <= 1.0
 
 
 @pytest.fixture
@@ -280,8 +261,12 @@ def test_metadata_tag_mapping_covers_time_signature_confidence():
 def test_finished_analysis_without_a_meter_reports_minimum_confidence():
     # A finished analysis must never store 0.0: track_needs_analysis treats 0
     # as "not analysed" and would queue the track again on every scan.
-    silent = _FakeAudioCalculations(np.zeros(int(SR * 30), dtype=np.float32))
+    silent = _FakeAudioCalculations(np.zeros(int(SR * 90), dtype=np.float32))
     assert silent.calculate_time_signature(bpm=120.0, tempo_confidence=0.5) == (None, 0.01)
 
-    too_short = _FakeAudioCalculations(_click_track(120.0, accents=[1.0, 0.3, 0.5, 0.3], duration=3.0))
+    # 40 s has room for fewer than 3 windows of 30 s (after the 5 % trims).
+    too_short = _FakeAudioCalculations(_song(120.0, "KSKS", duration=40.0))
     assert too_short.calculate_time_signature(bpm=120.0, tempo_confidence=0.5) == (None, 0.01)
+
+    tiny = _FakeAudioCalculations(_song(120.0, "KSKS", duration=3.0))
+    assert tiny.calculate_time_signature(bpm=120.0, tempo_confidence=0.5) == (None, 0.01)
