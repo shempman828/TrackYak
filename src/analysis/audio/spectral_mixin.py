@@ -461,7 +461,7 @@ class AudioSpectralMixin:
             else:
                 f, mag = self._stft_magnitude(self._segment(mono, 30.0), nperseg=2048)
 
-            clarity, tempo = self._beat_pulse(self._segment(mono, 60.0))
+            clarity, tempo = self._beat_pulse()
             clarity_factor = float(np.clip((clarity - 0.10) / 0.60, 0.0, 1.0))
 
             power = mag**2

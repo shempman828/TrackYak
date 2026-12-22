@@ -1135,9 +1135,12 @@ Genres & Moods, Places & Credits, Audio Profile, and Lyrics.
   **Danceability** (0–1) is mostly how steady and regular the beat is, plus
   how much of the sound is bass and how near the tempo is to 95–135 BPM.
   Club, disco and funk tracks usually score above 0.6. Speech, chant and
-  free-tempo classical music usually score below 0.3. Tracks analyzed
-  before this scale changed keep their old value until you analyze them
-  again.
+  free-tempo classical music usually score below 0.3.
+  **BPM** comes from how regularly the note onsets repeat. A tempo can
+  show at half or double its usual count (a 172 BPM drum and bass track as
+  86, a slow rap track as 150+). **Tempo confidence** tells how steady the
+  beat is: about 0.5–0.9 for a steady beat, below 0.3 for speech or
+  free-tempo music.
 
 ## Tools Menu
 

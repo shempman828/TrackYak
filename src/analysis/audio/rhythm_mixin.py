@@ -52,6 +52,13 @@ _COMMON_METERS = ("4/4", "3/4", "2/4")
 # mislabeled known tracks (a 7/4 track, two waltzes) when left ungated in
 # testing -- raising this bar to also gate the common path, not just
 # uncommon-meter claims, is what actually fixed that.
+# The meter gate below was calibrated when tempo_confidence was mostly the
+# 0.1 fallback. With the fixed BPM estimate (confidence 0.3-0.9 for a steady
+# beat) most tracks pass it, and labels such as 12/8 for a 4/4 rock song
+# appear. Until the gate is calibrated again on real tracks, analyses store
+# the confidence but no label (run_all and scripts/backfill_rhythm_analysis.py).
+TIME_SIGNATURE_LABELS_ENABLED = False
+
 _METER_MARGIN = 0.15
 _METER_FLOOR = 0.15
 _MIN_BEATS_FOR_METER = 8
@@ -94,29 +101,50 @@ class AudioRhythmMixin:
         envelope = np.convolve(envelope, np.hanning(smooth_win) / np.sum(np.hanning(smooth_win)), mode="same")
         return envelope, envelope_sr
 
-    def _beat_pulse(self, seg: np.ndarray) -> tuple[float, float]:
-        """
-        Pulse clarity (0-1) and pulse tempo (BPM, folded into 70-180) of a segment.
+    # Onset-curve frame hop in samples (~86 frames/s at 44.1 kHz)
+    _ONSET_HOP = 512
 
-        Uses a spectral-flux onset curve: the positive frame-to-frame rise of
-        log magnitude, summed over frequency, with its one-second moving mean
-        removed so that only onsets remain. Clarity is the highest normalised
-        autocorrelation of that zero-mean curve at a lag of 50-200 BPM. A
-        steady beat repeats its onsets at a fixed lag (high clarity); speech,
-        chant and rubato music do not (low clarity), even when they are loud
-        and intermittent.
+    def _onset_autocorr(self) -> tuple[np.ndarray | None, float]:
         """
-        hop = 512
+        Normalised autocorrelation of a spectral-flux onset curve over the
+        centre 60 s, and the curve's frame rate. Computed once per file and
+        shared by calculate_bpm and calculate_danceability.
+
+        The onset curve is the positive frame-to-frame rise of log magnitude,
+        summed over frequency, with its one-second moving mean removed so
+        that only onsets remain. The curve is made zero-mean before the
+        autocorrelation (see _normalized_autocorr), so a steady beat gives
+        clear peaks at its period. Returns (None, frame_rate) for silence.
+        """
+        cache = getattr(self, "_onset_ac_cache", None)
+        if cache is not None:
+            return cache
+        hop = self._ONSET_HOP
+        seg = self._segment(self._mono(), 60.0)
+        frame_rate = self.sr / hop
+        if len(seg) < 2048 + hop:
+            self._onset_ac_cache = (None, frame_rate)
+            return self._onset_ac_cache
         _, _, z = signal.stft(seg, fs=self.sr, nperseg=2048, noverlap=2048 - hop)
         log_mag = np.log1p(100.0 * np.abs(z))
         flux = np.maximum(np.diff(log_mag, axis=1), 0.0).sum(axis=0)
-        frame_rate = self.sr / hop
         trend_win = max(1, int(frame_rate))
         flux = np.maximum(flux - np.convolve(flux, np.ones(trend_win) / trend_win, mode="same"), 0.0)
+        self._onset_ac_cache = (self._normalized_autocorr(flux), frame_rate)
+        return self._onset_ac_cache
 
+    def _beat_pulse(self) -> tuple[float, float]:
+        """
+        Pulse clarity (0-1) and pulse tempo (BPM, folded into 70-180).
+
+        Clarity is the highest onset autocorrelation at a lag of 50-200 BPM.
+        A steady beat repeats its onsets at a fixed lag (high clarity);
+        speech, chant and rubato music do not (low clarity), even when they
+        are loud and intermittent.
+        """
+        ac, frame_rate = self._onset_autocorr()
         min_lag = int(frame_rate * 60.0 / 200.0)
         max_lag = int(frame_rate * 60.0 / 50.0)
-        ac = self._normalized_autocorr(flux)
         if ac is None or max_lag >= len(ac):
             return 0.0, 0.0
         region = ac[min_lag:max_lag]
@@ -130,60 +158,53 @@ class AudioRhythmMixin:
 
     def calculate_bpm(self) -> tuple[float, float]:
         """
-        Estimate tempo using an onset-strength envelope and autocorrelation.
+        Estimate tempo from the onset autocorrelation (see _onset_autocorr).
 
-        This is more robust than raw waveform autocorrelation because the
-        onset envelope captures rhythmic pulses without being confused by
-        low-frequency content or silence.
+        Every autocorrelation peak at a lag of 40-240 BPM is weighted by a
+        log-normal tempo prior (centre 120 BPM, one octave wide), which
+        settles the octave choice between a beat and its half or double.
+        The winning lag is refined by parabolic interpolation, because one
+        frame is about 3 BPM at 120 BPM.
 
-        Returns (bpm, confidence) where confidence is 0-1.
+        Returns (bpm, confidence). Confidence is the autocorrelation at the
+        chosen lag (0.01-1): about 0.5-0.9 for a steady beat, below 0.3 for
+        free-tempo music and speech. It is never 0 for a finished analysis,
+        because 0 marks a track as not analysed (see track_needs_analysis).
         """
         if not self._ensure_loaded():
             return 120.0, 0.0
 
         try:
-            mono = self._mono()
-            # Use up to 60 s from the centre — long enough for stable tempo
-            seg = self._segment(mono, 60.0)
-            envelope, envelope_sr = self._onset_envelope(seg)
+            ac, frame_rate = self._onset_autocorr()
+            min_lag = max(2, int(frame_rate * 60.0 / 240.0))
+            max_lag = int(frame_rate * 60.0 / 40.0)
+            if ac is None or max_lag + 1 >= len(ac):
+                return 120.0, 0.01
 
-            # --- Autocorrelation over BPM range 40-240 ---
-            min_lag = int(envelope_sr * 60.0 / 240.0)
-            max_lag = int(envelope_sr * 60.0 / 40.0)
+            lags = np.arange(min_lag, max_lag + 1)
+            values = ac[lags]
+            is_peak = (values > ac[lags - 1]) & (values >= ac[lags + 1]) & (values > 0.0)
+            if not np.any(is_peak):
+                return 120.0, 0.01
 
-            if max_lag >= len(envelope):
-                return 120.0, 0.1
+            peak_lags = lags[is_peak]
+            peak_bpms = 60.0 * frame_rate / peak_lags
+            prior = np.exp(-0.5 * np.log2(peak_bpms / 120.0) ** 2)
+            best_lag = int(peak_lags[np.argmax(ac[peak_lags] * prior)])
 
-            corr = signal.correlate(envelope, envelope, mode="full")
-            corr = corr[len(corr) // 2 :]  # positive lags only
-            corr_region = corr[min_lag:max_lag]
+            # Parabolic interpolation around the integer peak
+            y0, y1, y2 = ac[best_lag - 1], ac[best_lag], ac[best_lag + 1]
+            denom = y0 - 2.0 * y1 + y2
+            offset = 0.5 * (y0 - y2) / denom if denom < 0 else 0.0
+            bpm = 60.0 * frame_rate / (best_lag + float(np.clip(offset, -0.5, 0.5)))
 
-            if len(corr_region) == 0:
-                return 120.0, 0.1
-
-            # Normalise
-            corr_region = corr_region / (corr[0] + 1e-8)
-
-            peaks, props = signal.find_peaks(corr_region, height=0.1, distance=max(1, int(envelope_sr * 60.0 / 240.0)), prominence=0.05)
-
-            if len(peaks) == 0:
-                return 120.0, 0.1
-
-            # Pick the most prominent peak
-            best = peaks[np.argmax(props["prominences"])]
-            period_frames = best + min_lag
-            bpm = 60.0 * envelope_sr / period_frames
-
-            # --- 3. Octave correction (halve / double if outside 60-180 BPM) ---
             while bpm < 60.0:
                 bpm *= 2.0
             while bpm > 180.0:
                 bpm /= 2.0
 
-            bpm = round(bpm, 1)
-            confidence = float(min(props["prominences"][np.argmax(props["prominences"])] * 2.0, 1.0))
-
-            return bpm, confidence
+            confidence = float(np.clip(y1, 0.01, 1.0))
+            return round(bpm, 1), confidence
 
         except (ValueError, ZeroDivisionError) as e:
             logger.error(f"BPM calculation failed: {e}")
