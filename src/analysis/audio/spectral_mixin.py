@@ -66,7 +66,7 @@ class AudioSpectralMixin:
             return 0.0
 
     def calculate_track_peak(self) -> float:
-        """True peak amplitude, 0–1 scale."""
+        """True peak amplitude, 0-1 scale."""
         if not self._ensure_loaded():
             return 0.0
         try:
@@ -112,10 +112,8 @@ class AudioSpectralMixin:
         arith_mean = np.mean(mag, axis=0) + eps
         return float(np.clip(np.mean(geo_mean / arith_mean), 0.0, 1.0))
 
-    def calculate_spectral_flatness(
-        self, stft: tuple[np.ndarray, np.ndarray] | None = None
-    ) -> float:
-        """Spectral flatness (Wiener entropy) of the track, 0 (tonal) – 1
+    def calculate_spectral_flatness(self, stft: tuple[np.ndarray, np.ndarray] | None = None) -> float:
+        """Spectral flatness (Wiener entropy) of the track, 0 (tonal) - 1
         (noise-like).  See _flatness_from_magnitude() for the formula.
 
         `stft` may be passed in by a caller that already computed the 20s/
@@ -172,9 +170,7 @@ class AudioSpectralMixin:
             logger.error(f"Spectral flux calculation failed: {e}")
             return 0.1
 
-    def calculate_spectral_centroid(
-        self, stft: tuple[np.ndarray, np.ndarray] | None = None
-    ) -> float:
+    def calculate_spectral_centroid(self, stft: tuple[np.ndarray, np.ndarray] | None = None) -> float:
         """
         Frequency-weighted mean of the spectrum — perceptual 'brightness'.
         Median across frames for robustness against transient spikes.
@@ -204,9 +200,7 @@ class AudioSpectralMixin:
             logger.error(f"Spectral centroid failed: {e}")
             return 2000.0
 
-    def calculate_spectral_rolloff(
-        self, stft: tuple[np.ndarray, np.ndarray] | None = None
-    ) -> float:
+    def calculate_spectral_rolloff(self, stft: tuple[np.ndarray, np.ndarray] | None = None) -> float:
         """
         Frequency below which 85 % of spectral energy is contained.
         Median across frames. Returns Hz.
@@ -313,7 +307,7 @@ class AudioSpectralMixin:
         Mid/side energy ratio.  Pure mono = 0.0, very wide stereo → 1.0.
 
         Formula:  width = RMS_side / (RMS_mid + RMS_side)
-        Then scaled so mid-dominant stereo mixes land around 0.3–0.5 and
+        Then scaled so mid-dominant stereo mixes land around 0.3-0.5 and
         genuinely wide mixes reach 0.7+.
         """
         if not self._ensure_loaded():
@@ -442,68 +436,52 @@ class AudioSpectralMixin:
             logger.error(f"Energy calculation failed: {e}")
             return 0.5
 
-    def calculate_danceability(
-        self, bpm: float | None = None, stft: tuple[np.ndarray, np.ndarray] | None = None
-    ) -> float:
+    def calculate_danceability(self, stft: tuple[np.ndarray, np.ndarray] | None = None) -> float:
         """
-        Danceability based on three independently-normalised factors:
-          - Beat strength (variance in sub-200 Hz energy over time)
-          - Spectral balance (strong bass + mids, not top-heavy)
-          - Tempo proximity to dance range 90–140 BPM
+        Danceability from three factors, calibrated on library tracks:
+          - Pulse clarity (weight 0.60): how regularly onsets repeat at one
+            beat period (see _beat_pulse). The main factor: it separates a
+            steady beat from speech, chant and free-tempo music.
+          - Bass energy share (weight 0.25): share of power at or below
+            200 Hz. Dance mixes put 25-95 % of their power there, choral and
+            classical music 5-25 %.
+          - Pulse tempo (weight 0.15): full score at 95-135 BPM, falling to
+            0.3 at 70 and 170 BPM.
 
-        `bpm` may be passed in by a caller that already computed it (e.g.
-        run_all()) to avoid redoing the onset-envelope/autocorrelation work.
-        `stft` likewise skips redoing the 30s/nperseg=2048 STFT.
+        It does not use calculate_bpm: that estimate falls back to 120 BPM on
+        most tracks, which gave free-tempo music a full tempo score.
+        `stft` skips redoing the centre-30s/nperseg=2048 STFT (see run_all()).
         """
         if not self._ensure_loaded():
             return 0.5
         try:
+            mono = self._mono()
             if stft is not None:
                 f, mag = stft
             else:
-                mono = self._mono()
-                seg = self._segment(mono, 30.0)
-                f, mag = self._stft_magnitude(seg, nperseg=2048)
+                f, mag = self._stft_magnitude(self._segment(mono, 30.0), nperseg=2048)
 
-            # Beat strength
-            bass_mask = f <= 200
-            bass_time = np.mean(mag[bass_mask, :], axis=0)
-            mean_bass = np.mean(bass_time)
-            beat_strength = (np.std(bass_time) / (mean_bass + 1e-8)) if mean_bass > 1e-8 else 0.0
-            beat_factor = float(np.clip(beat_strength / 1.5, 0.0, 1.0))
+            clarity, tempo = self._beat_pulse(self._segment(mono, 60.0))
+            clarity_factor = float(np.clip((clarity - 0.10) / 0.60, 0.0, 1.0))
 
-            # Spectral balance
-            mid_mask = (f > 200) & (f <= 4000)
-            high_mask = f > 4000
-            total = np.mean(mag) + 1e-8
-            bass_r = np.mean(mag[bass_mask]) / total
-            mid_r = np.mean(mag[mid_mask]) / total
-            high_r = np.mean(mag[high_mask]) / total
-            # Ideal: bass ~0.35, mid ~0.45, high ~0.20
-            balance = 1.0 - (abs(bass_r - 0.35) + abs(mid_r - 0.45) + abs(high_r - 0.20))
-            balance_factor = float(np.clip(balance, 0.0, 1.0))
+            power = mag**2
+            bass_share = float(np.sum(power[f <= 200]) / (np.sum(power) + 1e-12))
+            bass_factor = float(np.clip((bass_share - 0.05) / 0.40, 0.0, 1.0))
 
-            # Tempo
-            if bpm is None:
-                bpm, _ = self.calculate_bpm()
-            if 90 <= bpm <= 140:
+            if 95.0 <= tempo <= 135.0:
                 tempo_factor = 1.0
-            elif 70 <= bpm < 90 or 140 < bpm <= 160:
-                tempo_factor = 0.65
+            elif tempo < 95.0:
+                tempo_factor = max(0.3, 1.0 - (95.0 - tempo) / 25.0 * 0.7)
             else:
-                tempo_factor = 0.25
+                tempo_factor = max(0.3, 1.0 - (tempo - 135.0) / 35.0 * 0.7)
 
-            return float(
-                np.clip(beat_factor * 0.35 + balance_factor * 0.35 + tempo_factor * 0.30, 0.0, 1.0)
-            )
+            return float(np.clip(clarity_factor * 0.60 + bass_factor * 0.25 + tempo_factor * 0.15, 0.0, 1.0))
 
         except ValueError as e:
             logger.error(f"Danceability calculation failed: {e}")
             return 0.5
 
-    def calculate_acousticness(
-        self, centroid: float | None = None, stft: tuple[np.ndarray, np.ndarray] | None = None
-    ) -> float:
+    def calculate_acousticness(self, centroid: float | None = None, stft: tuple[np.ndarray, np.ndarray] | None = None) -> float:
         """
         Estimates how acoustic (vs. electronic) the recording sounds.
 
@@ -543,9 +521,7 @@ class AudioSpectralMixin:
                 centroid = self.calculate_spectral_centroid()
             centroid_factor = float(np.clip(1.0 - centroid / 6000.0, 0.0, 1.0))
 
-            return float(
-                np.clip(tonality * 0.5 + freq_factor * 0.3 + centroid_factor * 0.2, 0.0, 1.0)
-            )
+            return float(np.clip(tonality * 0.5 + freq_factor * 0.3 + centroid_factor * 0.2, 0.0, 1.0))
 
         except ValueError as e:
             logger.error(f"Acousticness calculation failed: {e}")
@@ -616,22 +592,19 @@ class AudioSpectralMixin:
             # Way (Live)" (~21dB headroom, never gets that quiet) versus
             # three studio comparisons that all reach 29-31dB.
             headroom_db = self._quiet_frame_headroom_db()
-            if headroom_db is None:
-                persistence_factor = 0.3
-            else:
-                # Across a broader sample of real live vs. studio tracks,
-                # loud/arena live recordings clustered ~19-26dB and studio
-                # tracks ~27-34dB, with quiet/hushed live performances
-                # (e.g. a polite jazz-club or acoustic-set audience) as a
-                # known miss — they can legitimately reach studio-like
-                # headroom when the audience isn't audibly present during
-                # the sampled passage. Ramp is placed right at that
-                # boundary (full credit by 20dB, zero by 30dB) rather than
-                # spread across the whole observed range, so a clearly
-                # live arena recording scores near the top of the scale
-                # and a clearly dry studio recording scores near zero,
-                # instead of both landing in a mushy middle.
-                persistence_factor = float(np.clip((30.0 - headroom_db) / 10.0, 0.0, 1.0))
+            # Across a broader sample of real live vs. studio tracks,
+            # loud/arena live recordings clustered ~19-26dB and studio
+            # tracks ~27-34dB, with quiet/hushed live performances
+            # (e.g. a polite jazz-club or acoustic-set audience) as a
+            # known miss — they can legitimately reach studio-like
+            # headroom when the audience isn't audibly present during
+            # the sampled passage. Ramp is placed right at that
+            # boundary (full credit by 20dB, zero by 30dB) rather than
+            # spread across the whole observed range, so a clearly
+            # live arena recording scores near the top of the scale
+            # and a clearly dry studio recording scores near zero,
+            # instead of both landing in a mushy middle.
+            persistence_factor = 0.3 if headroom_db is None else float(np.clip((30.0 - headroom_db) / 10.0, 0.0, 1.0))
 
             return float(np.clip(noise_factor * 0.15 + persistence_factor * 0.85, 0.0, 1.0))
 
@@ -639,13 +612,7 @@ class AudioSpectralMixin:
             logger.error(f"Liveness calculation failed: {e}")
             return 0.2
 
-    def calculate_valence(
-        self,
-        bpm: float | None = None,
-        mode: str | None = None,
-        key_confidence: float | None = None,
-        centroid: float | None = None,
-    ) -> float:
+    def calculate_valence(self, bpm: float | None = None, mode: str | None = None, key_confidence: float | None = None, centroid: float | None = None) -> float:
         """
         Musical 'positiveness'.  This is the hardest metric to calculate
         without ML — we use mode (major/minor) as the primary signal,
@@ -672,7 +639,7 @@ class AudioSpectralMixin:
             mode_score = 0.65 if mode == "major" else 0.35
             mode_factor = 0.5 + (mode_score - 0.5) * key_confidence
 
-            # Tempo: 90–140 BPM correlates with positive/energetic music
+            # Tempo: 90-140 BPM correlates with positive/energetic music
             if bpm < 60:
                 tempo_factor = 0.25
             elif bpm < 90:
@@ -687,9 +654,7 @@ class AudioSpectralMixin:
             # Brightness: brighter timbres tend to sound happier
             brightness = float(np.clip(centroid / 5000.0, 0.0, 1.0))
 
-            return float(
-                np.clip(mode_factor * 0.50 + tempo_factor * 0.30 + brightness * 0.20, 0.0, 1.0)
-            )
+            return float(np.clip(mode_factor * 0.50 + tempo_factor * 0.30 + brightness * 0.20, 0.0, 1.0))
 
         except (ValueError, TypeError) as e:
             logger.error(f"Valence calculation failed: {e}")

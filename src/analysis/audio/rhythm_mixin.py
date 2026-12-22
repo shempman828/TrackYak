@@ -91,10 +91,42 @@ class AudioRhythmMixin:
 
         # Smooth to extract rhythmic pulses
         smooth_win = max(3, int(envelope_sr * 0.05))
-        envelope = np.convolve(
-            envelope, np.hanning(smooth_win) / np.sum(np.hanning(smooth_win)), mode="same"
-        )
+        envelope = np.convolve(envelope, np.hanning(smooth_win) / np.sum(np.hanning(smooth_win)), mode="same")
         return envelope, envelope_sr
+
+    def _beat_pulse(self, seg: np.ndarray) -> tuple[float, float]:
+        """
+        Pulse clarity (0-1) and pulse tempo (BPM, folded into 70-180) of a segment.
+
+        Uses a spectral-flux onset curve: the positive frame-to-frame rise of
+        log magnitude, summed over frequency, with its one-second moving mean
+        removed so that only onsets remain. Clarity is the highest normalised
+        autocorrelation of that zero-mean curve at a lag of 50-200 BPM. A
+        steady beat repeats its onsets at a fixed lag (high clarity); speech,
+        chant and rubato music do not (low clarity), even when they are loud
+        and intermittent.
+        """
+        hop = 512
+        _, _, z = signal.stft(seg, fs=self.sr, nperseg=2048, noverlap=2048 - hop)
+        log_mag = np.log1p(100.0 * np.abs(z))
+        flux = np.maximum(np.diff(log_mag, axis=1), 0.0).sum(axis=0)
+        frame_rate = self.sr / hop
+        trend_win = max(1, int(frame_rate))
+        flux = np.maximum(flux - np.convolve(flux, np.ones(trend_win) / trend_win, mode="same"), 0.0)
+
+        min_lag = int(frame_rate * 60.0 / 200.0)
+        max_lag = int(frame_rate * 60.0 / 50.0)
+        ac = self._normalized_autocorr(flux)
+        if ac is None or max_lag >= len(ac):
+            return 0.0, 0.0
+        region = ac[min_lag:max_lag]
+        best = int(np.argmax(region))
+        tempo = 60.0 * frame_rate / (best + min_lag)
+        while tempo < 70.0:
+            tempo *= 2.0
+        while tempo > 180.0:
+            tempo /= 2.0
+        return float(np.clip(region[best], 0.0, 1.0)), float(tempo)
 
     def calculate_bpm(self) -> tuple[float, float]:
         """
@@ -104,7 +136,7 @@ class AudioRhythmMixin:
         onset envelope captures rhythmic pulses without being confused by
         low-frequency content or silence.
 
-        Returns (bpm, confidence) where confidence is 0–1.
+        Returns (bpm, confidence) where confidence is 0-1.
         """
         if not self._ensure_loaded():
             return 120.0, 0.0
@@ -115,7 +147,7 @@ class AudioRhythmMixin:
             seg = self._segment(mono, 60.0)
             envelope, envelope_sr = self._onset_envelope(seg)
 
-            # --- Autocorrelation over BPM range 40–240 ---
+            # --- Autocorrelation over BPM range 40-240 ---
             min_lag = int(envelope_sr * 60.0 / 240.0)
             max_lag = int(envelope_sr * 60.0 / 40.0)
 
@@ -132,12 +164,7 @@ class AudioRhythmMixin:
             # Normalise
             corr_region = corr_region / (corr[0] + 1e-8)
 
-            peaks, props = signal.find_peaks(
-                corr_region,
-                height=0.1,
-                distance=max(1, int(envelope_sr * 60.0 / 240.0)),
-                prominence=0.05,
-            )
+            peaks, props = signal.find_peaks(corr_region, height=0.1, distance=max(1, int(envelope_sr * 60.0 / 240.0)), prominence=0.05)
 
             if len(peaks) == 0:
                 return 120.0, 0.1
@@ -147,16 +174,14 @@ class AudioRhythmMixin:
             period_frames = best + min_lag
             bpm = 60.0 * envelope_sr / period_frames
 
-            # --- 3. Octave correction (halve / double if outside 60–180 BPM) ---
+            # --- 3. Octave correction (halve / double if outside 60-180 BPM) ---
             while bpm < 60.0:
                 bpm *= 2.0
             while bpm > 180.0:
                 bpm /= 2.0
 
             bpm = round(bpm, 1)
-            confidence = float(
-                min(props["prominences"][np.argmax(props["prominences"])] * 2.0, 1.0)
-            )
+            confidence = float(min(props["prominences"][np.argmax(props["prominences"])] * 2.0, 1.0))
 
             return bpm, confidence
 
@@ -181,9 +206,7 @@ class AudioRhythmMixin:
         ac = ac[len(ac) // 2 :]
         return ac / (ac[0] + 1e-12)
 
-    def calculate_time_signature(
-        self, bpm: float, tempo_confidence: float
-    ) -> tuple[str | None, float]:
+    def calculate_time_signature(self, bpm: float, tempo_confidence: float) -> tuple[str | None, float]:
         """
         Classify the track's primary time signature from the same
         onset-strength envelope calculate_bpm uses, by scoring a fixed set of
@@ -232,14 +255,7 @@ class AudioRhythmMixin:
             # aliasing into a spurious low-frequency amplitude modulation
             # that can rival (or beat) the real per-measure accent pattern.
             bin_edges = np.round(np.arange(n_beats + 1) * beat_period).astype(int)
-            accent = np.array(
-                [
-                    envelope[bin_edges[i] : bin_edges[i + 1]].max()
-                    if bin_edges[i + 1] > bin_edges[i]
-                    else 0.0
-                    for i in range(n_beats)
-                ]
-            )
+            accent = np.array([envelope[bin_edges[i] : bin_edges[i + 1]].max() if bin_edges[i + 1] > bin_edges[i] else 0.0 for i in range(n_beats)])
 
             beat_ac = self._normalized_autocorr(accent)
             fine_ac = self._normalized_autocorr(envelope)
@@ -297,27 +313,16 @@ class AudioRhythmMixin:
             # built on, so e.g. a real 2-pulse pattern doesn't spuriously
             # surface as its own 4-pulse harmonic (6/8 vs 12/8, 2/4 vs 4/4).
             for kind_name in ("simple", "compound"):
-                members = [
-                    (label, pulses)
-                    for label, pulses, kind in _METER_CANDIDATES
-                    if kind == kind_name
-                ]
+                members = [(label, pulses) for label, pulses, kind in _METER_CANDIDATES if kind == kind_name]
                 for label_b, pulses_b in members:
                     for label_a, pulses_a in members:
-                        if (
-                            pulses_a < pulses_b
-                            and pulses_b % pulses_a == 0
-                            and raw_scores[label_b] <= raw_scores[label_a] + _HARMONIC_TOLERANCE
-                        ):
+                        if pulses_a < pulses_b and pulses_b % pulses_a == 0 and raw_scores[label_b] <= raw_scores[label_a] + _HARMONIC_TOLERANCE:
                             raw_scores[label_b] = 0.0
 
             baseline_label = max(_COMMON_METERS, key=lambda label: raw_scores[label])
             global_best = max(raw_scores, key=raw_scores.get)
 
-            if global_best in _COMMON_METERS or (
-                raw_scores[global_best] - raw_scores[baseline_label] >= _METER_MARGIN
-                and raw_scores[global_best] * tempo_confidence >= _METER_FLOOR
-            ):
+            if global_best in _COMMON_METERS or (raw_scores[global_best] - raw_scores[baseline_label] >= _METER_MARGIN and raw_scores[global_best] * tempo_confidence >= _METER_FLOOR):
                 chosen = global_best
             else:
                 chosen = baseline_label
@@ -361,12 +366,8 @@ class AudioRhythmMixin:
         MINOR_KEY_NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "G#", "A", "Bb", "B"]
 
         # Krumhansl-Schmuckler profiles (normalised later)
-        KS_MAJOR = np.array(
-            [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88]
-        )
-        KS_MINOR = np.array(
-            [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17]
-        )
+        KS_MAJOR = np.array([6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88])
+        KS_MINOR = np.array([6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17])
         KS_MAJOR = KS_MAJOR / KS_MAJOR.mean()
         KS_MINOR = KS_MINOR / KS_MINOR.mean()
 
@@ -381,7 +382,7 @@ class AudioRhythmMixin:
             chromagram = np.zeros(12)
 
             for i in range(12):
-                # Centre frequency of this chroma bin across all octaves (C1–C8)
+                # Centre frequency of this chroma bin across all octaves (C1-C8)
                 bin_energy = 0.0
                 for octave in range(1, 9):
                     centre = A4 * 2.0 ** ((i - 9) / 12.0 + (octave - 4))
@@ -435,7 +436,7 @@ class AudioRhythmMixin:
     def calculate_transient_strength(self) -> float:
         """
         Ratio of sharp onset events relative to the overall envelope.
-        Range 0–1; percussive/electronic music → high, ambient → low.
+        Range 0-1; percussive/electronic music → high, ambient → low.
         """
         if not self._ensure_loaded():
             return 0.1

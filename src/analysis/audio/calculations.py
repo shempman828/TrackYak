@@ -78,11 +78,7 @@ class AudioCalculations(AudioRhythmMixin, AudioSpectralMixin, AudiophileScoreMix
             self.samples = np.clip(self.samples, -1.0, 1.0)
 
             self._loaded = True
-            logger.debug(
-                f"AudioCalculations: loaded SR={self.sr} "
-                f"ch={self.samples.shape[0]} "
-                f"samples={self.samples.shape[1]}"
-            )
+            logger.debug(f"AudioCalculations: loaded SR={self.sr} ch={self.samples.shape[0]} samples={self.samples.shape[1]}")
             return True
         except (OSError, ValueError, PydubException) as e:
             logger.error(f"AudioCalculations: cannot load {self.audio_file_path} — {e}")
@@ -127,9 +123,7 @@ class AudioCalculations(AudioRhythmMixin, AudioSpectralMixin, AudiophileScoreMix
         start = (n - max_samples) // 2
         return audio[start : start + max_samples]
 
-    def _stft_magnitude(
-        self, audio: np.ndarray, nperseg: int = 2048
-    ) -> tuple[np.ndarray, np.ndarray]:
+    def _stft_magnitude(self, audio: np.ndarray, nperseg: int = 2048) -> tuple[np.ndarray, np.ndarray]:
         """Return (frequencies, magnitude_matrix) for one STFT call.
 
         Callers that need the same (segment, nperseg) STFT in more than one
@@ -165,9 +159,7 @@ class AudioCalculations(AudioRhythmMixin, AudioSpectralMixin, AudiophileScoreMix
             stft_20_4096 = self._stft_magnitude(self._segment(mono, 20.0), nperseg=4096)
 
             bpm, tempo_confidence = self.calculate_bpm()
-            primary_time_signature, time_signature_confidence = self.calculate_time_signature(
-                bpm=bpm, tempo_confidence=tempo_confidence
-            )
+            primary_time_signature, time_signature_confidence = self.calculate_time_signature(bpm=bpm, tempo_confidence=tempo_confidence)
             key, mode, key_confidence = self.calculate_key()
             track_gain = self.calculate_track_gain()
             track_peak = self.calculate_track_peak()
@@ -182,14 +174,10 @@ class AudioCalculations(AudioRhythmMixin, AudioSpectralMixin, AudiophileScoreMix
             spectral_flux = self.calculate_spectral_flux(stft=stft_30_2048)
             transient_strength = self.calculate_transient_strength()
             energy = self.calculate_energy(stft=stft_30_2048)
-            danceability = self.calculate_danceability(bpm=bpm, stft=stft_30_2048)
-            acousticness = self.calculate_acousticness(
-                centroid=spectral_centroid, stft=stft_20_4096
-            )
+            danceability = self.calculate_danceability(stft=stft_30_2048)
+            acousticness = self.calculate_acousticness(centroid=spectral_centroid, stft=stft_20_4096)
             liveness = self.calculate_liveness(stft=stft_30_2048)
-            valence = self.calculate_valence(
-                bpm=bpm, mode=mode, key_confidence=key_confidence, centroid=spectral_centroid
-            )
+            valence = self.calculate_valence(bpm=bpm, mode=mode, key_confidence=key_confidence, centroid=spectral_centroid)
             audiophile_score = self.calculate_audiophile_score()
             acoustid_fingerprint, acoustid_fingerprint_duration = self.calculate_fingerprint()
 

@@ -1132,6 +1132,12 @@ Genres & Moods, Places & Credits, Audio Profile, and Lyrics.
   key, loudness, and the other audio characteristics used throughout the app
   (sorting, smart playlists, the Now Playing chips). It's safe to close this
   dialog mid-scan and reopen it later — analysis keeps running either way.
+  **Danceability** (0–1) is mostly how steady and regular the beat is, plus
+  how much of the sound is bass and how near the tempo is to 95–135 BPM.
+  Club, disco and funk tracks usually score above 0.6. Speech, chant and
+  free-tempo classical music usually score below 0.3. Tracks analyzed
+  before this scale changed keep their old value until you analyze them
+  again.
 
 ## Tools Menu
 
